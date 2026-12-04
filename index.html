@@ -151,6 +151,7 @@ h3{font:700 16px "Pixelify Sans";margin:14px 0 6px;color:var(--mu)}
 #modal textarea{width:100%;height:110px;margin-top:8px;background:#120d0b;color:var(--tx);border:2px solid #6b5a4a;border-radius:4px;font:12px/1.3 ui-monospace,monospace;padding:6px;user-select:text;-webkit-user-select:text;touch-action:auto;resize:none;word-break:break-all}
 .ghin{flex:1 1 220px;min-height:46px;background:#120d0b;color:var(--tx);border:2px solid #6b5a4a;border-radius:6px;padding:6px 10px;font:14px ui-monospace,monospace;user-select:text;-webkit-user-select:text;touch-action:auto}
 #tabBody ol{margin:6px 0 12px;padding-left:22px;color:var(--mu)}#tabBody ol li{margin:3px 0}
+.cloud.mini{background:none;border:2px solid #4a3e36;border-radius:12px;padding:2px 8px;font:600 13px "Pixelify Sans";color:var(--mu);min-height:30px;gap:5px}.cloud.mini i{width:8px;height:8px}
 .cloud{display:flex;align-items:center;gap:8px}.cloud i{width:10px;height:10px;flex:none;border:2px solid #000;background:#847e87}.cloud.on i{background:#6abe30}.cloud.busy i{background:#e8b04a}.cloud.err i{background:#c0392b}
 @media (max-width:820px){.tree{grid-template-columns:1fr}.classes{grid-template-columns:1fr 1fr 1fr}.cls canvas{width:64px;height:86px}}
 @media (max-width:620px){.grid2{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.slots{gap:5px}#tabBody{padding:10px}.sk{width:52px;height:52px}#dashB{width:62px;height:62px}#mini{width:72px;height:72px}#hudTC{top:calc(56px + var(--sat))}#bossBar{top:calc(98px + var(--sat))}.cls b{font-size:15px}}
@@ -177,12 +178,13 @@ h3{font:700 16px "Pixelify Sans";margin:14px 0 6px;color:var(--mu)}
  <p>Choose a Knight, Mage or Ranger and descend into an endless pixel dungeon. Grow three talent trees, hoard enchanted gear, slay a boss every five floors, and raid for treasure.</p>
  <div class="row" style="justify-content:center"><button class="btn" id="tContinue">Continue</button><button class="btn alt" id="tNew">New game</button></div>
  <div class="cloud cloudT mu" style="justify-content:center;margin-top:12px;font-size:14px"><i></i><span></span></div>
- <button class="btn alt" id="tImport" style="margin-top:10px;min-height:40px;font-size:15px">Paste a save code</button>
+ <button class="btn alt hide" id="tSync" style="margin:10px 6px 0 0;min-height:40px;font-size:15px">Sync now</button><button class="btn alt" id="tImport" style="margin-top:10px;min-height:40px;font-size:15px">Paste a save code</button>
  <div id="install" class="hide">To play full screen and offline on iPhone: tap Share, then Add to Home Screen.</div>
 </div></div>
 
 <div class="ov hide" id="hub"><div id="hubIn">
  <div id="hubTop" class="pn"><span class="lv" id="hLv">Knight · LV 1</span><div class="bar" style="width:110px;height:9px" id="hXp"><i style="background:linear-gradient(#e8b04a,#a8761a)"></i></div><span style="flex:1"></span>
+  <button class="cloud cloudT mini" id="hSync" title="Sync status: open the Save tab"><i></i><span></span></button>
   <span class="cur" title="Gold"><i style="background:#fbf236"></i><span id="hGold">0</span></span>
   <span class="cur" title="Soul gems"><i style="background:#c43a8a;transform:rotate(45deg)"></i><span id="hCrys">0</span></span>
   <span class="cur" title="Iron scraps"><i style="background:#9badb7"></i><span id="hShard">0</span></span>
@@ -1255,15 +1257,15 @@ function startRaid(id){if(id==='daily'){S.daily=dayKey();save()}$('hub').classLi
 $('hDescend').onclick=()=>startDescent(startFloor);
 $('hMute').onclick=()=>settingsMenu(()=>renderHub());
 $('tContinue').onclick=()=>{sfx('pick');showHub(S.cur&&hero().ap?'hero':S.cur?'gear':'hero')};
-$('tImport').onclick=()=>importMenu();
+$('tImport').onclick=()=>importMenu();$('tSync').onclick=async()=>{$('tSync').disabled=true;await cloudPull(false);clearTimeout(CL.timer);await cloudPush();$('tSync').disabled=false;cloudStatus();toast(CL.state==='on'?'Synced':'Could not sync right now',CL.state==='on'?'#6abe30':'#c0392b')};$('hSync').onclick=()=>{tab='save';selItem=null;renderHub()};
 $('tNew').onclick=()=>{if($('tNew').disabled)return;if(S&&Object.keys(S.heroes).length){modal('Start over?','This erases every hero, the stash and all progress'+(CL.state==='on'?', including your cloud save.':'.'),[['Erase and start',()=>{S=blankSave();save();showHub('hero')},'rd'],['Cancel',()=>{},'alt']]);return}S=blankSave();save();showHub('hero')};
 
 /* ===================== CLOUD SAVE & SAVE CODES ===================== */
 const CL={state:'checking',kind:null,ref:null,pushed:'',busy:false,timer:0,last:0,hold:false,err:''};
 const GHFILE='gloomdelve-save.json';let GH=store.get('gd-gh',null);
 function cloudStatus(){const gh=CL.kind==='gh',where=gh?'Synced with GitHub'+(GH&&GH.login?' ('+GH.login+')':''):'Cloud save on: synced to your Claude account';const txt={checking:gh?'Connecting to GitHub sync…':'Checking your cloud save…',on:where,busy:gh?'Syncing with GitHub…':'Cloud save on: saving…',off:'Saved on this device only. Turn on sync in the Save tab.',offline:'Offline: saved on this device, will sync when you are back online',err:CL.err||'Sync hit a problem. Progress is still saved on this device.'}[CL.state];
- document.querySelectorAll('.cloudT').forEach(e=>{e.className=e.className.replace(/\b(on|busy|err)\b/g,'').trim()+' '+(CL.state==='on'?'on':CL.state==='busy'||CL.state==='offline'?'busy':CL.state==='err'?'err':'');e.querySelector('span').textContent=txt+(CL.state==='on'&&CL.last?' · saved '+new Date(CL.last).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'')})}
-function refreshTitle(){const has=S&&S.heroes&&Object.keys(S.heroes).length;const b=$('tNew');b.disabled=!has&&CL.state==='checking';$('tContinue').classList.toggle('hide',!has);b.textContent=has?'New game':b.disabled?'Checking cloud save…':'Begin';b.className=has?'btn alt':'btn'}
+ document.querySelectorAll('.cloudT').forEach(e=>{e.className=e.className.replace(/\b(on|busy|err)\b/g,'').trim()+' '+(CL.state==='on'?'on':CL.state==='busy'||CL.state==='offline'?'busy':CL.state==='err'?'err':'');const tm=CL.last?new Date(CL.last).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';e.querySelector('span').textContent=e.classList.contains('mini')?({checking:'Checking…',on:'Synced'+(tm?' '+tm:''),busy:'Syncing…',off:'Not synced',offline:'Offline',err:'Sync problem'}[CL.state]):txt+(CL.state==='on'&&tm?' · saved '+tm:'')})}
+function refreshTitle(){$('tSync').classList.toggle('hide',!CL.ref);const has=S&&S.heroes&&Object.keys(S.heroes).length;const b=$('tNew');b.disabled=!has&&CL.state==='checking';$('tContinue').classList.toggle('hide',!has);b.textContent=has?'New game':b.disabled?'Checking cloud save…':'Begin';b.className=has?'btn alt':'btn'}
 function cloudQueue(){if(CL.hold||(CL.state!=='on'&&CL.state!=='busy'))return;clearTimeout(CL.timer);CL.timer=setTimeout(cloudPush,3000)}
 async function cloudPush(){if(!CL.ref||!S||CL.busy||CL.hold||(CL.state!=='on'&&CL.state!=='busy'))return;const j=JSON.stringify(S);if(j===CL.pushed)return;CL.busy=true;CL.state='busy';cloudStatus();
  try{const tt=S.t||Date.now();await CL.ref.set({json:j,t:tt,v:1});CL.pushed=j;CL.last=Date.now();CL.state='on';setBase(tt)}
@@ -1279,7 +1281,7 @@ async function cloudPull(first){if(!CL.ref)return;try{const snap=await withTimeo
    if(cs&&(!S||!S.heroes||!Object.keys(S.heroes).length||rt>(S.t||0))&&!RUN){if(JSON.stringify(cs)!==JSON.stringify(S)){S=cs;S.t=+d.t||Date.now();setBase(S.t);localJ=null;store.set('gd-save',S);CL.pushed=JSON.stringify(S);if(!first||Object.keys(S.heroes).length)toast('Loaded your cloud save','#6abe30');if(!$('hub').classList.contains('hide'))renderHub()}else CL.pushed=String(d.json)}
    else CL.pushed=String(d.json)}
   else store.set('gd-linked-'+CL.kind,true);
-  if(CL.state==='checking'||CL.state==='err'||CL.state==='offline')CL.state='on'}
+  if(CL.state==='checking'||CL.state==='err'||CL.state==='offline')CL.state='on';CL.last=Date.now()}
  catch(e){syncFail(e,false)}
  refreshTitle();cloudStatus();if(CL.state==='on'&&S)cloudQueue()}
 async function cloudInit(){refreshTitle();cloudStatus();const fail=()=>{if(GH&&GH.token&&GH.gist){CL.kind='gh';CL.ref=ghRef();CL.state='checking';refreshTitle();cloudStatus();cloudPull(true);return}CL.state='off';refreshTitle();cloudStatus()};
