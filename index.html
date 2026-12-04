@@ -268,17 +268,17 @@ const hpM=f=>Math.pow(1.16,Math.min(f,40)-1)*Math.pow(1.13,Math.max(0,f-40)),dmM
 
 /* ===================== CLASSES & TALENTS ===================== */
 const CLASSES={
- knight:{n:'Knight',hp:160,arm:10,dmg:11,col:'#ac3232',d:'Swords, axes, greatswords or maces, with a shield. Tough and hits hard up close.',wk:['sword','axe','greatsword','mace'],off:'shield'},
+ knight:{n:'Knight',hp:180,arm:14,dmg:11,col:'#ac3232',d:'Swords, axes, greatswords or maces, with a shield. Tough and hits hard up close.',wk:['sword','axe','greatsword','mace'],off:'shield'},
  mage:{n:'Mage',hp:100,arm:3,dmg:11,col:'#5b6ee1',d:'Staffs, wands, scythes or orbs, with a spell tome. Fire, frost and arcane magic.',wk:['staff','wand','scythe','orb'],off:'tome'},
  ranger:{n:'Ranger',hp:120,arm:6,dmg:11,col:'#6abe30',d:'Bows, crossbows, daggers or throwing axes, with a quiver. Traps, beasts and shadow tricks.',wk:['bow','xbow','daggers','taxe'],off:'quiver'}};
-const WK={sword:{cls:'knight',n:['Longsword','Broadsword','Arming Sword'],rate:.95,mult:1.8,style:'melee',reach:30},axe:{cls:'knight',n:['Battle Axe','Bearded Axe','War Cleaver'],rate:.75,mult:2.25,style:'melee',reach:32},
+const WK={sword:{cls:'knight',n:['Longsword','Broadsword','Arming Sword'],rate:.95,mult:2.1,style:'melee',reach:32},axe:{cls:'knight',n:['Battle Axe','Bearded Axe','War Cleaver'],rate:.75,mult:2.6,style:'melee',reach:34},
  staff:{cls:'mage',n:['Oak Staff','Runed Staff','Elder Staff'],rate:.85,mult:1.35,style:'orb',range:180},wand:{cls:'mage',n:['Ember Wand','Bone Wand','Crystal Wand'],rate:1.35,mult:.8,style:'bolt',range:170},
  bow:{cls:'ranger',n:['Hunting Bow','Longbow','Recurve Bow'],rate:1.15,mult:1,style:'arrow',range:200},xbow:{cls:'ranger',n:['Crossbow','Arbalest','Hand Crossbow'],rate:.7,mult:1.7,style:'arrow',range:210,pierce:1},
- greatsword:{cls:'knight',n:['Greatsword','Zweihander','Claymore'],rate:.6,mult:3,style:'melee',reach:38,arc:1.5},
- mace:{cls:'knight',n:['Flanged Mace','Morning Star','Warhammer'],rate:.9,mult:1.9,style:'melee',reach:28,stun:.2},
- scythe:{cls:'mage',n:['Reaper Scythe','Grave Scythe','Moon Scythe'],rate:.8,mult:1.5,style:'melee',reach:34,arc:1.4,wave:1},
+ greatsword:{cls:'knight',n:['Greatsword','Zweihander','Claymore'],rate:.6,mult:3.4,style:'melee',reach:40,arc:1.5},
+ mace:{cls:'knight',n:['Flanged Mace','Morning Star','Warhammer'],rate:.9,mult:2.2,style:'melee',reach:30,stun:.2},
+ scythe:{cls:'mage',n:['Reaper Scythe','Grave Scythe','Moon Scythe'],rate:.8,mult:1.7,style:'melee',reach:34,arc:1.4,wave:1},
  orb:{cls:'mage',n:['Crystal Orb','Void Orb','Seer\'s Orb'],rate:.9,mult:.55,style:'tri',range:170},
- daggers:{cls:'ranger',n:['Twin Daggers','Stilettos','Kris Blades'],rate:2,mult:.75,style:'melee',reach:24,critB:10},
+ daggers:{cls:'ranger',n:['Twin Daggers','Stilettos','Kris Blades'],rate:2,mult:.85,style:'melee',reach:26,critB:10},
  taxe:{cls:'ranger',n:['Throwing Axes','Tomahawks','Hatchets'],rate:.8,mult:1.4,style:'boomer',range:140}};
 const OFF={shield:{cls:'knight',n:['Kite Shield','Tower Shield','Heater Shield']},tome:{cls:'mage',n:['Spell Tome','Grimoire','Codex']},quiver:{cls:'ranger',n:['Quiver','Hunter\'s Quiver','Bolt Case']}};
 const LVLREQ=[1,3,6,10,15,20];
@@ -698,7 +698,7 @@ function attack0(){const p=RUN.p,W=ST.W,melee=W.style==='melee',range=melee?52:W
  const pw=ST.power*W.mult;
  if(melee){const R=W.reach+6;let n=0;{const gd=Math.hypot(tgt.x-p.x,tgt.y-tgt.r-(p.y-7))-tgt.r;if(gd>W.reach-2&&gd<W.reach+14&&clearLine(p.x,p.y-4,tgt.x,tgt.y-4)){const st=Math.min(gd-W.reach+3,6);moveCirc(p,Math.cos(a)*st,Math.sin(a)*st,'p')}}for(const e of RUN.ents){if(e.spawn>0||e.hp<=0)continue;const ex=e.x,ey=e.y-e.r,d=Math.hypot(ex-p.x,ey-(p.y-7));if(d>R+e.r)continue;let da=Math.atan2(ey-(p.y-7),ex-p.x)-a;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<(W.arc||1.2)){const[dm,c]=rollD(pw);hurt(e,dm,c);if(!e.boss&&e.spd>0&&e.hp>0){const kb=c?110:65;e.kx=(e.kx||0)+Math.cos(a)*kb;e.ky=(e.ky||0)+Math.sin(a)*kb}if(c)RUN.hitstop=Math.max(RUN.hitstop,.035);if(W.stun&&Math.random()<W.stun&&e.hp>0)e.stun=Math.max(e.stun||0,e.boss?.15:.6);n++}
   if(W.wave)RUN.pb.push({x:p.x+Math.cos(a)*8,y:p.y-7+Math.sin(a)*8,vx:Math.cos(a)*170,vy:Math.sin(a)*170,dmg:pw*.6,life:.55,r:4,pierce:99,hit:new Set(),spr:'wave'})}
-  p.swings=(p.swings||0)+1;if(ST.powers.has('quake')&&p.swings%5===0){for(const e of inR(p.x,p.y,50)){const[dm,c]=rollD(pw*2);hurt(e,dm,c)}RUN.fx.push({k:'boom',x:p.x,y:p.y-2,r:50,t:0,dur:.35,col:'#9badb7'});RUN.shake=Math.max(RUN.shake,.35);sfx('boom')}
+  p.lastMelee=RUN.time;p.swings=(p.swings||0)+1;if(ST.powers.has('quake')&&p.swings%5===0){for(const e of inR(p.x,p.y,50)){const[dm,c]=rollD(pw*2);hurt(e,dm,c)}RUN.fx.push({k:'boom',x:p.x,y:p.y-2,r:50,t:0,dur:.35,col:'#9badb7'});RUN.shake=Math.max(RUN.shake,.35);sfx('boom')}
   p.atkA=1;RUN.fx.push({k:'slash',x:p.x,y:p.y-7,a,t:0,dur:.16,r:R-4,col:ST.kind==='axe'?'#cbdbfc':'#ffffff'});sfx('swing');return true}
  if(W.style==='tri'){const n=3+ST.proj;for(let i=0;i<n;i++){const an=a+(i-(n-1)/2)*.45;RUN.pb.push({x:p.x+Math.cos(an)*6,y:p.y-7+Math.sin(an)*6,vx:Math.cos(an)*150,vy:Math.sin(an)*150,dmg:pw,life:range/150*1.3,r:2,pierce:ST.pierce,hit:new Set(),home:nearestEnemy(p.x,p.y,range),spr:'arcane'})}p.swings=(p.swings||0)+1;if(ST.powers.has('storm')&&p.swings%4===0)chainStorm(tgt);sfx('shoot');return true}
  if(W.style==='boomer'){const n=1+ST.proj;for(let i=0;i<n;i++){const an=a+(n>1?(i-(n-1)/2)*.3:0);RUN.pb.push({x:p.x+Math.cos(an)*6,y:p.y-7+Math.sin(an)*6,vx:Math.cos(an)*190,vy:Math.sin(an)*190,dmg:pw,life:3,r:3,pierce:99,hit:new Set(),spr:'taxe',ret:range/190,spin:0})}p.atkA=1;sfx('swing');return true}
@@ -735,7 +735,7 @@ function healP(v){const p=RUN.p;p.hp=Math.min(ST.maxHp,p.hp+v)}
 function hurtP(d,src){const R=RUN,p=R.p;if(p.inv>0||R.over||p.invis>0)return;
  if(Math.random()<ST.dodge){R.texts.push({x:p.x,y:p.y-20,s:'Dodge',t:0,col:'#cbdbfc'});p.inv=.2;return}
  let blocked=false;if(Math.random()<ST.block){blocked=true;d*=.3;sfx('block');if(ST.powers.has('bulwark')){p.bul=Math.min(5,(p.bul||0)+1);p.bulT=5}R.texts.push({x:p.x,y:p.y-20,s:'Block',t:0,col:'#9badb7'});if(src&&ST.reflect){src.hp-=d/.3*ST.reflect;src.hitT=.08;if(src.hp<=0)killE(src)}}
- const red=clamp(ST.arm/(ST.arm+40*dmM(R.floor)),0,.75);d*=(1-red)*(1-ST.dr);if(R.mods&&R.mods.glass)d*=1.5;if(ST.flags.has('set_dragon')){d*=.85;if(src&&src.hp>0)src.burn={dps:ST.power*.5,t:3}}if(src&&src.weak>0)d*=.7;if(p.sh>0){const ab=Math.min(p.sh,d);p.sh-=ab;d-=ab}p.hp-=d;R.stats.taken+=Math.max(0,d);p.inv=.6;R.shake=Math.max(R.shake,.35);R.hurtFlash=.3;if(!blocked)sfx('hurt');
+ const red=clamp(ST.arm/(ST.arm+40*dmM(R.floor)),0,.75);d*=(1-red)*(1-ST.dr);if(R.mods&&R.mods.glass)d*=1.5;if(ST.W.style==='melee'&&R.time-(p.lastMelee??-9)<1)d*=.85;if(ST.flags.has('set_dragon')){d*=.85;if(src&&src.hp>0)src.burn={dps:ST.power*.5,t:3}}if(src&&src.weak>0)d*=.7;if(p.sh>0){const ab=Math.min(p.sh,d);p.sh-=ab;d-=ab}p.hp-=d;R.stats.taken+=Math.max(0,d);p.inv=.6;R.shake=Math.max(R.shake,.35);R.hurtFlash=.3;if(!blocked)sfx('hurt');
  if(src&&ST.fx.has('thorns')){src.hp-=d*.8/(1-red);src.hitT=.08;if(src.hp<=0)killE(src)}
  if(p.hp<=0){if(ST.flags.has('laststand')&&!p.stand){p.stand=true;p.hp=1;p.inv=3;banner('Last Stand','',1.2);return}
   if(S.altar.wind&&!R.revived){R.revived=true;p.hp=ST.maxHp*.5;p.inv=2;banner('Phoenix Feather','Revived at 50%',1.5);R.fx.push({k:'ring',x:p.x,y:p.y-6,r:80,t:0,dur:.6,col:'#df7126'});for(const e of R.ents)if(!e.boss&&Math.hypot(e.x-p.x,e.y-p.y)<80){e.kx=(e.x-p.x)*4;e.ky=(e.y-p.y)*4}return}
