@@ -827,7 +827,7 @@ function summon(k,r,perm,mult=1){const R=RUN,p=R.p,A=NODE[{trap:'trap',wolf:'wol
 function strikeAt(x,y,r,dmg,delay,kind){RUN.fx.push({k:'mark',x,y,r,t:-0,dur:delay,kind});RUN.pend=RUN.pend||[];RUN.pend.push({t:delay,f:()=>{for(const e of inR(x,y,r)){const[dm,c]=rollD(dmg);hurt(e,dm,c)}RUN.fx.push({k:kind==='arrow'?'pin':'boom',x,y,r:kind==='arrow'?6:r,t:0,dur:kind==='arrow'?.4:.4,col:kind==='hammer'?'#fbf236':'#df7126'});if(kind!=='arrow'){burst(x,y,kind==='hammer'?'#fbf236':'#df7126',kind==='meteor'?30:10,kind==='meteor'?140:70);RUN.shake=Math.max(RUN.shake,kind==='meteor'?.5:.2);sfx('boom')}}})}
 
 /* ===================== UPDATE ===================== */
-function update(dt){const R=RUN;if(R.over)return;if(R.hitstop>0){R.hitstop-=dt;return}R.time+=dt;const p=R.p;R.hurtFlash=Math.max(0,(R.hurtFlash||0)-dt);if(SET.tips){if(R.time>1.2)tip('move',usingTouch?'Drag on the left side to move. You attack the nearest enemy automatically.':'Move with WASD or the arrow keys. You attack automatically; hold the mouse to aim.');
+function update(dt){const R=RUN;if(R.over)return;if(R.hitstop>0){R.hitstop-=dt;return}R.time+=dt;const p=R.p;R.hurtFlash=Math.max(0,(R.hurtFlash||0)-dt);if(SET.tips){if(R.time>3&&TOUCH&&innerHeight>innerWidth*1.1)tip('rotate','Turn your phone sideways for a bigger view of the dungeon.');if(R.time>1.2)tip('move',usingTouch?'Drag on the left side to move. You attack the nearest enemy automatically.':'Move with WASD or the arrow keys. You attack automatically; hold the mouse to aim.');
   if(R.time>9)tip('dodge',usingTouch?'Tap the roll button to dodge through attacks.':'Press Space to dodge roll through attacks.');if(R.time>16&&hero().eqs.some(Boolean))tip('skills',usingTouch?'Tap your spell buttons to cast them.':'Press 1 to 4 to cast your spells.');
   if(p.hp<ST.maxHp*.5&&p.flask>0)tip('flask',usingTouch?'Low health! Tap the red flask to heal.':'Low health! Press H to drink your flask.');if(R.boss&&R.boss.spawn<=0)tip('boss','Boss fight! Step out of glowing circles before they fill up.');if(R.room.stairs)tip('stairs','Step on the stairs to go deeper. Every 5th floor you can return to camp.')}R.flash=Math.max(0,(R.flash||0)-dt);if(p.hp<ST.maxHp*.3&&p.hp>0){R.beat=(R.beat||0)-dt;if(R.beat<=0){R.beat=.85;sfx('beat')}}
  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);if(joy.id!==null){mx=joy.dx;my=joy.dy}else if(pad.on){mx=pad.dx;my=pad.dy}
@@ -961,7 +961,7 @@ function endRun(why){const R=RUN;if(R.over)return;R.over=true;if(why!=='dead')co
  setTimeout(()=>modal(title,body+rw,[['Continue',()=>{RUN=null;showHub('gear')}]],true),why==='dead'?700:200)}
 
 /* ===================== FX ===================== */
-function burst(x,y,col,n,sp){if(!RUN)return;for(let i=0;i<n&&RUN.parts.length<600;i++){const a=rnd(0,TAU),v=rnd(.2,1)*sp;RUN.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,t:0,dur:rnd(.25,.7),col,s:Math.random()<.3?2:1,g:1})}}
+function burst(x,y,col,n,sp){if(!RUN)return;if(SET.lowfx)n=Math.ceil(n/2);const cap=SET.lowfx?180:600;for(let i=0;i<n&&RUN.parts.length<cap;i++){const a=rnd(0,TAU),v=rnd(.2,1)*sp;RUN.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,t:0,dur:rnd(.25,.7),col,s:Math.random()<.3?2:1,g:1})}}
 const sparks=(x,y,col,n)=>burst(x,y,col,n,60);
 function dust(x,y,n){for(let i=0;i<n;i++)RUN.parts.push({x:x+rnd(-4,4),y:y-1,vx:rnd(-20,20),vy:rnd(-12,0),t:0,dur:.4,col:'rgba(200,190,170,.6)',s:2})}
 let hintT=0,TIPS=store.get('gd-tips',{});function tip(id,html){if(!SET.tips||TIPS[id])return;TIPS[id]=1;store.set('gd-tips',TIPS);const h=$('hint');h.innerHTML=html;h.classList.remove('hide');hintT=6}
@@ -973,7 +973,7 @@ let fading=0,fadeCb=null;function fade(cb){fading=.001;fadeCb=cb}
 let CW=0,CH=0,DPR=1,time=0,lo=mkCanvas(2,2),lctx=lo.getContext('2d'),lite=mkCanvas(2,2),litx=lite.getContext('2d'),K=3,camX=0,camY=0,cam={x:RPW/2,y:RPH/2};
 const lightSpr=(()=>{const c=mkCanvas(64,64),g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.55,'rgba(0,0,0,.7)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return c})();
 const glowCache=new Map();function glowSpr(col){let c=glowCache.get(col);if(c)return c;c=mkCanvas(32,32);const g=c.getContext('2d'),gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,`rgba(${col},.55)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(0,0,32,32);glowCache.set(col,c);return c}
-function resize(){DPR=Math.min(2,devicePixelRatio||1);CW=innerWidth;CH=innerHeight;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR)}
+function resize(){DPR=SET.lowfx?1:Math.min(2,devicePixelRatio||1);CW=innerWidth;CH=innerHeight;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR)}
 function render(dt){const c=ctx;c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.fillStyle='#000';c.fillRect(0,0,cv.width,cv.height);
  if(!RUN){drawCamp(c,dt);return}
  const R=RUN,p=R.p,b=biome(R.floor);
@@ -1037,7 +1037,7 @@ function render(dt){const c=ctx;c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnab
  lights.push([p.x,p.y-8,R.mods&&R.mods.dark?44:86,1]);if(R.room.type==='arena'||R.room.type==='vault')lights.push([RPW/2,RPH/2,200,.6]);
  litx.setTransform(1,0,0,1,0,0);litx.globalCompositeOperation='source-over';litx.clearRect(0,0,vw,vh);litx.fillStyle='rgba(6,4,8,.86)';litx.fillRect(0,0,vw,vh);litx.globalCompositeOperation='destination-out';
  for(const[x,y,r,s]of lights){litx.globalAlpha=s;litx.drawImage(lightSpr,Math.round(x-camX-r),Math.round(y-camY-r),Math.round(r*2),Math.round(r*2))}litx.globalAlpha=1;litx.globalCompositeOperation='source-over';
- L.setTransform(1,0,0,1,0,0);L.drawImage(lite,0,0);L.globalCompositeOperation='lighter';const wc=b.light;for(const[x,y,r,s]of lights){if(r>60)continue;L.globalAlpha=s*.45;L.drawImage(glowSpr(wc),Math.round(x-camX-r*.6),Math.round(y-camY-r*.6),Math.round(r*1.2),Math.round(r*1.2))}L.globalAlpha=1;L.globalCompositeOperation='source-over';
+ L.setTransform(1,0,0,1,0,0);L.drawImage(lite,0,0);L.globalCompositeOperation='lighter';const wc=b.light;for(const[x,y,r,s]of SET.lowfx?[]:lights){if(r>60)continue;L.globalAlpha=s*.45;L.drawImage(glowSpr(wc),Math.round(x-camX-r*.6),Math.round(y-camY-r*.6),Math.round(r*1.2),Math.round(r*1.2))}L.globalAlpha=1;L.globalCompositeOperation='source-over';
  // upscale
  c.drawImage(lo,0,0,vw,vh,0,0,vw*K*DPR,vh*K*DPR);
  // screen text
@@ -1116,7 +1116,7 @@ function settingsMenu(back){const wasPaused=paused;paused=true;
  const slider=(label,get,set)=>{const r=document.createElement('label');r.className='setrow';const t=document.createElement('span');t.textContent=label;const v=document.createElement('b');const inp=document.createElement('input');inp.type='range';inp.min=0;inp.max=100;inp.value=Math.round(get()*100);v.textContent=inp.value+'%';inp.oninput=()=>{set(inp.value/100);v.textContent=inp.value+'%'};inp.onchange=()=>sfx('pick');r.append(t,inp,v);g.appendChild(r)};
  const toggle=(label,get,set)=>{const r=document.createElement('div');r.className='setrow';const t=document.createElement('span');t.textContent=label;const b=document.createElement('button');b.className='btn alt';const upd=()=>{b.textContent=get()?'On':'Off';b.classList.toggle('alt',!get())};upd();b.onclick=()=>{set(!get());upd();sfx('pick')};r.append(t,b);g.appendChild(r)};
  toggle('Sound',()=>!muted,v=>{muted=!v});slider('Music volume',()=>MUS.vol,v=>{MUS.vol=v});slider('Sound effects',()=>SET.sfx,v=>{SET.sfx=v});
- toggle('Screen shake',()=>SET.shake,v=>{SET.shake=v});toggle('Damage numbers',()=>SET.nums,v=>{SET.nums=v});toggle('Tips for new players',()=>SET.tips,v=>{SET.tips=v;if(v)TIPS={}})}
+ toggle('Screen shake',()=>SET.shake,v=>{SET.shake=v});toggle('Damage numbers',()=>SET.nums,v=>{SET.nums=v});toggle('Low-power mode (smoother on older phones)',()=>SET.lowfx,v=>{SET.lowfx=v;SET.lowAsked=true;resize()});toggle('Tips for new players',()=>SET.tips,v=>{SET.tips=v;if(v)TIPS={}})}
 function pauseMenu(){if(!RUN||RUN.over||!$('modal').classList.contains('hide'))return;paused=true;modal('Paused',RUN.mode==='raid'?'Leaving a raid ends it. You keep what you picked up.':'Return to camp any time. You keep everything you picked up.',[['Resume',()=>{paused=false}],[RUN.mode==='raid'?'Leave raid':'Return to camp',()=>{paused=false;endRun('recall')},'alt'],['Settings',()=>settingsMenu(()=>pauseMenu()),'alt']])}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&RUN&&!RUN.over&&!paused)pauseMenu()});
 
@@ -1127,7 +1127,7 @@ function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className
 function showHub(t){if(t)tab=t;$('hud').classList.add('hide');$('title').classList.add('hide');$('hub').classList.remove('hide');if(S.cur)startFloor=hero().ckpt;renderHub()}
 function renderHub(){updKeys();if(S&&S.cur)checkAch();const H=S.cur?hero():null;if(H)ST=calcStats();if(!H)tab='hero';
  $('hLv').textContent=H?CLASSES[H.cls].n+' · LV '+H.lvl:'Choose a hero';$('hXp').firstChild.style.width=H?(H.xp/xpNeed(H.lvl)*100)+'%':'0';$('hGold').textContent=fmt(S.gold);$('hCrys').textContent=fmt(S.crys);$('hShard').textContent=fmt(S.shards);$('hKeys').textContent=S.keys+'/'+maxKeys();
- const tb=$('tabs');tb.innerHTML='';for(const[k,n]of TABS){const b=el('button',tab===k?'on':'');b.textContent=n;b.disabled=!H&&k!=='hero'&&k!=='save';if(H&&((k==='hero'&&H.ap)||(k==='talents'&&H.tp))){b.appendChild(el('i','dot'))}b.onclick=()=>{if(tab==='gear'&&k!=='gear')for(const it of S.inv)delete it.nw;tab=k;selItem=null;renderHub()};tb.appendChild(b)}
+ const tb=$('tabs');tb.innerHTML='';for(const[k,n]of TABS){const b=el('button',tab===k?'on':'');b.textContent=n;b.disabled=!H&&k!=='hero'&&k!=='save';if(H&&((k==='hero'&&H.ap)||(k==='talents'&&H.tp))){b.appendChild(el('i','dot'))}if(tab===k)setTimeout(()=>{try{b.scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}},0);b.onclick=()=>{if(tab==='gear'&&k!=='gear')for(const it of S.inv)delete it.nw;tab=k;selItem=null;renderHub()};tb.appendChild(b)}
  const body=$('tabBody');body.innerHTML='';({pet:hubPet,hero:hubHero,talents:hubTalents,gear:hubGear,forge:hubForge,altar:hubAltar,raids:hubRaids,records:hubRecords,save:hubSave})[tab](body);cloudStatus();
  const ck=$('ckList');ck.innerHTML='';$('hDescend').disabled=!H;if(H){const cps=[];for(let f=1;f<=H.ckpt;f+=5)cps.push(f);if(!cps.includes(H.ckpt))cps.push(H.ckpt);if(!cps.includes(startFloor))startFloor=cps[cps.length-1];for(const f of cps.slice(-5)){const b=el('button',startFloor===f?'on':'');b.textContent='F'+f;b.onclick=()=>{startFloor=f;renderHub()};ck.appendChild(b)}}
  {const tl=$('torList'),mx=S.torMax||0;$('torLab').classList.toggle('hide',!mx);tl.classList.toggle('hide',!mx);tl.innerHTML='';if((S.tor||0)>mx)S.tor=mx;for(let t=0;t<=mx;t++){const b=el('button',(S.tor||0)===t?'on':'');b.textContent=ROMAN[t];b.title=t?'Monsters x'+torHp(t).toFixed(1)+' health, x'+torDm(t).toFixed(1)+' damage; x'+torRw(t).toFixed(1)+' gold and XP, better loot':'Normal difficulty';b.onclick=()=>{S.tor=t;renderHub()};tl.appendChild(b)}}
@@ -1359,7 +1359,9 @@ function hubSave(b){b.appendChild(el('h2',null,'Save and sync'));const st=el('di
 
 /* ===================== LOOP ===================== */
 let last=performance.now();
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
+const perf={n:0,sum:0};
+function frame(now){requestAnimationFrame(frame);const rawDt=(now-last)/1000,dt=Math.min(.05,rawDt);last=now;time+=dt;
+ if(RUN&&!paused&&!document.hidden&&!SET.lowfx&&!SET.lowAsked&&rawDt<.5){perf.n++;perf.sum+=rawDt;if(perf.n>=240){const fps=perf.n/perf.sum;perf.n=perf.sum=0;if(fps<40){SET.lowfx=true;SET.lowAsked=true;store.set('gd-set',SET);resize();toast('Low-power mode on for smoother play (change it in Settings)','#e8b04a')}}}
  if(RUN){mouse.wx=mouse.x/K+camX;mouse.wy=mouse.y/K+camY;
   if(fading>0){fading+=dt*3;if(fading>=1&&fadeCb){const f=fadeCb;fadeCb=null;f()}if(fading>=2)fading=0}
   try{pollPad()}catch(e){}
