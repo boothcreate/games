@@ -171,6 +171,25 @@ h3{font:700 16px "Pixelify Sans";margin:14px 0 6px;color:var(--mu)}
 .rp .loot{display:grid;grid-template-columns:repeat(auto-fill,40px);gap:5px}
 .rp .it{width:40px;height:40px;border-width:2px}.rp .it canvas{width:28px;height:28px}
 .rp .it .pl{font-size:11px;right:2px}
+.fgbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.fgc{display:inline-flex;align-items:center;gap:5px;background:#120d0b;border:2px solid #3a302b;border-radius:14px;padding:2px 9px 2px 4px;font:700 14px "Pixelify Sans";color:var(--tx)}
+.fgc canvas{width:18px;height:18px;image-rendering:pixelated}.fgc.bad{color:#e06666;border-color:#5a2020}
+.fgseg{display:flex;gap:0;margin:0 0 10px;background:#120d0b;border:2px solid #3a302b;border-radius:8px;padding:3px;width:max-content;max-width:100%;overflow-x:auto}
+.fgseg button{background:none;border:0;color:var(--mu);font:700 16px "Pixelify Sans";padding:7px 16px;border-radius:5px;cursor:pointer;position:relative;white-space:nowrap}
+.fgseg button.on{background:linear-gradient(#e8b04a,#b07a22);color:#2a1606}.fgseg.sm button{font-size:13px;padding:4px 10px}
+.fgdot{display:inline-block;margin-left:6px;background:#c43a8a;color:#fff;border-radius:9px;font-size:11px;padding:0 6px;vertical-align:2px}
+.fgi{margin:0 0 10px}.fgempty{background:#1e1815;border:2px dashed #3a302b;border-radius:8px;padding:18px;text-align:center;color:var(--mu)}
+.fggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:12px}
+.fgcard{background:linear-gradient(#241d19,#1a1411);border:2px solid #3a302b;border-top:3px solid var(--rc);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.fgcard>b{font:700 17px "Pixelify Sans"}.fgcard small{color:var(--mu);font-size:13px;line-height:1.3}
+.fgtop{display:flex;gap:10px;align-items:center}.fgnm{display:flex;flex-direction:column;min-width:0}.fgnm b{font:700 16px "Pixelify Sans";overflow:hidden;text-overflow:ellipsis}
+.fgt{width:44px!important;height:44px!important;margin:0!important;flex:none}.fgt canvas{width:32px;height:32px}
+.fgpips{display:flex;gap:2px}.fgpips i{flex:1;height:5px;background:#2a2320;border-radius:2px}.fgpips i.on{background:var(--rc)}
+.fgfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}.fgfoot .btn{min-height:36px;padding:3px 14px;font-size:15px}
+.fgcost{display:flex;flex-wrap:wrap;gap:4px}.fgcost .fgc{font-size:13px}
+.fgflow{display:flex;align-items:center;gap:10px}.fgstack{display:flex}.fgstack .fgt{margin-left:-14px!important;box-shadow:-3px 0 6px #000}.fgstack .fgt:first-child{margin-left:0!important}
+.fgarrow{font:700 22px "Pixelify Sans";color:var(--gd)}.fgq b{font:700 22px "Pixelify Sans";color:var(--rc)}
+.fgrow{display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid #2a2320;padding-top:6px}.fgrow .btn{min-height:32px;padding:2px 8px;font-size:13px;min-width:0}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud" class="hide">
@@ -231,8 +250,9 @@ function sfx(k){if(muted)return;try{if(!AC)AC=new(window.AudioContext||window.we
 
 /* ===================== UPDATE NOTES ===================== */
 // Bump GAME_VERSION and add a CHANGELOG entry with every update so players see what changed.
-const GAME_VERSION='1.25';
+const GAME_VERSION='1.26';
 const CHANGELOG=[
+ ['1.26','Dec 4',['A redesigned Forge: your gold, scraps and materials at the top, and Upgrade, Combine, Craft and Gems as tabs with cleaner cards, upgrade progress bars and clear costs.']],
  ['1.25','Dec 4',['New rarity: Epic, between Rare and Legendary. Your old Legendary and Mythic items keep their rarity.','New top tier: Relics. 14 one-of-a-kind named items with their own looks and a glowing aura. Very rare, from floor 30 on, best odds from bosses. Track them in Records.','Combine gear in the Forge: 3 copies of the same piece (2 for Legendary) become a new random item one rarity higher, up to Mythic.','Loot is rarer overall, monsters hit 15% harder, and talents are about 15% weaker.','Rings, amulets and armor now come in named types with their own icons and stats.','The pause menu and end-of-run screen show your hero, gear, level-ups, curses and everything you gathered.','No more free healing: new floors don\'t heal you and flasks don\'t refill when you clear a room. Use your 3 flasks wisely.']],
  ['1.24','Dec 4',['New class: the Necromancer! Raise skeletons, drain life with blood magic and curse your foes.','Three talent trees: Bone, Blood and Curse. New weapons: scepters, sickles, bone wands and skull staves, with a phylactery.','Two Necromancer gear sets (Bonelord and Plaguebringer) and three Mythic powers.']],
  ['1.23','Dec 4',['New raid: Endless Rift. You get 3 minutes to dive as deep as you can, and clearing rooms, bosses and floors adds time. Rewards grow with every floor, and your best depth is saved.']],
@@ -1565,30 +1585,39 @@ function combGroups(){const g={};for(const it of S.inv){if(it.uniq||it.relic||it
 function combine(list){const it0=list[0],need=combNeed(it0.rar),use=list.slice().sort((a,b)=>a.ilvl-b.ilvl).slice(-need),il=Math.max(...use.map(i=>i.ilvl)),cost=combCost(it0.rar,il);if(S.gold<cost){toast('Not enough gold','#c0392b');return}
  const cls=it0.cls||S.cur,sl=it0.slot,kind=sl==='weapon'?choice(CLASSES[cls].wk):sl==='offhand'?CLASSES[cls].off:sl==='armor'?choice(Object.keys(JT).filter(k=>JT[k].slot==='armor'&&JT[k].cls===cls)):undefined;
  S.gold-=cost;S.inv=S.inv.filter(i=>!use.includes(i));const out=makeItem(il,it0.rar+1,sl,kind,cls);out.nw=1;S.inv.push(out);sfx('loot');chime();toast('Combined into '+out.name,RAR[out.rar].c);selItem=out;save();renderHub()}
-function hubCombine(b){b.appendChild(el('h2',null,'Combine gear'));const p0=el('p','mu');p0.textContent='Combine 3 copies of the exact same piece (same type and rarity) into a new random item of the next rarity for that slot. Legendary needs just 2 copies and becomes Mythic. Equipped, locked, set, unique and setup items are skipped.';b.appendChild(p0);
- const gs=combGroups();if(!gs.length){const q=el('p','mu');q.textContent='No matching copies in your stash yet.';b.appendChild(q);return}
- const g=el('div','raids');g.style.marginBottom='14px';for(const list of gs){const it=list[0],need=combNeed(it.rar),il=Math.max(...list.slice().sort((a,b)=>a.ilvl-b.ilvl).slice(-need).map(i=>i.ilvl)),cost=combCost(it.rar,il);const c=el('div','raid');c.style.setProperty('--rcl',RAR[it.rar].c);
-  const r=el('div','row');r.style.cssText='gap:8px;align-items:center';const ic=itemIcon(it);ic.style.cssText='width:32px;height:32px;flex:none';const t=el('b');t.style.color=RAR[it.rar].c;t.textContent=list.length+'× '+RAR[it.rar].n+' '+typeName(it)+(it.cls?' ('+CLASSES[it.cls].n+')':'');r.append(ic,t);c.appendChild(r);
-  const p1=el('p');p1.textContent='Use '+need+' → 1 random '+RAR[it.rar+1].n+' '+it.slot+', item level '+il;c.appendChild(p1);const bt=el('button','btn','Combine · '+fmt(cost)+'g');bt.disabled=S.gold<cost;bt.onclick=()=>combine(list);c.appendChild(bt);g.appendChild(c)}b.appendChild(g)}
-function hubForge(b){const H=hero();{const bag=gemBag();b.appendChild(el('h2',null,'Gems'));const gp=el('p','mu');gp.textContent='To socket a gem, tap a Rare or better item in the Gear tab. Combine 3 of the same gem into 1 of the next tier.';b.appendChild(gp);
-  const gg=el('div','raids');let any=false;for(const k of Object.keys(GEMS)){const c=el('div','raid');const nb=el('b');nb.textContent=GEMS[k].n+' · '+GEMS[k].d;nb.style.color=GEMS[k].col;c.appendChild(nb);
-   for(let t=0;t<6;t++){if(!bag[k][t])continue;any=true;const r=el('div','row');r.style.cssText='gap:6px;justify-content:space-between';const sp=el('span');sp.textContent=bag[k][t]+'× '+GTIER[t]+' ('+gemEff(k,t)+')';r.appendChild(sp);
-    if(t<4){const cost=Math.round(40*Math.pow(2,t));const bt=el('button','btn alt','Combine 3 · '+fmt(cost)+'g');bt.style.cssText='min-height:34px;padding:2px 8px;font-size:13px';bt.disabled=bag[k][t]<3||S.gold<cost;bt.onclick=()=>{bag[k][t]-=3;bag[k][t+1]++;S.gold-=cost;sfx('lvl');toast(gemName(k,t+1),GEMS[k].col);renderHub()};r.appendChild(bt)}c.appendChild(r)}
-   if(c.children.length>1)gg.appendChild(c)}
-  if(any)b.appendChild(gg);else{const p0=el('p','mu');p0.textContent='No gems yet. They drop from elites, bosses, chests and urns.';b.appendChild(p0)}}
- hubCombine(b);
- {const M=matBag();b.appendChild(el('h2',null,'Crafting'));const cp=el('p','mu');cp.textContent='Materials: '+fmt(M.bone)+' bones (common monsters), '+fmt(M.essence)+' monster essence (champions, urns, mimics), '+fmt(M.trophy)+' boss trophies (bosses).';b.appendChild(cp);
-  const lvl=Math.max(1,H.deepest),recipes=[
-   ['Craft a Rare item',{bone:40,essence:4},'Pick a slot. Item level '+lvl+', made for your '+CLASSES[H.cls].n+'.',()=>craftPick(2)],
-   ['Craft a Legendary item',{bone:150,essence:15,trophy:1},'Pick a slot. Item level '+lvl+', with an enchantment.',()=>craftPick(4)],
-   ['Reroll an item\'s bonuses',{essence:8},'New random bonuses for one equipped item.',()=>reforgePick()],
-   ['Add a gem socket',{trophy:2},'One more socket for an equipped item (up to 3).',()=>socketPick()]];
-  for(const[nm,cost,d0,fn]of recipes){const row=el('div','card attr');const inn=el('div');const nb=el('b');nb.textContent=nm;const sm=el('small');sm.textContent=d0+' Cost: '+Object.entries(cost).map(([k,v])=>v+' '+MATS[k].n.toLowerCase()).join(', ');inn.append(nb,sm);
-   const bt=el('button','btn','Craft');bt.disabled=!Object.entries(cost).every(([k,v])=>M[k]>=v);bt.onclick=()=>{window.__craftCost=cost;fn()};row.append(inn,bt);b.appendChild(row)}}
- b.appendChild(el('h2',null,'Blacksmith'));b.appendChild(el('p','mu',`Each upgrade adds 10% to an item's base stats, up to +${FORGE_MAX}. Upgrades past +10 cost double. Salvage spare gear for iron scraps.`));
- const items=[...SLOTS.map(s=>H.eq[s]).filter(Boolean),...S.inv.filter(i=>i.rar>=2&&canEquip(i)).sort((a,b)=>b.rar-a.rar)];for(const it of items){const row=el('div','card attr');row.style.borderColor=RAR[it.rar].c;const ic=el('div');ic.style.cssText='width:44px;height:44px;flex:none;display:grid;place-items:center;background:#120d0b;border:2px solid '+RAR[it.rar].c;const cn=itemIcon(it);cn.style.cssText='width:36px;height:36px';ic.appendChild(cn);
-  const inn=el('div');const nb=el('b');nb.textContent=it.name+(it.plus?' +'+it.plus:'');nb.style.color=RAR[it.rar].c;const c=forgeCost(it),sm=el('small');sm.textContent=(SLOTS.some(s=>H.eq[s]===it)?'Equipped · ':'')+(it.plus>=FORGE_MAX?'Fully upgraded':`Next: +${it.plus+1} for ${fmt(c.gold)} gold and ${fmt(c.shards)} scraps`);inn.append(nb,sm);
-  const up=el('button','btn','Upgrade');up.disabled=it.plus>=FORGE_MAX||S.gold<c.gold||S.shards<c.shards;up.onclick=()=>{S.gold-=c.gold;S.shards-=c.shards;it.plus++;sfx('lvl');renderHub()};row.append(ic,inn,up);b.appendChild(row)}}
+// Forge: one page with a resource bar and four sections (Upgrade, Combine, Craft, Gems) picked from a segmented bar.
+let forgeTab=store.get('gd-ftab','up'),forgeEqOnly=false;
+function scrapIco(){return iconCanvas('rpscrap',()=>{P(2,7,12,5,'#847e87');P(3,6,10,1,'#cbdbfc');P(2,11,12,1,'#45444b');P(4,8,3,1,'#cbdbfc')})}
+function fgChip(cv,v,tip,bad){const c=el('span','fgc'+(bad?' bad':''));c.title=tip;c.appendChild(cv);c.appendChild(el('b',null,typeof v==='number'?fmt(v):v));return c}
+function fgCost(cost){const M=matBag(),w=el('div','fgcost');for(const[k,v]of Object.entries(cost)){if(!v)continue;const have=k==='gold'?S.gold:k==='shards'?S.shards:M[k],ico=k==='gold'?coinIco():k==='shards'?scrapIco():matIco(k),nm=k==='gold'?'gold':k==='shards'?'iron scraps':MATS[k].n.toLowerCase();w.appendChild(fgChip(ico,v,v+' '+nm+' (you have '+fmt(have)+')',have<v))}return w}
+function fgTile(it,big){const t=el('div','it fgt'+(big?' big':''));t.style.setProperty('--rc',RAR[it.rar].c);t.appendChild(itemIcon(it));if(it.plus){const n=el('span','pl');n.textContent='+'+it.plus;t.appendChild(n)}return t}
+function hubForge(b){const H=hero(),M=matBag();b.classList.add('fg');
+ {const bar=el('div','fgbar');const gems=Object.values(gemBag()).reduce((a,t)=>a+t.reduce((x,y)=>x+y,0),0);
+  bar.append(fgChip(coinIco(),S.gold,'Gold'),fgChip(scrapIco(),S.shards,'Iron scraps: salvage gear to get more'),fgChip(matIco('bone'),M.bone,'Bones: from common monsters'),fgChip(matIco('essence'),M.essence,'Monster essence: from champions, urns and mimics'),fgChip(matIco('trophy'),M.trophy,'Boss trophies: from bosses'),fgChip(gemIco('ruby'in GEMS?'ruby':Object.keys(GEMS)[0]),gems,'Gems in your bag'));b.appendChild(bar)}
+ const tabs=[['up','Upgrade'],['comb','Combine'],['craft','Craft'],['gems','Gems']],seg=el('div','fgseg');const nComb=combGroups().length;
+ for(const[k,n]of tabs){const bt=el('button',forgeTab===k?'on':'');bt.textContent=n;if(k==='comb'&&nComb){const d=el('span','fgdot');d.textContent=nComb;bt.appendChild(d)}bt.onclick=()=>{forgeTab=k;store.set('gd-ftab',k);renderHub()};seg.appendChild(bt)}b.appendChild(seg);
+ const intro=t=>{const p0=el('p','mu fgi');p0.textContent=t;b.appendChild(p0)};
+ if(forgeTab==='up'){intro(`Each upgrade adds 10% to an item's base stats, up to +${FORGE_MAX}. Upgrades past +10 cost double.`);
+  const f=el('div','fgseg sm');for(const[v,n]of[[false,'All Rare+'],[true,'Equipped']]){const bt=el('button',forgeEqOnly===v?'on':'');bt.textContent=n;bt.onclick=()=>{forgeEqOnly=v;renderHub()};f.appendChild(bt)}b.appendChild(f);
+  const eq=SLOTS.map(s=>H.eq[s]).filter(Boolean),items=forgeEqOnly?eq:[...eq,...S.inv.filter(i=>i.rar>=2&&canEquip(i)).sort((a,b)=>b.rar-a.rar||b.ilvl-a.ilvl)];const g=el('div','fggrid');
+  for(const it of items){const c=el('div','fgcard');c.style.setProperty('--rc',RAR[it.rar].c);const top=el('div','fgtop');top.appendChild(fgTile(it));const inn=el('div','fgnm');const nb=el('b');nb.textContent=it.name;nb.style.color=RAR[it.rar].c;const sub=el('small');sub.textContent=RAR[it.rar].n+' '+it.slot+' · level '+it.ilvl+(eq.includes(it)?' · equipped':'');inn.append(nb,sub);top.appendChild(inn);c.appendChild(top);
+   const pips=el('div','fgpips');for(let k=0;k<FORGE_MAX;k++){const d=el('i',k<it.plus?'on':'');pips.appendChild(d)}c.appendChild(pips);
+   const ft=el('div','fgfoot');if(it.plus>=FORGE_MAX){ft.appendChild(el('span','mu','Fully upgraded'))}else{const co=forgeCost(it);ft.appendChild(fgCost({gold:co.gold,shards:co.shards}));const up=el('button','btn','+'+(it.plus+1));up.disabled=S.gold<co.gold||S.shards<co.shards;up.onclick=()=>{S.gold-=co.gold;S.shards-=co.shards;it.plus++;sfx('lvl');renderHub()};ft.appendChild(up)}c.appendChild(ft);g.appendChild(c)}
+  if(!items.length)intro('No Rare or better gear to upgrade yet.');b.appendChild(g)}
+ else if(forgeTab==='comb'){intro('Combine 3 copies of the exact same piece (same type and rarity) into a new random item of the next rarity for that slot. Legendary needs just 2 copies and becomes Mythic. Equipped, locked, set, unique and setup items are skipped.');
+  const gs=combGroups();if(!gs.length){const e=el('div','fgempty');e.textContent='No matching copies in your stash yet. Keep looting: duplicates show up here automatically.';b.appendChild(e)}
+  const g=el('div','fggrid');for(const list of gs){const it=list[0],need=combNeed(it.rar),use=list.slice().sort((a,b)=>a.ilvl-b.ilvl).slice(-need),il=Math.max(...use.map(i=>i.ilvl)),cost=combCost(it.rar,il),nx=RAR[it.rar+1];
+   const c=el('div','fgcard');c.style.setProperty('--rc',RAR[it.rar].c);const fl=el('div','fgflow');const st=el('div','fgstack');for(let k=0;k<need;k++)st.appendChild(fgTile(it));fl.appendChild(st);fl.appendChild(el('span','fgarrow','→'));const res=el('div','it fgt fgq');res.style.setProperty('--rc',nx.c);res.appendChild(el('b',null,'?'));fl.appendChild(res);c.appendChild(fl);
+   const nb=el('b');nb.textContent=RAR[it.rar].n+' '+typeName(it)+(it.cls?' · '+CLASSES[it.cls].n:'');nb.style.color=RAR[it.rar].c;const sm=el('small','mu');sm.textContent='You have '+list.length+'. Makes 1 random '+nx.n+' '+it.slot+', item level '+il+'.';sm.style.color='';c.append(nb,sm);
+   const ft=el('div','fgfoot');ft.appendChild(fgCost({gold:cost}));const bt=el('button','btn','Combine');bt.style.setProperty('--rc',nx.c);bt.disabled=S.gold<cost;bt.onclick=()=>combine(list);ft.appendChild(bt);c.appendChild(ft);g.appendChild(c)}b.appendChild(g)}
+ else if(forgeTab==='craft'){const lvl=Math.max(1,H.deepest);intro('Turn materials into new gear, or improve what you\'re wearing. Crafted items are item level '+lvl+' and made for your '+CLASSES[H.cls].n+'.');
+  const recipes=[['Rare item',RAR[2].c,{bone:40,essence:4},'Pick a slot and get a Rare item.',()=>craftPick(2)],['Legendary item',RAR[4].c,{bone:150,essence:15,trophy:1},'Pick a slot and get a Legendary item with an enchantment.',()=>craftPick(4)],['Reroll bonuses','#5fcde4',{essence:8},'New random bonuses for one equipped item.',()=>reforgePick()],['Add a socket','#c43a8a',{trophy:2},'One more gem socket for an equipped item (up to 3).',()=>socketPick()]];
+  const g=el('div','fggrid');for(const[nm,col,cost,d0,fn]of recipes){const c=el('div','fgcard');c.style.setProperty('--rc',col);const nb=el('b');nb.textContent=nm;nb.style.color=col;const sm=el('small','mu');sm.textContent=d0;c.append(nb,sm);const ft=el('div','fgfoot');ft.appendChild(fgCost(cost));const bt=el('button','btn','Craft');bt.disabled=!Object.entries(cost).every(([k,v])=>M[k]>=v);bt.onclick=()=>{window.__craftCost=cost;fn()};ft.appendChild(bt);c.appendChild(ft);g.appendChild(c)}b.appendChild(g)}
+ else{const bag=gemBag();intro('To socket a gem, tap a Rare or better item in the Gear tab. Combine 3 of the same gem into 1 of the next tier.');
+  const g=el('div','fggrid');let any=false;for(const k of Object.keys(GEMS)){if(!bag[k].some(Boolean))continue;any=true;const c=el('div','fgcard');c.style.setProperty('--rc',GEMS[k].col);const top=el('div','fgtop');const ic=el('div','it fgt');ic.style.setProperty('--rc',GEMS[k].col);ic.appendChild(gemIco(k));const nb=el('b');nb.textContent=GEMS[k].n;nb.style.color=GEMS[k].col;const sm=el('small','mu');sm.textContent=GEMS[k].d;const inn=el('div','fgnm');inn.append(nb,sm);top.append(ic,inn);c.appendChild(top);
+   for(let t=0;t<6;t++){if(!bag[k][t])continue;const r=el('div','fgrow');const sp=el('span');sp.innerHTML='<b>'+bag[k][t]+'×</b> '+GTIER[t]+' <span class="mu">('+gemEff(k,t)+')</span>';r.appendChild(sp);
+    if(t<4){const cost=Math.round(40*Math.pow(2,t));const bt=el('button','btn alt','3 → 1 · '+fmt(cost)+'g');bt.disabled=bag[k][t]<3||S.gold<cost;bt.onclick=()=>{bag[k][t]-=3;bag[k][t+1]++;S.gold-=cost;sfx('lvl');toast(gemName(k,t+1),GEMS[k].col);renderHub()};r.appendChild(bt)}c.appendChild(r)}g.appendChild(c)}
+  if(!any){const e=el('div','fgempty');e.textContent='No gems yet. They drop from champions, bosses, chests and urns.';b.appendChild(e)}b.appendChild(g)}}
 function hubAltar(b){b.appendChild(el('h2',null,'Altar of Souls'));b.appendChild(el('p','mu','Permanent blessings for every hero, bought with soul gems from bosses and raids.'));
  for(const[id,a]of Object.entries(ALTAR)){const r=S.altar[id]||0,row=el('div','card attr');const inn=el('div');const nb=el('b');nb.textContent=a.n+(a.max>1?`  ${r}/${a.max}`:r?'  owned':'');const sm=el('small');sm.textContent=a.d+(a.max>1?' per rank':'');inn.append(nb,sm);
   const cost=a.c(r),bt=el('button','btn rd',r>=a.max?'Max':cost+' gems');bt.disabled=r>=a.max||S.crys<cost;bt.onclick=()=>{S.crys-=cost;S.altar[id]=r+1;sfx('lvl');renderHub()};row.append(inn,bt);b.appendChild(row)}}
