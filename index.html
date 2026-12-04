@@ -160,6 +160,17 @@ h3{font:700 16px "Pixelify Sans";margin:14px 0 6px;color:var(--mu)}
 @media (max-width:620px){.grid2{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.slots{gap:5px}#tabBody{padding:10px}.sk{width:52px;height:52px}#dashB{width:62px;height:62px}#mini{width:72px;height:72px}#hudTC{top:calc(56px + var(--sat))}#bossBar{top:calc(98px + var(--sat))}.cls b{font-size:15px}}
 @media (max-height:500px){#hubTop{padding:5px 10px}#tabBody{padding:8px}#hubBot{padding:5px 10px}.btn{min-height:40px;padding:5px 14px}#title .pn{padding:14px}.logo{font-size:64px}#title p{margin:6px auto 10px}.sk{width:48px;height:48px}.sk canvas{width:30px;height:30px}#dashB{width:58px;height:58px}#mini{width:66px;height:66px}}
 #ckList button.bor{border-color:#a26cff;color:#c9a8ff}#ckList button.bor.on{background:#a26cff;color:#14101f}
+.rp{text-align:left;margin:10px 0 4px;display:grid;gap:10px}
+.rp h3{margin:0 0 5px;font:700 15px "Pixelify Sans";color:var(--gd);letter-spacing:.5px}
+.rp .who{display:flex;gap:12px;align-items:center;background:#1e1815;border:2px solid #3a302b;padding:8px}
+.rp .who>canvas{width:72px;height:96px;flex:none;background:#120d0b;border:2px solid #3a302b}
+.rp .who .nm{font:700 17px "Pixelify Sans"}.rp .who .lv{color:var(--mu);font-size:13px;margin-bottom:6px}
+.rp .eq{display:grid;grid-template-columns:repeat(5,40px);gap:5px}
+.rp .chg{display:grid;gap:4px}.rp .chg div{background:#1e1815;border:1px solid #3a302b;padding:5px 8px;color:var(--tx)}
+.rp .chg small{color:var(--mu)}.rp .none{color:var(--mu);font-size:14px}
+.rp .loot{display:grid;grid-template-columns:repeat(auto-fill,40px);gap:5px}
+.rp .it{width:40px;height:40px;border-width:2px}.rp .it canvas{width:28px;height:28px}
+.rp .it .pl{font-size:11px;right:2px}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud" class="hide">
@@ -220,8 +231,9 @@ function sfx(k){if(muted)return;try{if(!AC)AC=new(window.AudioContext||window.we
 
 /* ===================== UPDATE NOTES ===================== */
 // Bump GAME_VERSION and add a CHANGELOG entry with every update so players see what changed.
-const GAME_VERSION='1.24';
+const GAME_VERSION='1.25';
 const CHANGELOG=[
+ ['1.25','Dec 4',['New rarity: Epic, between Rare and Legendary. Your old Legendary and Mythic items keep their rarity.','New top tier: Relics. 14 one-of-a-kind named items with their own looks and a glowing aura. Very rare, from floor 30 on, best odds from bosses. Track them in Records.','Combine gear in the Forge: 3 copies of the same piece (2 for Legendary) become a new random item one rarity higher, up to Mythic.','Loot is rarer overall, monsters hit 15% harder, and talents are about 15% weaker.','Rings, amulets and armor now come in named types with their own icons and stats.','The pause menu and end-of-run screen show your hero, gear, level-ups, curses and everything you gathered.','No more free healing: new floors don\'t heal you and flasks don\'t refill when you clear a room. Use your 3 flasks wisely.']],
  ['1.24','Dec 4',['New class: the Necromancer! Raise skeletons, drain life with blood magic and curse your foes.','Three talent trees: Bone, Blood and Curse. New weapons: scepters, sickles, bone wands and skull staves, with a phylactery.','Two Necromancer gear sets (Bonelord and Plaguebringer) and three Mythic powers.']],
  ['1.23','Dec 4',['New raid: Endless Rift. You get 3 minutes to dive as deep as you can, and clearing rooms, bosses and floors adds time. Rewards grow with every floor, and your best depth is saved.']],
  ['1.22','Dec 4',['Two new zones after floor 40: the Clockwork Depths (floors 41–45) and the Blood Cathedral (46–50).','New monsters: clockwork spiders, gear turrets, blood acolytes and gargoyles.','New bosses: the Brass Colossus on floor 45 and the Crimson Saint on floor 50. Both also appear in the Boss Gauntlet.']],
@@ -239,10 +251,10 @@ const CHANGELOG=[
 const verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 // How to play: a short paged guide for new players, opened from the title, Settings, or automatically for a brand-new save.
 const GUIDE=[
- ['The basics','<p><b>Move</b>: drag on the left side of the screen (phone) or use WASD / arrow keys (computer).</p><p><b>Attack</b>: happens by itself. You hit the nearest enemy. On a computer, hold the mouse to aim.</p><p><b>Dodge roll</b>: the roll button or Space. You can\'t be hurt mid-roll, so roll through attacks.</p><p><b>Heal</b>: the red flask or H. You get a charge back each time you clear a room.</p>'],
+ ['The basics','<p><b>Move</b>: drag on the left side of the screen (phone) or use WASD / arrow keys (computer).</p><p><b>Attack</b>: happens by itself. You hit the nearest enemy. On a computer, hold the mouse to aim.</p><p><b>Dodge roll</b>: the roll button or Space. You can\'t be hurt mid-roll, so roll through attacks.</p><p><b>Heal</b>: the red flask or H. You get 3 per run and they don\'t refill, so save them for when it counts.</p>'],
  ['Floors and bosses','<p>Each floor is a set of rooms. Clear a room to open its doors, then find the <b>stairs</b> to go deeper.</p><p>Every 5th floor has a <b>boss</b>. Beat it to unlock a checkpoint you can start from next time, and to choose: go home with your loot or keep going.</p><p>If you die you keep your items but drop a quarter of the gold you found that run.</p>'],
  ['Your hero','<p>Each level gives <b>3 attribute points</b> (Heroes tab) and <b>1 talent point</b> (Talents tab).</p><p>Talents marked <b>SPELL</b> go in your 4 spell slots: tap a slot, then a spell. On a computer, cast with 1 to 4.</p><p>Each class levels on its own. Gold, soul gems, materials and the stash are shared by all your heroes.</p>'],
- ['Gear','<p>Loot comes in 5 rarities: %RAR%. Better ones have more bonuses.</p><p>At camp open the <b>Gear</b> tab. Tap an item to compare it, or use <b>Equip best</b>. Salvage what you don\'t need for iron scraps.</p><p>The <b>Forge</b> upgrades items, adds gem sockets and crafts new gear.</p>'],
+ ['Gear','<p>Loot comes in 7 rarities: %RAR%. Better ones have more bonuses.</p><p>At camp open the <b>Gear</b> tab. Tap an item to compare it, or use <b>Equip best</b>. Salvage what you don\'t need for iron scraps.</p><p>The <b>Forge</b> upgrades items, adds gem sockets and crafts new gear.</p>'],
  ['Camp','<p><b>Pet</b>: a companion that fights with you and grows stronger.</p><p><b>Altar</b>: permanent upgrades bought with soul gems from bosses.</p><p><b>Raids</b>: short, high-reward runs that cost a raid key. Keys refill over time. The <b>Daily Trial</b> is free once a day.</p><p><b>Records</b>: achievements, bounties and unique items you\'ve found.</p>'],
  ['Going further','<p>Pick a deeper <b>start floor</b> next to Descend. Purple floors are borrowed from another hero: harder at first, with extra XP.</p><p>After floor 40, <b>Torment</b> tiers make monsters tougher with better loot.</p><p>At level 50 you can <b>ascend</b> for permanent bonuses.</p><p>Play on more than one device? See the <b>Save</b> tab to sync.</p>']];
 function guide(i=0){i=clamp(i,0,GUIDE.length-1);store.set('gd-guide',1);const[t,h]=GUIDE[i];const btns=[];if(i>0)btns.push(['Back',()=>guide(i-1),'alt']);btns.push(i<GUIDE.length-1?['Next',()=>guide(i+1)]:['Let\'s go',()=>{}]);modal(t+' · '+(i+1)+'/'+GUIDE.length,'<div style="text-align:left">'+h.replace('%RAR%',RAR.map(r=>'<span style="color:'+r.c+'">'+r.n+'</span>').join(', '))+'</div>',btns,true)}
@@ -322,7 +334,7 @@ const EN={
 const BOSS={king:{n:'The Bone King',hp:1500,spd:22,r:15,dmg:20,col:'#e0d6c3'},queen:{n:'Spider Queen',hp:1300,spd:28,r:15,dmg:16,col:'#76428a'},lich:{n:'The Archlich',hp:1400,spd:36,r:12,dmg:17,col:'#5fcde4'},wyrm:{n:'Bone Wyrm',hp:1600,spd:60,r:10,dmg:20,col:'#d9a066'}};
 Object.assign(BOSS,{dragon:{n:'Frost Dragon',hp:1700,spd:46,r:14,dmg:22,col:'#5fcde4'},hydra:{n:'The Hydra',hp:1900,spd:18,r:16,dmg:22,col:'#37946e'},mush:{n:'Mushroom King',hp:1800,spd:24,r:14,dmg:21,col:'#d77bba'},void:{n:'Void Lord',hp:2000,spd:34,r:13,dmg:24,col:'#a26cff'},colossus:{n:'Brass Colossus',hp:2100,spd:16,r:16,dmg:25,col:'#e8b04a'},saint:{n:'The Crimson Saint',hp:2200,spd:30,r:12,dmg:26,col:'#d04a3a'}});
 const BOSS_ORDER=['king','queen','lich','wyrm','dragon','hydra','mush','void','colossus','saint'];const SHOTC={bone:'#e0d6c3',ecto:'#cbdbfc',water:'#5fcde4',void:'#a26cff',curse:'#c43a8a',gear:'#e8b04a',blood:'#d04a3a'};
-const hpM=f=>Math.pow(1.16,Math.min(f,20)-1)*Math.pow(1.18,Math.max(0,Math.min(f,40)-20))*Math.pow(1.15,Math.max(0,f-40)),dmM=f=>Math.pow(1.1,Math.min(f,10)-1)*Math.pow(1.13,Math.max(0,Math.min(f,40)-10))*Math.pow(1.1,Math.max(0,f-40)),rwM=f=>Math.pow(1.12,f-1);
+const hpM=f=>Math.pow(1.16,Math.min(f,20)-1)*Math.pow(1.18,Math.max(0,Math.min(f,40)-20))*Math.pow(1.15,Math.max(0,f-40)),dmM=f=>1.15*Math.pow(1.1,Math.min(f,10)-1)*Math.pow(1.13,Math.max(0,Math.min(f,40)-10))*Math.pow(1.1,Math.max(0,f-40)),rwM=f=>Math.pow(1.12,f-1);
 
 /* ===================== CLASSES & TALENTS ===================== */
 const CLASSES={
@@ -346,91 +358,91 @@ const LVLREQ=[1,3,6,10,15,20];
 // act types: burst cone dash spin zone shield strike proj buff blink step summon mark
 const TREES={
  knight:[{n:'Blade',col:'#e8b04a',nodes:[
-   {id:'cleave',n:'Cleave',max:5,act:{t:'burst',r:46,mult:2.5,knock:1,cd:6,fx:'cleave'},d:'Spin your blade around you'},
-   {id:'steel',n:'Sharpened Steel',max:5,pas:{dmgP:6},d:'+6% damage per rank'},
-   {id:'charge',n:'Charge',max:5,act:{t:'dash',dist:90,mult:2,stun:1,cd:8},d:'Rush forward, hitting and stunning'},
-   {id:'blood',n:'Bloodlust',max:3,pas:{ls:2},d:'+2% life steal per rank'},
-   {id:'whirl',n:'Whirlwind',max:5,act:{t:'spin',dur:3,r:34,tick:.25,mult:.8,cd:14,fx:'blade'},d:'Become a spinning storm of steel'},
-   {id:'exec',n:'Executioner',max:2,pas:{execute:50},d:'+50% damage per rank to enemies under 30% health'}]},
+   {id:'cleave',n:'Cleave',max:5,act:{t:'burst',r:46,mult:2.12,knock:1,cd:6,fx:'cleave'},d:'Spin your blade around you'},
+   {id:'steel',n:'Sharpened Steel',max:5,pas:{dmgP:5},d:'+5% damage per rank'},
+   {id:'charge',n:'Charge',max:5,act:{t:'dash',dist:90,mult:1.7,stun:1,cd:8},d:'Rush forward, hitting and stunning'},
+   {id:'blood',n:'Bloodlust',max:3,pas:{ls:1.5},d:'+1.5% life steal per rank'},
+   {id:'whirl',n:'Whirlwind',max:5,act:{t:'spin',dur:3,r:34,tick:.25,mult:0.68,cd:14,fx:'blade'},d:'Become a spinning storm of steel'},
+   {id:'exec',n:'Executioner',max:2,pas:{execute:42},d:'+42% damage per rank to enemies under 30% health'}]},
   {n:'Bulwark',col:'#9badb7',nodes:[
-   {id:'iron',n:'Iron Skin',max:5,pas:{armP:8},d:'+8% armor per rank'},
-   {id:'bash',n:'Shield Bash',max:5,act:{t:'cone',r:50,arc:1.1,mult:1.8,stun:1.5,cd:7},d:'Smash enemies in front, stunning them'},
-   {id:'fort',n:'Fortify',max:5,pas:{block:4},d:'+4% block chance per rank'},
+   {id:'iron',n:'Iron Skin',max:5,pas:{armP:7},d:'+7% armor per rank'},
+   {id:'bash',n:'Shield Bash',max:5,act:{t:'cone',r:50,arc:1.1,mult:1.53,stun:1.5,cd:7},d:'Smash enemies in front, stunning them'},
+   {id:'fort',n:'Fortify',max:5,pas:{block:3.5},d:'+3.5% block chance per rank'},
    {id:'roar',n:'Battle Roar',max:5,act:{t:'buff',k:'roar',r:80,dur:6,cd:15},d:'Enemies nearby are knocked back and deal 30% less damage'},
-   {id:'retri',n:'Retribution',max:3,pas:{reflect:100},d:'When you block, the attacker takes 100% of the damage per rank'},
+   {id:'retri',n:'Retribution',max:3,pas:{reflect:85},d:'When you block, the attacker takes 85% of the damage per rank'},
    {id:'stand',n:'Last Stand',max:1,pas:{flag:'laststand'},d:'Once per room, survive a lethal blow and become invulnerable for 3 s'}]},
   {n:'Holy',col:'#fbf236',nodes:[
-   {id:'breath',n:'Second Breath',max:3,pas:{regen:.5},d:'Regenerate 0.5% health per second per rank'},
+   {id:'breath',n:'Second Breath',max:3,pas:{regen:0.4},d:'Regenerate 0.4% health per second per rank'},
    {id:'conse',n:'Consecrate',max:5,act:{t:'zone',at:'self',r:44,dur:5,dps:1,heal:2,cd:12,col:'#fbf236'},d:'Holy ground burns foes and heals you'},
-   {id:'valor',n:'Valor',max:5,pas:{hpP:8},d:'+8% max health per rank'},
+   {id:'valor',n:'Valor',max:5,pas:{hpP:7},d:'+7% max health per rank'},
    {id:'divine',n:'Divine Shield',max:5,act:{t:'shield',pct:.4,dur:6,cd:18},d:'A shield worth 40% of max health'},
-   {id:'crus',n:'Crusader',max:4,pas:{cdr:5},d:'-5% cooldowns per rank'},
-   {id:'judge',n:'Judgement',max:5,act:{t:'strike',at:'all',r:110,mult:5,delay:.5,cd:20,fx:'hammer'},d:'Holy hammers fall on every enemy near you'}]}],
+   {id:'crus',n:'Crusader',max:4,pas:{cdr:4},d:'-4% cooldowns per rank'},
+   {id:'judge',n:'Judgement',max:5,act:{t:'strike',at:'all',r:110,mult:4.25,delay:.5,cd:20,fx:'hammer'},d:'Holy hammers fall on every enemy near you'}]}],
  mage:[{n:'Fire',col:'#df7126',nodes:[
-   {id:'fireball',n:'Fireball',max:5,act:{t:'proj',spd:150,mult:3,boom:28,cd:3.5,spr:'fire',burn:1},d:'Hurl an exploding fireball'},
-   {id:'ignite',n:'Ignite',max:3,pas:{burn:20},d:'Hits set enemies on fire for 20% of the damage each second, per rank'},
-   {id:'meteor',n:'Meteor',max:5,act:{t:'strike',at:'target',r:50,mult:6,delay:.7,cd:10,fx:'meteor'},d:'Call down a meteor on your target'},
-   {id:'pyro',n:'Pyromancy',max:5,pas:{dmgP:6},d:'+6% damage per rank'},
-   {id:'ring',n:'Ring of Fire',max:5,act:{t:'spin',dur:5,r:40,tick:.3,mult:.7,cd:15,fx:'fire'},d:'A ring of flame surrounds you'},
+   {id:'fireball',n:'Fireball',max:5,act:{t:'proj',spd:150,mult:2.55,boom:28,cd:3.5,spr:'fire',burn:1},d:'Hurl an exploding fireball'},
+   {id:'ignite',n:'Ignite',max:3,pas:{burn:17},d:'Hits set enemies on fire for 17% of the damage each second, per rank'},
+   {id:'meteor',n:'Meteor',max:5,act:{t:'strike',at:'target',r:50,mult:5.1,delay:.7,cd:10,fx:'meteor'},d:'Call down a meteor on your target'},
+   {id:'pyro',n:'Pyromancy',max:5,pas:{dmgP:5},d:'+5% damage per rank'},
+   {id:'ring',n:'Ring of Fire',max:5,act:{t:'spin',dur:5,r:40,tick:.3,mult:0.59,cd:15,fx:'fire'},d:'A ring of flame surrounds you'},
    {id:'inferno',n:'Inferno',max:1,pas:{flag:'inferno'},d:'Fireball splits into three and explodes 50% wider'}]},
   {n:'Frost',col:'#5fcde4',nodes:[
-   {id:'nova',n:'Frost Nova',max:5,act:{t:'burst',r:52,mult:1.5,freeze:1.5,cd:8,fx:'frost'},d:'Freeze everything around you'},
-   {id:'chill',n:'Chill',max:2,pas:{slowHit:20},d:'20% chance per rank for hits to slow'},
-   {id:'lance',n:'Ice Lance',max:5,act:{t:'proj',spd:230,mult:4,pierce:99,freeze:.6,cd:5,spr:'ice'},d:'A piercing lance that freezes'},
-   {id:'shatter',n:'Shatter',max:4,pas:{shatter:25},d:'+25% damage per rank to slowed or frozen enemies'},
+   {id:'nova',n:'Frost Nova',max:5,act:{t:'burst',r:52,mult:1.27,freeze:1.5,cd:8,fx:'frost'},d:'Freeze everything around you'},
+   {id:'chill',n:'Chill',max:2,pas:{slowHit:17},d:'17% chance per rank for hits to slow'},
+   {id:'lance',n:'Ice Lance',max:5,act:{t:'proj',spd:230,mult:3.4,pierce:99,freeze:.6,cd:5,spr:'ice'},d:'A piercing lance that freezes'},
+   {id:'shatter',n:'Shatter',max:4,pas:{shatter:21},d:'+21% damage per rank to slowed or frozen enemies'},
    {id:'bliz',n:'Blizzard',max:5,act:{t:'zone',at:'target',r:56,dur:6,dps:1.2,slow:1,cd:14,col:'#cbdbfc'},d:'A storm of ice that slows and shreds'},
    {id:'zero',n:'Absolute Zero',max:1,pas:{flag:'zero'},d:'Freezes last twice as long; Frost Nova grows 50%'}]},
   {n:'Arcane',col:'#a26cff',nodes:[
-   {id:'missiles',n:'Arcane Missiles',max:5,act:{t:'proj',n:5,spread:1.2,home:1,spd:130,mult:1.2,cd:5,spr:'arcane'},d:'Five seeking missiles'},
-   {id:'mshield',n:'Mana Shield',max:5,pas:{dr:4},d:'Take 4% less damage per rank'},
+   {id:'missiles',n:'Arcane Missiles',max:5,act:{t:'proj',n:5,spread:1.2,home:1,spd:130,mult:1.02,cd:5,spr:'arcane'},d:'Five seeking missiles'},
+   {id:'mshield',n:'Mana Shield',max:5,pas:{dr:3.5},d:'Take 3.5% less damage per rank'},
    {id:'blink',n:'Blink',max:3,act:{t:'blink',dist:80,cd:4},d:'Teleport a short distance'},
-   {id:'mastery',n:'Arcane Mastery',max:5,pas:{spd:5,skill:5},d:'+5% attack speed and skill damage per rank'},
+   {id:'mastery',n:'Arcane Mastery',max:5,pas:{spd:4,skill:4},d:'+4% attack speed and skill damage per rank'},
    {id:'warp',n:'Time Warp',max:5,act:{t:'buff',k:'warp',dur:4,cd:18},d:'Every enemy in the room moves at half speed'},
-   {id:'arch',n:'Archmage',max:1,pas:{cdr:20},d:'-20% cooldowns'}]}],
+   {id:'arch',n:'Archmage',max:1,pas:{cdr:17},d:'-17% cooldowns'}]}],
  ranger:[{n:'Marksman',col:'#99e550',nodes:[
-   {id:'power',n:'Power Shot',max:5,act:{t:'proj',spd:300,mult:5,pierce:99,cd:5,spr:'big'},d:'A heavy arrow that pierces everything'},
-   {id:'keen',n:'Keen Eye',max:5,pas:{crit:3},d:'+3% crit chance per rank'},
+   {id:'power',n:'Power Shot',max:5,act:{t:'proj',spd:300,mult:4.25,pierce:99,cd:5,spr:'big'},d:'A heavy arrow that pierces everything'},
+   {id:'keen',n:'Keen Eye',max:5,pas:{crit:2.5},d:'+2.5% crit chance per rank'},
    {id:'split',n:'Split Arrow',max:2,pas:{proj:1},d:'+1 arrow per rank'},
-   {id:'head',n:'Headhunter',max:4,pas:{cdm:20},d:'+20% crit damage per rank'},
-   {id:'volley',n:'Volley',max:5,act:{t:'strike',at:'volley',n:12,r:18,spread:50,mult:1.5,delay:.35,cd:12,fx:'arrows'},d:'Rain arrows over your target'},
-   {id:'dead',n:'Deadeye',max:1,pas:{flag:'deadeye',cdm:50},d:'Crits pierce every enemy; +50% crit damage'}]},
+   {id:'head',n:'Headhunter',max:4,pas:{cdm:17},d:'+17% crit damage per rank'},
+   {id:'volley',n:'Volley',max:5,act:{t:'strike',at:'volley',n:12,r:18,spread:50,mult:1.27,delay:.35,cd:12,fx:'arrows'},d:'Rain arrows over your target'},
+   {id:'dead',n:'Deadeye',max:1,pas:{flag:'deadeye',cdm:42},d:'Crits pierce every enemy; +42% crit damage'}]},
   {n:'Wilds',col:'#8f974a',nodes:[
-   {id:'trap',n:'Spike Trap',max:5,act:{t:'summon',k:'trap',mult:3,cd:6},d:'Drop a trap that bursts and roots'},
-   {id:'wolf',n:'Wolf Companion',max:5,act:{t:'summon',k:'wolf',mult:.9,dur:15,cd:18},d:'Summon a wolf to fight beside you'},
-   {id:'pack',n:'Pack Leader',max:4,pas:{petP:25},d:'+25% companion and trap damage per rank'},
-   {id:'barb',n:'Barbed Traps',max:3,pas:{trapP:30},d:'+30% trap damage per rank'},
-   {id:'hawk',n:'Hawk',max:5,act:{t:'summon',k:'hawk',mult:.8,dur:12,cd:16},d:'A hawk dives at your foes'},
+   {id:'trap',n:'Spike Trap',max:5,act:{t:'summon',k:'trap',mult:2.55,cd:6},d:'Drop a trap that bursts and roots'},
+   {id:'wolf',n:'Wolf Companion',max:5,act:{t:'summon',k:'wolf',mult:0.77,dur:15,cd:18},d:'Summon a wolf to fight beside you'},
+   {id:'pack',n:'Pack Leader',max:4,pas:{petP:21},d:'+21% companion and trap damage per rank'},
+   {id:'barb',n:'Barbed Traps',max:3,pas:{trapP:26},d:'+26% trap damage per rank'},
+   {id:'hawk',n:'Hawk',max:5,act:{t:'summon',k:'hawk',mult:0.68,dur:12,cd:16},d:'A hawk dives at your foes'},
    {id:'alpha',n:'Alpha',max:1,pas:{flag:'alpha'},d:'Your wolf stays with you permanently'}]},
   {n:'Shadow',col:'#b0a0c0',nodes:[
-   {id:'evade',n:'Evasion',max:5,pas:{dodge:4},d:'+4% chance to dodge per rank'},
+   {id:'evade',n:'Evasion',max:5,pas:{dodge:3.5},d:'+3.5% chance to dodge per rank'},
    {id:'smoke',n:'Smoke Bomb',max:5,act:{t:'buff',k:'smoke',r:70,dur:2.5,cd:14},d:'Vanish for a moment and daze nearby foes'},
-   {id:'poison',n:'Poison Tips',max:3,pas:{poison:15},d:'Hits poison enemies for 15% of the damage each second, per rank'},
-   {id:'step',n:'Shadowstep',max:5,act:{t:'step',mult:3,cd:6},d:'Appear behind an enemy and strike'},
-   {id:'assas',n:'Assassin',max:5,pas:{dmgP:8},d:'+8% damage per rank'},
+   {id:'poison',n:'Poison Tips',max:3,pas:{poison:13},d:'Hits poison enemies for 13% of the damage each second, per rank'},
+   {id:'step',n:'Shadowstep',max:5,act:{t:'step',mult:2.55,cd:6},d:'Appear behind an enemy and strike'},
+   {id:'assas',n:'Assassin',max:5,pas:{dmgP:7},d:'+7% damage per rank'},
    {id:'mark',n:'Death Mark',max:5,act:{t:'mark',dur:8,cd:10},d:'Marked enemy takes 60% more damage'}]}],
  necro:[{n:'Bone',col:'#e0d6c3',nodes:[
-   {id:'raise',n:'Raise Skeleton',max:5,act:{t:'summon',k:'skel',mult:.9,dur:20,cd:6},d:'Raise a skeleton warrior to fight for you (up to 3 at once)'},
-   {id:'marrow',n:'Hardened Bones',max:5,pas:{petP:15},d:'+15% minion damage per rank'},
-   {id:'spear',n:'Bone Spear',max:5,act:{t:'proj',spd:280,mult:4,pierce:99,cd:4.5,spr:'bone'},d:'Hurl a bone spear that pierces every enemy'},
+   {id:'raise',n:'Raise Skeleton',max:5,act:{t:'summon',k:'skel',mult:0.77,dur:20,cd:6},d:'Raise a skeleton warrior to fight for you (up to 3 at once)'},
+   {id:'marrow',n:'Hardened Bones',max:5,pas:{petP:13},d:'+13% minion damage per rank'},
+   {id:'spear',n:'Bone Spear',max:5,act:{t:'proj',spd:280,mult:3.4,pierce:99,cd:4.5,spr:'bone'},d:'Hurl a bone spear that pierces every enemy'},
    {id:'barmor',n:'Bone Armor',max:5,act:{t:'shield',pct:.3,dur:8,cd:16},d:'Bones circle you, absorbing damage worth 30% of max health'},
-   {id:'army',n:'Army of the Dead',max:5,act:{t:'summon',k:'army',mult:.7,dur:10,cd:24},d:'Raise 5 skeletons at once for 10 s'},
+   {id:'army',n:'Army of the Dead',max:5,act:{t:'summon',k:'army',mult:0.59,dur:10,cd:24},d:'Raise 5 skeletons at once for 10 s'},
    {id:'bonelord',n:'Bone Lord',max:1,pas:{flag:'bonelord'},d:'Raise up to 5 skeletons, and they last three times longer'}]},
   {n:'Blood',col:'#d04a3a',nodes:[
    {id:'siphon',n:'Siphon',max:5,pas:{ls:1},d:'+1% life steal per rank'},
-   {id:'bnova',n:'Blood Nova',max:5,act:{t:'burst',r:54,mult:2.2,heal:.02,cd:7,fx:'blood'},d:'Blood bursts around you, healing 2% of max health per enemy hit (up to 5)'},
-   {id:'pact',n:'Blood Pact',max:5,pas:{dmgP:6},d:'+6% damage per rank'},
-   {id:'vigor',n:'Dark Vigor',max:4,pas:{hpP:8},d:'+8% max health per rank'},
+   {id:'bnova',n:'Blood Nova',max:5,act:{t:'burst',r:54,mult:1.87,heal:.02,cd:7,fx:'blood'},d:'Blood bursts around you, healing 2% of max health per enemy hit (up to 5)'},
+   {id:'pact',n:'Blood Pact',max:5,pas:{dmgP:5},d:'+5% damage per rank'},
+   {id:'vigor',n:'Dark Vigor',max:4,pas:{hpP:7},d:'+7% max health per rank'},
    {id:'pool',n:'Blood Pool',max:5,act:{t:'zone',at:'self',r:46,dur:5,dps:.9,heal:1.5,cd:13,col:'#d04a3a'},d:'A pool of blood follows you, draining foes and healing you'},
-   {id:'crimson',n:'Crimson Pact',max:1,pas:{flag:'crimson'},d:'Below half health you deal 40% more damage'}]},
+   {id:'crimson',n:'Crimson Pact',max:1,pas:{flag:'crimson'},d:'Below half health you deal 35% more damage'}]},
   {n:'Curse',col:'#99e550',nodes:[
    {id:'decrep',n:'Decrepify',max:5,act:{t:'curse',r:90,dur:6,cd:12},d:'Curse nearby enemies: they deal 30% less damage and move slower'},
-   {id:'plague',n:'Plague',max:3,pas:{poison:15},d:'Hits poison enemies for 15% of the damage each second, per rank'},
-   {id:'harvest',n:'Soul Harvest',max:4,pas:{cdr:5},d:'-5% cooldowns per rank'},
+   {id:'plague',n:'Plague',max:3,pas:{poison:13},d:'Hits poison enemies for 13% of the damage each second, per rank'},
+   {id:'harvest',n:'Soul Harvest',max:4,pas:{cdr:4},d:'-4% cooldowns per rank'},
    {id:'doom',n:'Doom',max:5,act:{t:'mark',dur:8,cd:10},d:'Doom the toughest enemy: it takes 60% more damage'},
-   {id:'detonate',n:'Soul Detonation',max:5,act:{t:'strike',at:'target',r:50,mult:5.5,delay:.5,cd:9,fx:'soul'},d:'A burst of souls explodes on your target'},
-   {id:'reaper',n:'Reaper\'s Due',max:1,pas:{flag:'reaper'},d:'Cursed enemies explode when they die, hitting nearby foes for 150% damage'}]}]};
+   {id:'detonate',n:'Soul Detonation',max:5,act:{t:'strike',at:'target',r:50,mult:4.67,delay:.5,cd:9,fx:'soul'},d:'A burst of souls explodes on your target'},
+   {id:'reaper',n:'Reaper\'s Due',max:1,pas:{flag:'reaper'},d:'Cursed enemies explode when they die, hitting nearby foes for 130% damage'}]}]};
 const NODE={};for(const[c,brs]of Object.entries(TREES))brs.forEach((b,bi)=>b.nodes.forEach((n,i)=>{NODE[n.id]={...n,cls:c,br:bi,idx:i,col:b.col}}));
-const RAR=[{n:'Common',c:'#c8bfae',aff:0,m:1,fx:0},{n:'Magic',c:'#5b9bd5',aff:2,m:1.15,fx:0},{n:'Rare',c:'#e8d04a',aff:3,m:1.3,fx:0},{n:'Legendary',c:'#e07a2a',aff:4,m:1.5,fx:1},{n:'Mythic',c:'#c43a8a',aff:5,m:1.8,fx:2}];
+const RAR=[{n:'Common',c:'#c8bfae',aff:0,m:1,fx:0},{n:'Magic',c:'#5b9bd5',aff:2,m:1.15,fx:0},{n:'Rare',c:'#e8d04a',aff:3,m:1.3,fx:0},{n:'Epic',c:'#8a6cff',aff:4,m:1.4,fx:0},{n:'Legendary',c:'#e07a2a',aff:4,m:1.55,fx:1},{n:'Mythic',c:'#c43a8a',aff:5,m:1.8,fx:2},{n:'Relic',c:'#3ee0c0',aff:6,m:2.1,fx:2}];
 const SLOTS=['weapon','offhand','armor','ring','amulet'];
 const BASEN={armor:{knight:['Plate Cuirass','Chainmail','Brigandine'],mage:['Silk Robe','Warded Robe','Mystic Vestments'],ranger:['Leather Jerkin','Studded Vest','Shadow Cloak'],necro:['Grave Shroud','Bone Mail','Lich Vestments']},ring:['Iron Band','Signet Ring','Garnet Ring'],amulet:['Bone Charm','Silver Amulet','Holy Pendant']};
 const LEGN=['Dawnbreaker','Gravesong','Wyrmbane','Nightfall','Oathkeeper','Soulreaver','Frostmourne','Emberheart','Kingslayer','Duskwalker'];
@@ -454,7 +466,7 @@ const UNIQ={frostbite:{n:'Frostbite',cls:'knight',slot:'weapon',kind:'sword',d:'
  ghostbow:{n:'Ghostwood Bow',cls:'ranger',slot:'weapon',kind:'bow',d:'Arrows pass through every enemy'},windrunner:{n:'Windrunner Blades',cls:'ranger',slot:'weapon',kind:'daggers',d:'Kills give +30% move and attack speed for 3 s'},huntmark:{n:"Hunter's Quiver",cls:'ranger',slot:'offhand',kind:'quiver',d:'Your first hit on each enemy deals double damage'},
  bastion:{n:'Bastion',cls:'knight',slot:'offhand',kind:'shield',tor:1,d:'Take 10% less damage for each enemy close to you (up to 30%)'},starfall:{n:'Starfall',cls:'mage',slot:'weapon',kind:'staff',tor:1,d:'Every 6th attack calls a meteor down on your target'},tempest:{n:'Tempest',cls:'ranger',slot:'weapon',kind:'bow',tor:1,d:'Every 5th shot fires five arrows'},soulreaper:{n:'Soulreaper Ring',cls:null,slot:'ring',tor:1,d:'Kills take 1 s off every cooldown'},
  crown:{n:'Crown of Ages',cls:null,slot:'amulet',d:'+15% damage and +15% max health'},phoenixband:{n:'Phoenix Band',cls:null,slot:'ring',d:'Once per room, a killing blow leaves you at 30% health instead'}};
-function makeUnique(id,ilvl){const U=UNIQ[id],it=makeItem(ilvl,3,U.slot,U.kind,U.cls||(S&&S.cur)||'knight');it.uniq=id;it.name=U.n;delete it.set;return it}
+function makeUnique(id,ilvl){const U=UNIQ[id],it=makeItem(ilvl,4,U.slot,U.kind,U.cls||(S&&S.cur)||'knight');it.uniq=id;it.name=U.n;delete it.set;return it}
 // Bounty board: three daily goals, tracked automatically, claimed for rewards that scale with your deepest floor.
 const BKINDS=['kill','champs','floors','boss','raid','noflask','chests','gems','barrels'];
 const weekKey=()=>Math.floor((Date.now()/864e5+4)/7);
@@ -495,7 +507,7 @@ const GEMS={ruby:{n:'Ruby',col:'#d04a3a',d:'damage',v:[3,5,8,12,18,25],k:'dmgP'}
 const GTIER=['Chipped','Flawed','Polished','Flawless','Perfect','Radiant'];
 const gemName=(k,t)=>GTIER[t]+' '+GEMS[k].n,gemEff=(k,t)=>'+'+GEMS[k].v[t]+'% '+GEMS[k].d;
 const gemBag=()=>{if(!S.gems)S.gems={};for(const k of Object.keys(GEMS)){if(!Array.isArray(S.gems[k]))S.gems[k]=[0,0,0,0,0,0];while(S.gems[k].length<6)S.gems[k].push(0)};return S.gems};
-const socketsFor=rar=>[0,0,1,2,3][rar];
+const socketsFor=rar=>[0,0,1,1,2,3,3][rar]||0;
 const POWERS={
  legion:{cls:'necro',n:'Legion',d:'Raise up to 2 more skeletons, and they hit 50% harder'},
  plaguelord:{cls:'necro',n:'Plaguelord',d:'Decrepify also poisons cursed enemies for 100% damage each second'},
@@ -534,7 +546,7 @@ const SETS={
 /* ===================== SAVE ===================== */
 let S=store.get('gd-save',null);
 let localJ=null;function save(){if(!S)return;const o=Object.assign({},S);delete o.t;const j=JSON.stringify(o);if(localJ!==null&&j!==localJ)S.t=Date.now();localJ=j;store.set('gd-save',S);cloudQueue()}
-function blankSave(){return{v:1,t:Date.now(),gems:{},mats:{bone:0,essence:0,trophy:0},pet:null,daily:'',cur:null,heroes:{},gold:0,crys:0,shards:0,inv:[],altar:{},keys:3,keyT:Date.now(),kills:0,raids:0,iid:1}}
+function blankSave(){return{v:1,rv:2,t:Date.now(),gems:{},mats:{bone:0,essence:0,trophy:0},pet:null,daily:'',cur:null,heroes:{},gold:0,crys:0,shards:0,inv:[],altar:{},keys:3,keyT:Date.now(),kills:0,raids:0,iid:1}}
 function newHero(cls){const H={cls,asc:0,lvl:1,xp:0,ap:0,attr:{mig:0,fin:0,vit:0,wis:0},tp:1,tree:{},eqs:[null,null,null,null],eq:{weapon:null,offhand:null,armor:null,ring:null,amulet:null},deepest:0,ckpt:1};
  const w=makeItem(1,0,'weapon',CLASSES[cls].wk[0]);w.name='Rusty '+w.name.split(' ').pop();H.eq.weapon=w;const o=makeItem(1,0,'offhand',CLASSES[cls].off);o.name='Worn '+o.name.split(' ').pop();H.eq.offhand=o;return H}
 const hero=()=>S.heroes[S.cur];
@@ -543,26 +555,93 @@ const maxKeys=()=>3+(S.altar.keys||0);
 function updKeys(){const mx=maxKeys();if(S.keys>=mx){S.keyT=Date.now();return}while(S.keys<mx&&Date.now()-S.keyT>=KEYMS){S.keys++;S.keyT+=KEYMS}}
 
 /* ===================== ITEMS ===================== */
-function rollRar(luck,min=0,mythic=false){const w=[58,30,9,2.6,mythic?.6:0].map((v,i)=>i?v*Math.pow(luck,i*.7):v/luck);let t=w.reduce((a,b)=>a+b),x=Math.random()*t,r=0;while(r<4&&x>w[r]){x-=w[r];r++}return Math.max(min,Math.min(4,r))}
+// Drop odds by rarity (Common, Magic, Rare, Epic, Legendary, Mythic). Relics never roll here: they have their own tiny drop chance.
+function rollRar(luck,min=0,mythic=false){const w=[64,27,6,1.6,.55,mythic?.15:0].map((v,i)=>i?v*Math.pow(luck,i*.7):v/luck);let t=w.reduce((a,b)=>a+b),x=Math.random()*t,r=0;while(r<5&&x>w[r]){x-=w[r];r++}return Math.max(min,Math.min(5,r))}
+const ASUF={dmg:'of Fury',spd:'of Haste',crit:'of Precision',cdm:'of Ruin',hp:'of Vigor',arm:'of the Bulwark',move:'of the Wind',cdr:'of Focus',ls:'of the Leech',gold:'of Greed',skill:'of Sorcery',block:'of Warding'};
+const AMID={dmg:8.5,spd:7,crit:4,cdm:20,move:5.5,cdr:5,ls:2,gold:14,skill:10.5,block:3.5};
+const aRef=(k,il,m)=>k==='hp'?14*Math.pow(1.1,il-1):k==='arm'?3*Math.pow(1.09,il-1):AMID[k]*m;
+// item types: slot, (class), name, what it focuses on, base stats from (ilvl, rarity mult)
+const ARM=(il,m,a,h)=>({arm:4*Math.pow(1.09,il-1)*m*rnd(.9,1.1)*a,hp:16*Math.pow(1.1,il-1)*m*rnd(.9,1.1)*h});
+const JT={
+ garnet:{slot:'ring',n:'Garnet Ring',f:'Damage',mk:(il,m)=>({dmgp:6*m})},
+ eagle:{slot:'ring',n:'Eagle Signet',f:'Crit chance',mk:(il,m)=>({crit:2+2*m})},
+ quick:{slot:'ring',n:'Quicksilver Band',f:'Attack speed',mk:(il,m)=>({spd:6*m})},
+ blood:{slot:'ring',n:'Bloodstone Ring',f:'Life steal',mk:(il,m)=>({ls:1.2*m})},
+ moon:{slot:'ring',n:'Moonstone Ring',f:'Cooldowns',mk:(il,m)=>({cdr:3*m})},
+ onyx:{slot:'ring',n:'Onyx Ring',f:'Armor',mk:(il,m)=>({arm:4*Math.pow(1.09,il-1)*m})},
+ wind:{slot:'ring',n:'Windstep Band',f:'Move speed',mk:(il,m)=>({move:5*m})},
+ bone:{slot:'amulet',n:'Bone Charm',f:'Health',mk:(il,m)=>({hp:18*Math.pow(1.1,il-1)*m})},
+ sapph:{slot:'amulet',n:'Sapphire Amulet',f:'Skills',mk:(il,m)=>({skill:6*m,cdr:1.5*m})},
+ emer:{slot:'amulet',n:'Emerald Pendant',f:'Crit damage',mk:(il,m)=>({cdm:12*m})},
+ medal:{slot:'amulet',n:'Golden Medallion',f:'Gold find',mk:(il,m)=>({gold:15*m})},
+ talis:{slot:'amulet',n:'Iron Talisman',f:'Armor and block',mk:(il,m)=>({arm:2.5*Math.pow(1.09,il-1)*m,block:2.5*m})},
+ amber:{slot:'amulet',n:'Amber Pendant',f:'Attack speed',mk:(il,m)=>({spd:6*m})},
+ wolf:{slot:'amulet',n:'Wolf Fang Necklace',f:'Move speed and damage',mk:(il,m)=>({move:4*m,dmgp:3*m})},
+ plate:{slot:'armor',cls:'knight',n:'Plate Cuirass',f:'Heavy armor',mk:(il,m)=>ARM(il,m,1.75,.8)},
+ chain:{slot:'armor',cls:'knight',n:'Chainmail',f:'Health',mk:(il,m)=>ARM(il,m,1.1,1.4)},
+ brig:{slot:'armor',cls:'knight',n:'Brigandine',f:'Block',mk:(il,m)=>Object.assign(ARM(il,m,1.3,.9),{block:3*m})},
+ silk:{slot:'armor',cls:'mage',n:'Silk Robe',f:'Cooldowns',mk:(il,m)=>Object.assign(ARM(il,m,.55,.8),{cdr:2.5*m})},
+ ward:{slot:'armor',cls:'mage',n:'Warded Robe',f:'Health',mk:(il,m)=>ARM(il,m,.8,1.4)},
+ myst:{slot:'armor',cls:'mage',n:'Mystic Vestments',f:'Skill damage',mk:(il,m)=>Object.assign(ARM(il,m,.55,.8),{skill:7*m})},
+ jerk:{slot:'armor',cls:'ranger',n:'Leather Jerkin',f:'Move speed',mk:(il,m)=>Object.assign(ARM(il,m,.9,.9),{move:4*m})},
+ stud:{slot:'armor',cls:'ranger',n:'Studded Vest',f:'Armor',mk:(il,m)=>ARM(il,m,1.35,1.1)},
+ shade:{slot:'armor',cls:'ranger',n:'Shadow Cloak',f:'Crit chance',mk:(il,m)=>Object.assign(ARM(il,m,.8,.8),{crit:2.5*m})},
+ shroud:{slot:'armor',cls:'necro',n:'Grave Shroud',f:'Skill damage',mk:(il,m)=>Object.assign(ARM(il,m,.7,.9),{skill:6*m})},
+ bonem:{slot:'armor',cls:'necro',n:'Bone Mail',f:'Armor and health',mk:(il,m)=>ARM(il,m,1.2,1.2)},
+ lichv:{slot:'armor',cls:'necro',n:'Lich Vestments',f:'Life steal',mk:(il,m)=>Object.assign(ARM(il,m,.7,.9),{ls:1*m})}};
+function typedName(it){const T=JT[it.jt];if(!T)return it.name;let best=null,bv=0;for(const[k,v]of it.aff){const r=v/aRef(k,it.ilvl,AFF[k][1]==='%'?RAR[it.rar].m:1);if(r>bv){bv=r;best=k}}return(it.pre||'')+T.n+(best?' '+ASUF[best]:'')}
+// Relics: the rarest tier, above Mythic. Each is one named item with its own icon, a colored aura in the dungeon,
+// and a pair of built-in effects borrowed from unique items (u) and Mythic powers (p). They drop only from floor 30 on.
+const RELICS={
+ dawnbreaker:{n:'Dawnbreaker',cls:'knight',slot:'weapon',kind:'sword',col:'#fbf236',u:['earthsplitter'],p:['radiant'],d:'Every 4th swing cracks the ground, and Cleave and Whirlwind leave burning holy ground',
+  ico:c=>{pline(3,13,12,4,'#fff6c0',3);pline(4,12,12,4,'#fbf236',1);P(1,11,5,2,'#e8b04a');P(2,13,2,2,'#8f563b');P(12,2,2,2,'#ffffff');P(13,1,1,1,c)}},
+ kingsguard:{n:'Kingsguard',cls:'knight',slot:'offhand',kind:'shield',col:'#5fcde4',u:['aegis','bastion'],p:[],d:'Blocking heals 3% of max health, and you take less damage for each enemy close to you',
+  ico:c=>{P(3,1,10,9,'#cbdbfc');P(4,10,8,3,'#cbdbfc');P(6,13,4,2,'#cbdbfc');P(4,2,8,8,'#3f5fa0');P(7,3,2,8,'#fbf236');P(5,5,6,2,'#fbf236');P(7,1,2,1,c)}},
+ ironheart:{n:'Ironheart',cls:'knight',slot:'armor',kind:'plate',col:'#ac3232',u:[],p:['colossus','bulwark'],d:'+40% max health and +20% armor, and blocking stacks extra damage',
+  ico:c=>{P(3,3,10,10,'#5d6d7e');P(0,2,4,5,'#9badb7');P(12,2,4,5,'#9badb7');P(5,5,6,6,'#3a3a46');P(6,6,4,4,'#ac3232');P(7,6,2,1,'#ff9a9a');P(4,13,8,1,'#2a2a3a');P(7,12,2,1,c)}},
+ starsoul:{n:'Starsoul',cls:'mage',slot:'weapon',kind:'staff',col:'#a26cff',u:['starfall','sunfire'],p:[],d:'Every 6th attack calls down a meteor, and your hits set enemies ablaze',
+  ico:c=>{pline(4,15,10,5,'#45283c',2);pdisk(11,4,3,'#a26cff');P(10,3,2,2,'#ffffff');P(14,1,1,1,'#fbf236');P(7,1,1,1,'#fbf236');P(14,7,1,1,'#fbf236');P(5,10,1,1,c)}},
+ eternity:{n:'Tome of Eternity',cls:'mage',slot:'offhand',kind:'tome',col:'#5fcde4',u:['chronotome'],p:['arcanum'],d:'Every spell you cast shortens your other cooldowns',
+  ico:c=>{P(2,2,12,12,'#1f4a5a');P(3,3,10,10,'#2f7a8a');P(2,2,1,12,'#e8b04a');pcirc(8,8,3,'#cbdbfc');P(8,6,1,3,'#ffffff');P(8,8,2,1,'#ffffff');P(12,12,1,1,c)}},
+ voidmantle:{n:'Voidmantle',cls:'mage',slot:'armor',kind:'myst',col:'#7a3fd0',u:[],p:['storm','timeless'],d:'Every 4th attack chains lightning, and -20% cooldowns',
+  ico:c=>{robe('#22163a');P(4,5,8,7,'#3a2470');for(const[x,y]of[[5,6],[9,8],[6,10],[10,5]])P(x,y,1,1,'#e0c0ff');P(7,3,2,1,'#a26cff');P(8,12,1,1,c)}},
+ whisperwind:{n:'Whisperwind',cls:'ranger',slot:'weapon',kind:'bow',col:'#99e550',u:['ghostbow','tempest'],p:[],d:'Arrows pass through every enemy, and every 5th shot looses a volley',
+  ico:c=>{parc(5,8,7,-1.3,1.3,'#d9f0c0',2);pline(6,1,6,15,'#ffffff');P(9,7,6,1,'#99e550');P(14,6,1,3,'#99e550');P(3,8,1,1,c)}},
+ nightfang:{n:'Nightfang',cls:'ranger',slot:'weapon',kind:'daggers',col:'#c43a8a',u:['windrunner'],p:['phantom'],d:'Kills send you into a frenzy and take 0.5 s off every cooldown',
+  ico:c=>{pline(3,13,10,3,'#cbdbfc',2);pline(13,13,6,3,'#cbdbfc',2);P(2,12,3,3,'#45283c');P(11,12,3,3,'#45283c');P(9,2,2,2,'#c43a8a');P(5,2,2,2,'#c43a8a');P(8,8,1,1,c)}},
+ huntersveil:{n:'Hunter\'s Veil',cls:'ranger',slot:'armor',kind:'shade',col:'#37946e',u:['huntmark'],p:['skybolt'],d:'Your first hit on each enemy deals double damage, and crits can call lightning',
+  ico:c=>{P(5,1,6,5,'#1f3a2a');P(6,3,4,3,'#000');P(6,4,1,1,'#99e550');P(9,4,1,1,'#99e550');P(3,6,10,4,'#1f3a2a');P(2,10,12,5,'#1f3a2a');P(7,6,2,9,'#37946e');P(13,14,1,1,c)}},
+ gravecaller:{n:'Gravecaller',cls:'necro',slot:'weapon',kind:'scepter',col:'#99e550',u:[],p:['legion','soulfeast'],d:'Raise 2 more skeletons that hit 50% harder, and every kill heals you',
+  ico:c=>{pline(4,14,10,5,'#45283c',2);P(8,0,7,6,'#e0d6c3');P(9,2,2,2,'#99e550');P(12,2,2,2,'#99e550');P(10,5,3,1,'#222034');P(3,13,1,1,c)}},
+ plaguejar:{n:'Plague Jar',cls:'necro',slot:'offhand',kind:'phyl',col:'#6abe30',u:['voidheart'],p:['plaguelord'],d:'Decrepify poisons, and kills fling a bolt at the next enemy',
+  ico:c=>{P(4,4,8,11,'#2a3a1a');P(5,5,6,9,'#6abe30');P(6,7,2,2,'#c8ff9a');P(9,10,1,1,'#c8ff9a');P(4,2,8,2,'#8f563b');P(6,1,4,1,'#e0d6c3');P(7,13,2,1,c)}},
+ lichcrown:{n:'Lichbone Raiment',cls:'necro',slot:'armor',kind:'lichv',col:'#5fcde4',u:[],p:['reaper','timeless'],d:'Every kill heals 3% of max health, and -20% cooldowns',
+  ico:c=>{robe('#1f2a3a');P(5,4,6,9,'#2a3a4a');for(const y of[6,8,10])P(5,y,6,1,'#e0d6c3');P(7,3,2,1,'#5fcde4');P(7,12,2,1,c)}},
+ worldheart:{n:'Worldheart',cls:null,slot:'amulet',kind:'bone',col:'#e07a2a',u:['crown'],p:['colossus'],d:'+15% damage, +55% max health and +20% armor',
+  ico:c=>{pline(3,1,8,6,'#e8b04a');pline(13,1,8,6,'#e8b04a');pdisk(8,10,5,'#e07a2a');pdisk(8,10,3,'#fbf236');P(7,8,2,2,'#ffffff');P(8,14,1,1,c)}},
+ fatesring:{n:'Ring of Fate',cls:null,slot:'ring',kind:'moon',col:'#3ee0c0',u:['phoenixband','soulreaper'],p:[],d:'Once per room you survive a killing blow, and kills take 1 s off every cooldown',
+  ico:c=>{pcirc(8,10,5,'#3ee0c0');pcirc(8,10,4,'#1a7a6a');P(5,1,6,5,'#ffffff');P(6,2,4,3,'#3ee0c0');P(7,3,2,1,'#ffffff');P(2,13,1,1,c);P(14,8,1,1,c)}}};
+function makeRelic(id,ilvl){const Rl=RELICS[id],it=makeItem(ilvl,6,Rl.slot,Rl.kind,Rl.cls||(S&&S.cur)||'knight');it.relic=id;it.name=Rl.n;it.cls=Rl.cls||(Rl.slot==='armor'?it.cls:null);delete it.set;delete it.power;delete it.pre;return it}
+function relicFor(cls){const mine=Object.keys(RELICS).filter(k=>!RELICS[k].cls||RELICS[k].cls===cls);return choice(Math.random()<.8?mine:Object.keys(RELICS))}
+function dropRelic(x,y,ch){const R=RUN;if(!R||R.floor<30||Math.random()>=ch*(1+.5*(R.tor||0)))return false;const it=makeRelic(relicFor(S.cur),Math.max(1,R.floor+1));R.picks.push({k:'item',x,y,it,vx:rnd(-20,20),vy:rnd(-20,20),t:0});chime();banner('RELIC!',it.name,2.6);toast('Relic: '+it.name,RAR[6].c);burst(x,y-6,RAR[6].c,70,160);R.shake=Math.max(R.shake,.5);return true}
 function makeItem(ilvl,rar,slot,kind,cls){cls=cls||(S&&S.cur)||'knight';if(!slot){const x=Math.random();slot=x<.28?'weapon':x<.44?'offhand':x<.7?'armor':x<.85?'ring':'amulet'}const R=RAR[rar];
  if((slot==='weapon'||slot==='offhand'||slot==='armor')&&!kind&&Math.random()<.2)cls=choice(Object.keys(CLASSES));
  const it={id:S?S.iid++:1,slot,rar,ilvl,plus:0,aff:[],fx:[]};
  if(slot==='weapon'){it.kind=kind||choice(CLASSES[cls].wk);it.cls=WK[it.kind].cls;it.dmg=11*Math.pow(1.12,ilvl-1)*R.m*rnd(.9,1.1)}
- else if(slot==='offhand'){it.kind=kind||CLASSES[cls].off;it.cls=OFF[it.kind].cls;if(it.kind==='shield'){it.arm=3*Math.pow(1.09,ilvl-1)*R.m;it.block=5+R.m*3}else if(it.kind==='tome'){it.skill=6*R.m;it.cdr=2+R.m*1.5}else{it.spd=5*R.m;it.crit=2*R.m}}
- else if(slot==='armor'){it.cls=cls;it.arm=4*Math.pow(1.09,ilvl-1)*R.m*rnd(.9,1.1)*(cls==='knight'?1.3:cls==='mage'?.7:1);it.hp=16*Math.pow(1.1,ilvl-1)*R.m*rnd(.9,1.1)}
- else if(slot==='ring'){it.crit=2+R.m*1.5;it.dmgp=4*R.m}else{it.hp=12*Math.pow(1.1,ilvl-1)*R.m;it.skill=5*R.m}
+ else if(slot==='offhand'){it.kind=kind||CLASSES[cls].off;it.cls=OFF[it.kind].cls;if(it.kind==='shield'){it.arm=3*Math.pow(1.09,ilvl-1)*R.m;it.block=5+R.m*3}else if(it.kind==='tome'){it.skill=6*R.m;it.cdr=2+R.m*1.5}else if(it.kind==='phyl'){it.skill=5*R.m;it.ls=.8*R.m}else{it.spd=5*R.m;it.crit=2*R.m}}
+ else{if(slot==='armor')it.cls=cls;const ts=Object.keys(JT).filter(k=>JT[k].slot===slot&&(!JT[k].cls||JT[k].cls===cls));it.jt=(kind&&JT[kind]&&ts.includes(kind))?kind:choice(ts);Object.assign(it,JT[it.jt].mk(ilvl,R.m))}
  const keys=Object.keys(AFF).sort(()=>Math.random()-.5);for(let i=0;i<R.aff;i++){const k=keys[i],v=AFF[k][2](ilvl)*(AFF[k][1]==='%'?R.m:1);it.aff.push([k,+v.toFixed(AFF[k][1]==='%'?1:0)])}
  it.fx=Object.keys(FX).sort(()=>Math.random()-.5).slice(0,R.fx);if(socketsFor(rar))it.sock=Array(socketsFor(rar)).fill(null);
- const base=slot==='weapon'?choice(WK[it.kind].n):slot==='offhand'?choice(OFF[it.kind].n):slot==='armor'?choice(BASEN.armor[cls]):choice(BASEN[slot]);if(rar===4){const pc=it.cls||cls,cp=Object.keys(POWERS).filter(k=>POWERS[k].cls===pc),gp=Object.keys(POWERS).filter(k=>!POWERS[k].cls);it.power=choice(Math.random()<.65?cp:gp)}
- if((rar===2||rar===3)&&Math.random()<(rar===3?.18:.08)){const ic=it.cls||cls,cand=Object.keys(SETS).filter(k=>SETS[k].slots.includes(slot)&&(!SETS[k].cls||SETS[k].cls===ic));if(cand.length)it.set=choice(cand)}
- it.name=(it.set?SETS[it.set].n+' ':R.fx?choice(LEGN)+', ':'')+base;return it}
+ const base=slot==='weapon'?choice(WK[it.kind].n):slot==='offhand'?choice(OFF[it.kind].n):slot==='armor'?choice(BASEN.armor[cls]):choice(BASEN[slot]);if(rar===5){const pc=it.cls||cls,cp=Object.keys(POWERS).filter(k=>POWERS[k].cls===pc),gp=Object.keys(POWERS).filter(k=>!POWERS[k].cls);it.power=choice(Math.random()<.65?cp:gp)}
+ if((rar===3||rar===4)&&Math.random()<(rar===4?.18:.1)){const ic=it.cls||cls,cand=Object.keys(SETS).filter(k=>SETS[k].slots.includes(slot)&&(!SETS[k].cls||SETS[k].cls===ic));if(cand.length)it.set=choice(cand)}
+ const pre=it.set?SETS[it.set].n+' ':R.fx?choice(LEGN)+', ':'';if(it.jt){it.pre=pre;it.name=typedName(it)}else it.name=pre+base;return it}
 const plusM=it=>1+.1*it.plus;
 const canEquip=it=>!it.cls||it.cls===S.cur;
-function itemScore(it){let s=0;const pm=plusM(it);if(it.dmg)s+=it.dmg*pm*3;if(it.arm)s+=it.arm*pm*2;if(it.hp)s+=it.hp*pm*.4;if(it.block)s+=it.block*3;if(it.skill)s+=it.skill*2;if(it.cdr)s+=it.cdr*3;if(it.spd)s+=it.spd*2;if(it.crit)s+=it.crit*3;if(it.dmgp)s+=it.dmgp*2;for(const[k,v]of it.aff)s+=AFF[k][1]==='%'?v*2:v*.4;return s+it.fx.length*40+(it.power?90:0)+(it.set?30:0)+(it.sock||[]).reduce((a,g)=>a+(g?20*(1+ +g.split(':')[1]):8),0)}
+function itemScore(it){let s=0;const pm=plusM(it);if(it.dmg)s+=it.dmg*pm*3;if(it.arm)s+=it.arm*pm*2;if(it.hp)s+=it.hp*pm*.4;if(it.block)s+=it.block*3;if(it.skill)s+=it.skill*2;if(it.cdr)s+=it.cdr*3;if(it.spd)s+=it.spd*2;if(it.crit)s+=it.crit*3;if(it.dmgp)s+=it.dmgp*2;if(it.cdm)s+=it.cdm*.8;if(it.ls)s+=it.ls*6;if(it.gold)s+=it.gold*.7;if(it.move)s+=it.move*2;for(const[k,v]of it.aff)s+=AFF[k][1]==='%'?v*2:v*.4;return s+it.fx.length*40+(it.power?90:0)+(it.set?30:0)+(it.sock||[]).reduce((a,g)=>a+(g?20*(1+ +g.split(':')[1]):8),0)}
 function itemLines(it){const L=[],pm=plusM(it);
  if(it.dmg)L.push(['Damage',Math.round(it.dmg*pm)]);if(it.kind&&WK[it.kind])L.push(['Style',({melee:'Melee sweep',orb:'Seeking orbs',bolt:'Fast magic bolts',arrow:'Arrows',tri:'Three seeking bolts',boomer:'Returning axes that pierce'}[WK[it.kind].style])+(WK[it.kind].wave?', plus a crescent wave':'')+(WK[it.kind].stun?', 20% chance to stun':'')+(WK[it.kind].critB?', +10% crit chance':'')+(WK[it.kind].arc?', wide arc':'')]);
  if(it.arm)L.push(['Armor',Math.round(it.arm*pm)]);if(it.hp)L.push(['Max health',Math.round(it.hp*pm)]);if(it.block)L.push(['Block chance',(it.block*pm).toFixed(1)+'%']);
- if(it.skill)L.push(['Skill damage',(it.skill*pm).toFixed(1)+'%']);if(it.cdr)L.push(['Cooldown reduction',(it.cdr*pm).toFixed(1)+'%']);if(it.spd)L.push(['Attack speed',(it.spd*pm).toFixed(1)+'%']);if(it.crit)L.push(['Crit chance',(it.crit*pm).toFixed(1)+'%']);if(it.dmgp)L.push(['Damage',(it.dmgp*pm).toFixed(1)+'%']);
+ if(it.skill)L.push(['Skill damage',(it.skill*pm).toFixed(1)+'%']);if(it.cdr)L.push(['Cooldown reduction',(it.cdr*pm).toFixed(1)+'%']);if(it.spd)L.push(['Attack speed',(it.spd*pm).toFixed(1)+'%']);if(it.crit)L.push(['Crit chance',(it.crit*pm).toFixed(1)+'%']);if(it.dmgp)L.push(['Damage',(it.dmgp*pm).toFixed(1)+'%']);if(it.cdm)L.push(['Crit damage',(it.cdm*pm).toFixed(1)+'%']);if(it.ls)L.push(['Life steal',(it.ls*pm).toFixed(1)+'%']);if(it.gold)L.push(['Gold find',(it.gold*pm).toFixed(1)+'%']);if(it.move)L.push(['Move speed',(it.move*pm).toFixed(1)+'%']);
  for(const[k,v]of it.aff)L.push(['+'+(AFF[k][1]==='%'?v+'% ':Math.round(v)+' ')+AFF[k][0],'']);return L}
 const salvageVal=it=>Math.round((1+it.rar*it.rar*2)*(1+it.ilvl*.15)+it.plus*2);
 const FORGE_MAX=15;
@@ -653,8 +732,38 @@ function drawBoss(e,t){const x=Math.round(e.x),y=Math.round(e.y);const b=Math.fl
 /* --- icons --- */
 const iconCache=new Map();
 function iconCanvas(key,draw,raw){let src=iconCache.get(key);if(!src){src=mkCanvas(16,16);withCtx(src.getContext('2d'),draw);iconCache.set(key,src)}if(raw)return src;const c=mkCanvas(16,16);c.getContext('2d').drawImage(src,0,0);return c}
-function itemIcon(it,raw){const col=RAR[it.rar].c;return iconCanvas('i'+it.slot+(it.kind||'')+(it.slot==='armor'?it.cls:'')+it.rar,()=>{
- const k=it.slot==='weapon'||it.slot==='offhand'?it.kind:it.slot;
+const chainV=c=>{pline(3,1,8,7,c);pline(13,1,8,7,c)};
+const robe=(c)=>{P(3,3,10,6,c);P(2,9,12,5,c);P(0,4,3,6,c);P(13,4,3,6,c);P(6,3,4,1,'#120d0b');P(7,4,2,1,'#120d0b')};
+const tunic=(c,sl)=>{P(3,3,10,10,c);if(sl){P(1,3,3,4,c);P(12,3,3,4,c)}P(6,3,4,2,'#120d0b')};
+const JTICON={
+ garnet:c=>{pcirc(8,10,4,'#e8b04a');pcirc(8,10,3,'#b07a22');P(6,2,4,4,'#ac3232');P(6,2,1,1,'#ff9a9a');P(7,6,2,1,'#e8b04a');P(13,13,1,1,c)},
+ eagle:c=>{pcirc(8,10,4,'#e8b04a');pcirc(8,10,3,'#b07a22');P(4,2,8,5,'#e8b04a');P(5,3,6,3,'#b07a22');P(6,4,4,1,'#5a3a10');P(7,3,2,3,'#5a3a10');P(13,13,1,1,c)},
+ quick:c=>{pcirc(8,9,5,'#cbdbfc');pcirc(8,9,4,'#9badb7');P(7,3,2,1,'#ffffff');P(1,5,3,1,'#ffffff');P(0,8,3,1,'#cbdbfc');P(1,11,2,1,'#9badb7');P(13,14,1,1,c)},
+ blood:c=>{pcirc(8,10,4,'#45444b');pcirc(8,10,3,'#2a2320');P(6,1,4,5,'#5a1414');P(7,2,2,3,'#d04a3a');P(7,2,1,1,'#ff9a9a');P(13,13,1,1,c)},
+ moon:c=>{pcirc(8,10,4,'#cbdbfc');pcirc(8,10,3,'#9badb7');pdisk(8,4,3,'#e6f0ff');P(7,3,1,1,'#ffffff');P(9,5,1,1,'#b7c4ff');P(3,2,1,1,'#e6f0ff');P(13,3,1,1,'#e6f0ff');P(13,13,1,1,c)},
+ onyx:c=>{pcirc(8,10,5,'#5d6d7e');pcirc(8,10,4,'#45444b');pcirc(8,10,3,'#5d6d7e');P(4,0,8,7,'#9badb7');P(5,1,6,5,'#120d0b');P(6,2,4,3,'#2a2a3a');P(6,2,2,1,'#cbdbfc');P(14,14,1,1,c)},
+ wind:c=>{pcirc(8,11,3,'#6abe30');P(7,8,2,1,'#37946e');pline(8,8,12,1,'#e0d6c3',2);P(11,2,1,1,'#ffffff');P(10,4,1,1,'#ffffff');P(13,13,1,1,c)},
+ bone:c=>{chainV('#8f563b');P(6,7,4,2,'#e0d6c3');P(6,9,4,2,'#e0d6c3');P(7,11,3,2,'#e0d6c3');P(8,13,2,2,'#e0d6c3');P(9,14,1,1,'#a89f8c');P(6,7,1,4,'#a89f8c');P(7,8,1,1,c)},
+ sapph:c=>{chainV('#cbdbfc');pdisk(8,10,4,'#cbdbfc');pdisk(8,10,3,'#5b6ee1');P(6,8,2,2,'#b7c4ff');P(8,10,1,1,c)},
+ emer:c=>{chainV('#e8b04a');P(7,7,2,1,'#e8b04a');P(7,8,2,1,'#6abe30');P(6,9,4,2,'#6abe30');P(5,11,6,2,'#6abe30');P(6,13,4,1,'#37946e');P(6,10,1,2,'#c8ff9a');P(9,11,1,1,c)},
+ medal:c=>{chainV('#e8b04a');pdisk(8,10,5,'#f2c14e');pcirc(8,10,4,'#a8761a');P(8,7,1,6,'#fbf236');P(5,10,7,1,'#fbf236');P(8,10,1,1,c)},
+ talis:c=>{chainV('#847e87');P(5,7,6,4,'#847e87');P(6,11,4,2,'#847e87');P(7,13,2,1,'#847e87');P(6,8,4,3,'#5d6d7e');P(7,8,2,4,'#cbdbfc');P(5,7,6,1,'#cbdbfc');P(8,9,1,1,c)},
+ amber:c=>{chainV('#8f563b');P(7,7,2,1,'#df7126');P(6,8,4,2,'#f2a03a');P(5,10,6,3,'#f2a03a');P(6,13,4,1,'#df7126');P(7,10,2,2,'#5a3a10');P(6,9,1,2,'#ffe0a0');P(9,12,1,1,c)},
+ wolf:c=>{pline(2,3,8,6,'#8f563b');pline(14,3,8,6,'#8f563b');for(const x of[4,8,12]){P(x-1,6,3,2,'#e0d6c3');P(x-1,8,2,2,'#e0d6c3');P(x-1,10,1,2,'#a89f8c')}P(8,6,1,1,c)},
+ plate:c=>{tunic('#9badb7');P(0,2,4,5,'#cbdbfc');P(12,2,4,5,'#cbdbfc');P(7,5,2,8,'#cbdbfc');P(4,12,8,1,'#5d6d7e');P(1,3,1,1,'#fff');P(7,8,2,2,c)},
+ chain:c=>{tunic('#847e87',1);for(let y=4;y<13;y+=2)for(let x=(y%4?3:4);x<13;x+=2)P(x,y,1,1,'#cbdbfc');P(4,12,8,1,'#5d6d7e');P(7,9,2,2,c)},
+ brig:c=>{tunic('#ac3232',1);for(const[x,y]of[[4,5],[7,5],[10,5],[4,8],[10,8],[4,11],[7,11],[10,11]])P(x,y,2,1,'#e8b04a');P(7,7,2,3,c)},
+ silk:c=>{robe('#e0d6c3');P(3,9,10,1,'#d95763');P(7,9,2,5,'#d95763');P(5,12,1,2,'#fff');P(11,6,1,1,c)},
+ ward:c=>{robe('#3f3f74');P(6,7,4,1,'#5fcde4');P(7,6,2,4,'#5fcde4');P(5,11,6,1,'#5fcde4');P(2,13,12,1,'#5fcde4');P(7,12,2,1,c)},
+ myst:c=>{robe('#76428a');P(5,4,1,10,'#e8b04a');P(10,4,1,10,'#e8b04a');P(7,7,2,2,'#fbf236');P(3,11,1,1,'#fbf236');P(12,10,1,1,'#fbf236');P(8,12,1,1,c)},
+ jerk:c=>{tunic('#8f563b');pline(6,6,10,10,'#d9a066');pline(10,6,6,10,'#d9a066');P(3,11,10,2,'#663931');P(12,4,1,1,c)},
+ stud:c=>{tunic('#45444b',1);for(const[x,y]of[[4,5],[8,5],[11,5],[4,8],[6,10],[10,10],[11,8],[8,12]])P(x,y,1,1,'#cbdbfc');P(3,12,10,1,'#2a2320');P(7,7,2,2,c)},
+ shade:c=>{P(5,1,6,5,'#222034');P(6,3,4,3,'#000');P(6,4,1,1,c);P(9,4,1,1,c);P(3,6,10,4,'#222034');P(2,10,12,5,'#222034');P(7,6,2,9,'#120d0b');P(2,14,2,1,'#3f3f74');P(12,14,2,1,'#3f3f74')},
+ shroud:c=>{robe('#222034');P(5,3,6,1,'#45283c');P(6,6,1,1,'#99e550');P(9,6,1,1,'#99e550');P(3,13,10,1,'#45283c');P(7,9,2,2,c)},
+ bonem:c=>{tunic('#45444b',1);for(const y of[5,7,9,11])P(4,y,8,1,'#e0d6c3');P(7,4,2,9,'#c8bfae');P(7,8,2,2,c)},
+ lichv:c=>{robe('#45283c');P(5,4,1,10,'#99e550');P(10,4,1,10,'#99e550');P(6,7,4,3,'#e0d6c3');P(7,8,1,1,'#222034');P(8,12,1,1,c)}};
+function itemIcon(it,raw){const col=RAR[it.rar].c;return iconCanvas('i'+(it.relic||'')+it.slot+(it.kind||'')+(it.jt||'')+(it.slot==='armor'?it.cls:'')+it.rar,()=>{
+ const k=it.slot==='weapon'||it.slot==='offhand'?it.kind:(it.jt||it.slot);if(it.relic&&RELICS[it.relic]){RELICS[it.relic].ico(col);return}if(JT[k]){JTICON[k](col);return}
  if(k==='sword'){pline(3,12,12,3,'#cbdbfc',2);pline(2,10,6,14,'#d9a066');P(2,12,2,2,'#663931');P(12,3,2,2,'#ffffff');P(7,7,1,1,col)}
  else if(k==='greatsword'){pline(2,14,13,3,'#cbdbfc',2);pline(1,11,5,15,'#d9a066',2);P(13,2,2,2,'#ffffff');P(7,8,2,1,col)}
  else if(k==='mace'){pline(3,13,9,7,'#8f563b',2);P(8,2,6,6,'#847e87');P(9,3,4,4,'#9badb7');P(7,4,1,2,'#cbdbfc');P(14,4,1,2,'#cbdbfc');P(10,1,2,1,'#cbdbfc');P(10,4,1,1,col)}
@@ -688,8 +797,8 @@ let RUN=null,ST=null;
 function calcStats(){const H=hero(),C=CLASSES[H.cls];const s={hp:C.hp+H.lvl*8,hpP:0,arm:C.arm,armP:0,dmgFlat:C.dmg,dmgP:0,spd:0,crit:5,cdm:50,move:0,cdr:0,ls:0,gold:0,skill:0,proj:0,block:0,dodge:0,dr:0,regen:0,burn:0,poison:0,slowHit:0,shatter:0,execute:0,reflect:0,petP:0,trapP:0,flags:new Set(),fx:new Set(),powers:new Set(),sets:{},uniq:new Set(),kind:C.wk[0]};
  const a=H.attr;s.dmgP+=3*a.mig;s.spd+=2*a.fin;s.crit+=.5*a.fin;s.hp+=12*a.vit;s.arm+=1.5*a.vit;s.skill+=3*a.wis;s.cdr+=1*a.wis;
  const para=Math.max(0,H.lvl-30);{const A=H.asc||0;s.dmgP+=8*A;s.hpP+=8*A;s.gold+=5*A}if(S.pet&&PETS[S.pet.kind]){const PT=PETS[S.pet.kind];s[PT.stat]+=PT.per*S.pet.lvl}if(RUN&&RUN.mods&&RUN.mods.glass)s.dmgP+=50;s.dmgP+=para;s.hpP+=para;
- for(const k of SLOTS){const it=H.eq[k];if(!it)continue;const pm=plusM(it);if(it.dmg){s.dmgFlat=it.dmg*pm;s.kind=it.kind}if(it.arm)s.arm+=it.arm*pm;if(it.hp)s.hp+=it.hp*pm;if(it.block)s.block+=it.block*pm;if(it.skill)s.skill+=it.skill*pm;if(it.cdr)s.cdr+=it.cdr*pm;if(it.spd)s.spd+=it.spd*pm;if(it.crit)s.crit+=it.crit*pm;if(it.dmgp)s.dmgP+=it.dmgp*pm;
-  for(const[ak,v]of it.aff){if(ak==='dmg')s.dmgP+=v;else if(ak==='hp')s.hp+=v;else s[ak]+=v}for(const f of it.fx){s.fx.add(f);if(f==='vamp')s.ls+=3;if(f==='titan'){s.hpP+=25;s.dmgP+=25}}if(it.power&&POWERS[it.power]&&(!POWERS[it.power].cls||POWERS[it.power].cls===H.cls))s.powers.add(it.power);if(it.set)s.sets[it.set]=(s.sets[it.set]||0)+1;if(it.uniq&&UNIQ[it.uniq]&&(!UNIQ[it.uniq].cls||UNIQ[it.uniq].cls===H.cls))s.uniq.add(it.uniq)}
+ for(const k of SLOTS){const it=H.eq[k];if(!it)continue;const pm=plusM(it);if(it.dmg){s.dmgFlat=it.dmg*pm;s.kind=it.kind}if(it.arm)s.arm+=it.arm*pm;if(it.hp)s.hp+=it.hp*pm;if(it.block)s.block+=it.block*pm;if(it.skill)s.skill+=it.skill*pm;if(it.cdr)s.cdr+=it.cdr*pm;if(it.spd)s.spd+=it.spd*pm;if(it.crit)s.crit+=it.crit*pm;if(it.dmgp)s.dmgP+=it.dmgp*pm;for(const bk of['ls','cdm','gold','move'])if(it[bk])s[bk]+=it[bk]*pm;
+  for(const[ak,v]of it.aff){if(ak==='dmg')s.dmgP+=v;else if(ak==='hp')s.hp+=v;else s[ak]+=v}for(const f of it.fx){s.fx.add(f);if(f==='vamp')s.ls+=3;if(f==='titan'){s.hpP+=25;s.dmgP+=25}}if(it.power&&POWERS[it.power]&&(!POWERS[it.power].cls||POWERS[it.power].cls===H.cls))s.powers.add(it.power);if(it.set)s.sets[it.set]=(s.sets[it.set]||0)+1;if(it.uniq&&UNIQ[it.uniq]&&(!UNIQ[it.uniq].cls||UNIQ[it.uniq].cls===H.cls))s.uniq.add(it.uniq);if(it.relic&&RELICS[it.relic]&&(!RELICS[it.relic].cls||RELICS[it.relic].cls===H.cls)){const Rl=RELICS[it.relic];Rl.u.forEach(u=>s.uniq.add(u));Rl.p.forEach(q=>s.powers.add(q));if(k==='weapon'||!s.relicCol)s.relicCol=Rl.col}}
  if(s.uniq.has('crown')){s.dmgP+=15;s.hpP+=15}
  for(const[k,n]of Object.entries(s.sets)){const st=SETS[k];if(n>=2)st.f2(s);if(n>=st.full)s.flags.add('set_'+k)}if(s.flags.has('set_ancient')){s.hpP+=12;s.gold+=10}
  for(const it of SLOTS.map(k=>H.eq[k]))if(it&&it.sock)for(const g of it.sock){if(!g)continue;const[gk,gt]=g.split(':');const G=GEMS[gk];if(G)s[G.k]+=G.v[+gt]||0}
@@ -700,7 +809,7 @@ function calcStats(){const H=hero(),C=CLASSES[H.cls];const s={hp:C.hp+H.lvl*8,hp
  const o={maxHp:Math.round(s.hp*(1+s.hpP/100)*(1+.05*Math.min(15,al.vital||0))),arm:s.arm*(1+s.armP/100),power:s.dmgFlat*(1+s.dmgP/100)*(1+.04*Math.min(15,al.power||0)),rate:1.9*(1+s.spd/100)*W.rate,critC:Math.min(.6,s.crit/100),critM:1+s.cdm/100,
   move:80*(1+(s.move+3*(al.swift||0))/100),cdr:Math.min(.5,s.cdr/100),ls:s.ls/100,goldM:1+(s.gold+10*(al.fortune||0))/100,skillM:1+s.skill/100,proj:s.proj+(s.fx.has('multi')?1:0),fx:s.fx,flags:s.flags,kind:s.kind,W,
   block:Math.min(.6,s.block/100),dodge:Math.min(.5,s.dodge/100),dr:Math.min(.4,s.dr/100),regen:s.regen/100,burn:s.burn/100,poison:s.poison/100,slowHit:s.slowHit/100,shatter:s.shatter/100,execute:s.execute/100,reflect:s.reflect/100,petM:1+s.petP/100,trapM:1+s.trapP/100,
-  magnet:44*(1+.25*(al.magnet||0)),luck:1+.12*(al.luck||0),pierce:s.fx.has('pierce')?2:0,powers:s.powers,sets:s.sets,uniq:s.uniq};
+  magnet:44*(1+.25*(al.magnet||0)),luck:1+.12*(al.luck||0),pierce:s.fx.has('pierce')?2:0,powers:s.powers,sets:s.sets,uniq:s.uniq,relicCol:s.relicCol};
  o.raw=s;return o}
 
 /* ===================== DUNGEON GEN ===================== */
@@ -758,24 +867,24 @@ function renderRoom(room,f){const b=biome(f),cv=mkCanvas(RPW,RPH),T=room.tiles;r
 // Run snapshots: the run is saved at every room so closing the app or site lets you resume where you left off.
 function runSnap(){const R=RUN;if(!R||R.over||!S||(R.mode==='raid'&&(R.raid==='gold'||R.raid==='vault'||R.raid==='endless')))return;
  const rooms=R.map.rooms.map(r=>({gx:r.gx,gy:r.gy,doors:r.doors,type:r.type,cleared:r.cleared,seen:r.seen,visited:r.visited,tiles:Array.from(r.tiles),spikes:r.spikes||null,mimic:!!r.mimic,legend:!!r.legend,chest:r.chest||null,shrine:r.shrine||null,altar:r.altar||null,merchant:r.merchant?{x:r.merchant.x,y:r.merchant.y,stock:r.merchant.stock}:null,stairs:r.stairs||null}));
- store.set('gd-run',{v:1,hero:S.cur,mode:R.mode,raid:R.raid,floor:R.floor,tor:R.tor||0,mods:R.mods,bless:R.bless,curse:!!R.curse,borrow:R.borrow||0,gold:R.gold,xp:R.xp,items:R.items,kills:R.kills,crys:R.crys,time:R.time,revived:R.revived,raidStage:R.raidStage,bossOff:R.bossOff,stats:R.stats,drank:!!R.drank,hp:R.p.hp,flask:R.p.flask,rooms,cur:Math.max(0,R.map.rooms.indexOf(R.room)),t:Date.now()});save()}
+ store.set('gd-run',{v:1,hero:S.cur,mode:R.mode,raid:R.raid,floor:R.floor,tor:R.tor||0,mods:R.mods,bless:R.bless,curse:!!R.curse,borrow:R.borrow||0,gold:R.gold,xp:R.xp,items:R.items,rv:2,kills:R.kills,crys:R.crys,time:R.time,revived:R.revived,raidStage:R.raidStage,bossOff:R.bossOff,stats:R.stats,drank:!!R.drank,hp:R.p.hp,flask:R.p.flask,rooms,cur:Math.max(0,R.map.rooms.indexOf(R.room)),t:Date.now()});save()}
 const getSnap=()=>{const x=store.get('gd-run',null);return x&&x.v===1&&S&&S.heroes&&S.heroes[x.hero]&&Array.isArray(x.rooms)&&x.rooms.length?x:null};
 const clearSnap=()=>store.set('gd-run',null);
 function resumeRun(x){S.cur=x.hero;$('title').classList.add('hide');$('hub').classList.add('hide');$('modal').classList.add('hide');$('hud').classList.remove('hide');
- newRun(x.mode,x.floor,x.raid);const R=RUN;Object.assign(R,{tor:x.tor||0,mods:x.mods||null,bless:Array.isArray(x.bless)?x.bless.filter(i=>BLESS[i]):[],curse:!!x.curse,borrow:+x.borrow||0,gold:+x.gold||0,xp:+x.xp||0,items:(x.items||[]).map(cleanItem).filter(Boolean),kills:+x.kills||0,crys:+x.crys||0,time:+x.time||0,revived:!!x.revived,raidStage:+x.raidStage||0,bossOff:x.bossOff,drank:!!x.drank});
+ newRun(x.mode,x.floor,x.raid);const R=RUN;Object.assign(R,{tor:x.tor||0,mods:x.mods||null,bless:Array.isArray(x.bless)?x.bless.filter(i=>BLESS[i]):[],curse:!!x.curse,borrow:+x.borrow||0,gold:+x.gold||0,xp:+x.xp||0,items:(x.items||[]).map(it=>cleanItemV(it,x.rv)).filter(Boolean),kills:+x.kills||0,crys:+x.crys||0,time:+x.time||0,revived:!!x.revived,raidStage:+x.raidStage||0,bossOff:x.bossOff,drank:!!x.drank});
  if(x.stats)Object.assign(R.stats,x.stats);const key=(a,b)=>a+','+b,G=new Map();const rooms=x.rooms.map(r=>Object.assign({},r,{tiles:Uint8Array.from(r.tiles),canvas:null,spikes:r.spikes||undefined,chest:r.chest||undefined,shrine:r.shrine||undefined,altar:r.altar||undefined,merchant:r.merchant||undefined,stairs:r.stairs||undefined}));for(const r of rooms)G.set(key(r.gx,r.gy),r);
  R.map={rooms,G,key,start:rooms[0]};ST=calcStats();R.p.hp=clamp(+x.hp||ST.maxHp,1,ST.maxHp);R.p.flask=clamp(+x.flask||0,0,R.p.maxFlask);R.started=true;enterRoom(rooms[Math.min(x.cur||0,rooms.length-1)],null);updHudStatic();
  banner('Run resumed',(R.mode==='raid'?RAIDS[R.raid].n:'Floor '+R.floor)+(R.tor?' · Torment '+ROMAN[R.tor]:''),2);setTimeout(()=>{if(RUN===R&&!R.over)pauseMenu()},50)}
-function bankSnap(x){if(S.heroes[x.hero]){S.gold+=Math.floor(+x.gold||0);S.crys+=+x.crys||0;for(const it of(x.items||[]).map(cleanItem).filter(Boolean)){if(S.inv.length<stashMax()){it.nw=1;S.inv.push(it)}else S.shards+=salvageVal(it)}const H=S.heroes[x.hero];if(x.mode==='dungeon')H.deepest=Math.max(H.deepest,+x.floor||0)}clearSnap();save()}
+function bankSnap(x){if(S.heroes[x.hero]){S.gold+=Math.floor(+x.gold||0);S.crys+=+x.crys||0;for(const it of(x.items||[]).map(it=>cleanItemV(it,x.rv)).filter(Boolean)){if(S.inv.length<stashMax()){it.nw=1;S.inv.push(it)}else S.shards+=salvageVal(it)}const H=S.heroes[x.hero];if(x.mode==='dungeon')H.deepest=Math.max(H.deepest,+x.floor||0)}clearSnap();save()}
 function offerResume(after){const x=getSnap();if(!x)return after();const where=(x.mode==='raid'?RAIDS[x.raid].n:'floor '+x.floor)+(x.tor?' on Torment '+ROMAN[x.tor]:'');
  modal('Resume your run?','Your '+CLASSES[S.heroes[x.hero].cls].n+' was on '+where+' with '+fmt(x.gold||0)+' gold and '+(x.items||[]).length+' items found. You continue from the start of the room you were in.',[['Resume run',()=>resumeRun(x)],['End run and keep the loot',()=>{bankSnap(x);toast('Run ended. Loot kept.','#e8b04a');after()},'alt']])}
 function newRun(mode,floor,raid){RUN={stats:{dmg:0,best:0,taken:0,bosses:0,elites:0},tor:mode==='dungeon'?(S.tor||0):0,mode,raid,floor,mods:raid==='daily'?dailyMods():null,bless:[],ezones:[],ents:[],pb:[],eb:[],picks:[],fx:[],parts:[],texts:[],zones:[],allies:[],spin:null,gold:0,xp:0,items:[],kills:0,time:0,timer:0,wave:0,crys:0,raidStage:0,revived:false,shake:0,hitstop:0,lights:[]};
- ST=calcStats();RUN.p={x:RPW/2,y:RPH/2,r:5,hp:ST.maxHp,flask:3,maxFlask:3,drinkCD:0,healT:0,sh:0,shT:0,inv:0,dashCD:0,dashT:0,dx:0,dy:0,atkCD:0,atkA:0,face:0,skCD:[0,0,0,0],frenzy:0,walk:0,invis:0,stand:false};loadFloor()}
+ RUN.start={lvl:hero().lvl,gems:JSON.parse(JSON.stringify(gemBag())),mats:Object.assign({},matBag())};RUN.curses=[];ST=calcStats();RUN.p={x:RPW/2,y:RPH/2,r:5,hp:ST.maxHp,flask:3,maxFlask:3,drinkCD:0,healT:0,sh:0,shT:0,inv:0,dashCD:0,dashT:0,dx:0,dy:0,atkCD:0,atkA:0,face:0,skCD:[0,0,0,0],frenzy:0,walk:0,invis:0,stand:false};loadFloor()}
 function loadFloor(){const R=RUN,f=R.floor;let opt={};R.drank=false;
  if(R.mode==='raid'){const t=R.raid;if(t==='gold'||t==='vault')opt={rooms:1,types:[]};else if(t==='elite')opt={rooms:5,line:true,types:['elite','elite','elite','elite']};else if(t==='boss')opt={rooms:4,line:true,types:['boss','boss','boss']};else if(t==='endless')opt={rooms:4};else opt={rooms:5}}
  R.map=genFloor(f,opt);if(R.mode==='raid'&&(R.raid==='gold'||R.raid==='vault')){const r=R.map.start;r.type=R.raid==='gold'?'arena':'vault';r.cleared=false}
  if(R.mode==='raid'&&(R.raid==='elite'||R.raid==='boss')){const last=R.map.rooms[R.map.rooms.length-1];last.type='treasure';last.legend=R.raid==='elite'}
- if(R.started)R.p.hp=Math.min(ST.maxHp,R.p.hp+ST.maxHp*.25);R.started=true;enterRoom(R.map.start,null);
+ R.started=true;enterRoom(R.map.start,null);
  banner(R.mode==='raid'?RAIDS[R.raid].n:'Floor '+f,R.mode==='raid'?RAIDS[R.raid].d:biome(f).n+(f%5===0?' · Boss floor':''),2.4);updHudStatic()}
 function collectAll(){const R=RUN;if(!R)return;for(const k of R.picks){if(k.k==='gold')R.gold+=k.v;else if(k.k==='xp')gainXP(k.v);else if(k.k==='mat'){matBag()[k.m]+=k.v}else if(k.k==='gem'){gemBag()[k.g][k.gt]++}else{R.items.push(k.it);toast(k.it.name,RAR[k.it.rar].c)}}R.picks=[]}
 function enterRoom(room,from){const R=RUN,p=R.p;collectAll();R.vacuum=false;R.room=room;room.visited=room.seen=true;for(const d of[[0,-1],[0,1],[-1,0],[1,0]]){const nb=R.map.G.get(R.map.key(room.gx+d[0],room.gy+d[1]));if(nb)nb.seen=true}
@@ -790,7 +899,7 @@ function enterRoom(room,from){const R=RUN,p=R.p;collectAll();R.vacuum=false;R.ro
  if(!room.cleared){const t=room.type;if(['fight','elite','exit','boss'].includes(t)){room.locked=true;spawnWave(room);if(t!=='boss'&&R.floor>=2&&Math.random()<.5)for(let k=rint(2,4);k>0;k--)spawnEnemy('barrel',null,true)}
   else if(t==='arena'){room.locked=true;R.timer=75;R.spawnT=0}else if(t==='vault'){room.locked=true;R.timer=60;for(let i=0;i<22;i++)spawnEnemy('urn',null,true);for(let i=0;i<4;i++)spawnEnemy('idol')}
   else if(t==='treasure'){room.chest={x:mx,y:my,open:false,mimic:room.mimic}}else if(t==='shrine'){room.shrine={x:mx,y:my,used:false}}else if(t==='merchant'){if(!room.merchant){room.merchant={x:mx-8,y:my,stock:makeStock()};toast('A goblin merchant!','#6abe30')}}else if(t==='cursed'){if(!room.altar)room.altar={x:mx,y:my,used:false}}}runSnap()}
-function makeStock(){const R=RUN;return[0,1,2].map(()=>{const rar=rollRar(ST.luck*2.2,1,R.floor>=10),it=makeItem(R.floor+1,rar);return{it,price:Math.round(40*rwM(R.floor)*[1,3,8,25,90][rar]),sold:false}})}
+function makeStock(){const R=RUN;return[0,1,2].map(()=>{const rar=rollRar(ST.luck*2.2,1,R.floor>=10),it=makeItem(R.floor+1,rar);return{it,price:Math.round(40*rwM(R.floor)*[1,3,8,15,25,90,200][rar]),sold:false}})}
 function spawnPoint(minD){const R=RUN;for(let k=0;k<80;k++){const tx=rint(2,RW-3),ty=rint(2,RH-3);if(R.room.tiles[ty*RW+tx])continue;const x=(tx+.5)*TS,y=(ty+.5)*TS;if(Math.hypot(x-R.p.x,y-R.p.y)>minD)return[x,y]}return[RPW/2,RPH/3]}
 const enemyPool=f=>Object.keys(EN).filter(k=>EN[k].f&&EN[k].f<=f);
 function spawnWave(room){const R=RUN,f=R.floor,t=room.type;R.wave++;
@@ -875,7 +984,7 @@ function attack0(){const p=RUN.p,W=ST.W,melee=W.style==='melee',range=melee?52:W
   RUN.pb.push({x:p.x+Math.cos(an)*6,y:p.y-7+Math.sin(an)*6,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,dmg:pw,life:range/sp*1.1,r:W.style==='orb'?3:2,pierce:ST.pierce+(W.pierce||0)+(ST.uniq.has('ghostbow')&&W.style==='arrow'?99:0),hit:new Set(),home:W.style==='orb'?tgt:null,spr:W.style==='orb'?'orb':W.style==='bolt'?'bolt':'arrow'})}
  p.swings=(p.swings||0)+1;if(ST.powers.has('storm')&&p.swings%4===0)chainStorm(tgt);if(ST.uniq.has('starfall')&&p.swings%6===0&&tgt)strikeAt(tgt.x,tgt.y,30,pw*3,.5,'meteor');sfx('shoot');return true}
 function chainStorm(e0){if(!e0)return;let x=RUN.p.x,y=RUN.p.y-10,cur=e0;const hit=new Set();for(let i=0;i<4&&cur;i++){hit.add(cur);RUN.fx.push({k:'bolt',x,y,x2:cur.x,y2:cur.y-cur.r,t:0,dur:.18});const[dm,c]=rollD(ST.power*1.5);x=cur.x;y=cur.y-cur.r;hurt(cur,dm,c);let nx=null,bd=90;for(const o of RUN.ents){if(hit.has(o)||o.hp<=0||o.spawn>0)continue;const d=Math.hypot(o.x-x,o.y-o.r-y);if(d<bd){bd=d;nx=o}}cur=nx}}
-function hurt(e,d,crit,opts){if(e.hp<=0||e.spawn>0||e.dead)return;let m=1;if(ST.flags.has('crimson')&&RUN.p.hp<ST.maxHp*.5)m*=1.4;if(e.hp/e.max<.3&&ST.execute)m*=1+ST.execute;if((e.slow>0||e.frz>0)&&ST.shatter)m*=1+ST.shatter;if(e.mark>0)m*=1.6;if(ST.uniq.has('huntmark')&&!e.hm1&&!(opts&&opts.dot)){m*=2;e.hm1=1}{const pp=RUN.p;if(pp.bul)m*=1+.1*pp.bul;if(pp.kb)m*=1+.05*pp.kb}d*=m;
+function hurt(e,d,crit,opts){if(e.hp<=0||e.spawn>0||e.dead)return;let m=1;if(ST.flags.has('crimson')&&RUN.p.hp<ST.maxHp*.5)m*=1.35;if(e.hp/e.max<.3&&ST.execute)m*=1+ST.execute;if((e.slow>0||e.frz>0)&&ST.shatter)m*=1+ST.shatter;if(e.mark>0)m*=1.6;if(ST.uniq.has('huntmark')&&!e.hm1&&!(opts&&opts.dot)){m*=2;e.hm1=1}{const pp=RUN.p;if(pp.bul)m*=1+.1*pp.bul;if(pp.kb)m*=1+.05*pp.kb}d*=m;
  if(e.shield>0){const ab=Math.min(e.shield,d);e.shield-=ab;d-=ab}e.hp-=d;e.hitT=.08;{const st=RUN.stats;st.dmg+=d;if(!(opts&&opts.dot)&&d>st.best)st.best=d}if(ST.ls>0)healP(d*ST.ls*.5);
  if(!(opts&&opts.dot)){if(ST.uniq.has('sunfire'))e.burn={dps:d*.4,t:3};else if(ST.burn)e.burn={dps:d*ST.burn,t:3};if(ST.poison)e.poison={dps:d*ST.poison,t:4};if(ST.slowHit&&Math.random()<ST.slowHit)e.slow=Math.max(e.slow,2)}
  if(RUN.texts.length<60&&d>=1&&(!(opts&&opts.dot)||Math.random()<.15))RUN.texts.push({x:e.x+rnd(-3,3),y:e.y-e.r*2-4,v:d,c:crit,t:0,col:opts&&opts.col});
@@ -891,8 +1000,8 @@ function killE(e){const R=RUN;if(e.dead)return;if(!e.prop)necroKill(e);if(!e.pro
  const xp=(e.d.xp||10)*rwM(f)*torRw(R.tor||0)*(e.elite?3:1)*(e.boss?40:1);R.picks.push({k:'xp',x:e.x,y:e.y,v:xp,vx:rnd(-25,25),vy:rnd(-25,25),t:0});
  if(R.mode!=='daily'||1){const gc=e.boss?rint(2,3):e.elite?(Math.random()<.15?1:0):e.type==='urn'?(Math.random()<.06?1:0):e.type==='mimic'?1:(Math.random()<.015?1:0);for(let i=0;i<gc;i++)dropGem(e.x+rnd(-8,8),e.y+rnd(-8,8))}
  {const mt=e.boss?['trophy',1]:e.elite?['essence',rint(1,2)]:e.type==='urn'||e.type==='mimic'?['essence',1]:Math.random()<.3?['bone',1]:null;if(mt&&(e.boss||e.elite||e.type==='urn'||e.type==='mimic'||mt[0]==='bone'))R.picks.push({k:'mat',m:mt[0],v:mt[1],x:e.x,y:e.y,vx:rnd(-40,40),vy:rnd(-40,40),t:0})}
- const ich=e.boss?1:e.elite?.25:e.type==='urn'?.18:.03;if(Math.random()<ich){const n=e.boss?rint(2,3):1;for(let i=0;i<n;i++)dropItem(e.x+rnd(-12,12),e.y+rnd(-12,12),e.boss?2:e.type==='urn'?1:e.elite?1:0)}
- if(e.type==='mimic'){for(let i=0;i<3;i++)dropItem(e.x+rnd(-12,12),e.y+rnd(-12,12),i?1:2);if(Math.random()<.03)dropMythic(e.x,e.y)}if(e.boss&&Math.random()<.05)dropMythic(e.x,e.y);if(e.elite&&!e.boss){R.shake=Math.max(R.shake,.3);R.hitstop=Math.max(R.hitstop,.05)}
+ const ich=e.boss?1:e.elite?.2:e.type==='urn'?.15:.022;if(Math.random()<ich){const n=e.boss?rint(2,3):1;for(let i=0;i<n;i++)dropItem(e.x+rnd(-12,12),e.y+rnd(-12,12),e.boss?2:e.type==='urn'?1:e.elite?1:0)}
+ if(e.type==='mimic'){for(let i=0;i<3;i++)dropItem(e.x+rnd(-12,12),e.y+rnd(-12,12),i?1:2);if(Math.random()<.03)dropMythic(e.x,e.y)}if(e.boss&&Math.random()<.04)dropMythic(e.x,e.y);if(!e.prop&&e.type!=='urn')dropRelic(e.x,e.y,e.boss?.04:e.elite?.004:.0006);if(e.elite&&!e.boss){R.shake=Math.max(R.shake,.3);R.hitstop=Math.max(R.hitstop,.05)}
  if(e.boss){const cr=R.mode==='raid'?6+Math.floor(f/5)*2:3+Math.floor(f/5);R.crys+=cr;toast('+'+cr+' soul gems','#c43a8a');R.boss=null;R.shake=1;R.hitstop=.12}
  if(e.d.split)for(let i=0;i<2;i++){const s=spawnEnemy(e.d.split,[e.x+rnd(-4,4),e.y+rnd(-4,4)],true);s.kx=rnd(-80,80);s.ky=rnd(-80,80)}
  if(R.mods&&R.mods.explosive&&!e.aff&&e.type!=='urn')e.aff='volatile';
@@ -900,9 +1009,9 @@ function killE(e){const R=RUN;if(e.dead)return;if(!e.prop)necroKill(e);if(!e.pro
   if(e.aff==='volatile'&&Math.hypot(R.p.x-e.x,R.p.y-e.y)<32)hurtP(dm,null,'Volatile champion blast');if(ST.fx.has('explode'))for(const o of R.ents)if(o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<32+o.r){o.hp-=dm;o.hitT=.08;if(o.hp<=0)killE(o)}}
  if(ST.fx.has('frenzy'))R.p.frenzy=3}
 function dropGold(x,y,v,n){for(let i=0;i<n;i++)RUN.picks.push({k:'gold',x,y,v:v/n,vx:rnd(-65,65),vy:rnd(-65,65),t:0})}
-function dropMythic(x,y){chime();const R=RUN,it=makeItem(Math.max(1,R.floor+1),4);R.picks.push({k:'item',x,y,it,vx:rnd(-20,20),vy:rnd(-20,20),t:0});banner('Mythic!',it.name,2.2);toast('Mythic drop: '+it.name,RAR[4].c);sfx('loot');burst(x,y-6,RAR[4].c,50,140);R.shake=Math.max(R.shake,.4)}
+function dropMythic(x,y){chime();const R=RUN,it=makeItem(Math.max(1,R.floor+1),5);R.picks.push({k:'item',x,y,it,vx:rnd(-20,20),vy:rnd(-20,20),t:0});banner('Mythic!',it.name,2.2);toast('Mythic drop: '+it.name,RAR[5].c);sfx('loot');burst(x,y-6,RAR[5].c,50,140);R.shake=Math.max(R.shake,.4)}
 function dropGem(x,y){const R=RUN,tr=R.tor||0;let t=clamp(Math.floor((R.floor-1)/10)+(Math.random()<.25?1:0)+(tr>=1?1:0),0,4);if(tr>=2&&Math.random()<.08*tr)t=5;R.picks.push({k:'gem',x,y,g:choice(Object.keys(GEMS)),gt:t,vx:rnd(-40,40),vy:rnd(-40,40),t:0})}
-function dropItem(x,y,minR){const R=RUN,mythic=R.mode==='raid'&&(R.raid==='rift'||R.raid==='boss')||R.floor>=15;const rar=rollRar(ST.luck*(R.mode==='raid'?1.4:1)*(1+.35*(R.tor||0)),minR,mythic||R.tor>0);let it=makeItem(Math.max(1,R.floor+rint(-1,1)),rar);if(rar>=3&&Math.random()<.12){chime();const ids=Object.keys(UNIQ).filter(k=>(!UNIQ[k].tor||R.tor>0)&&(!UNIQ[k].cls||UNIQ[k].cls===S.cur||Math.random()<.25));it=makeUnique(choice(ids),Math.max(1,R.floor+rint(0,1)))}if(!it.uniq&&!it.set&&!it.power&&it.rar<(S.lootMin||0)){const v=salvageVal(it);S.shards+=v;R.texts.push({x,y:y-10,s:'+'+v+' scraps',t:0,col:'#9badb7'});return}R.picks.push({k:'item',x,y,it,vx:rnd(-32,32),vy:rnd(-32,32),t:0});if(rar>=3)sfx('loot')}
+function dropItem(x,y,minR){const R=RUN,mythic=R.mode==='raid'&&(R.raid==='rift'||R.raid==='boss')||R.floor>=15;const rar=rollRar(ST.luck*(R.mode==='raid'?1.4:1)*(1+.35*(R.tor||0)),minR,mythic||R.tor>0);let it=makeItem(Math.max(1,R.floor+rint(-1,1)),rar);if(rar>=4&&Math.random()<.12){chime();const ids=Object.keys(UNIQ).filter(k=>(!UNIQ[k].tor||R.tor>0)&&(!UNIQ[k].cls||UNIQ[k].cls===S.cur||Math.random()<.25));it=makeUnique(choice(ids),Math.max(1,R.floor+rint(0,1)))}if(!it.uniq&&!it.set&&!it.power&&it.rar<(S.lootMin||0)){const v=salvageVal(it);S.shards+=v;R.texts.push({x,y:y-10,s:'+'+v+' scraps',t:0,col:'#9badb7'});return}R.picks.push({k:'item',x,y,it,vx:rnd(-32,32),vy:rnd(-32,32),t:0});if(rar>=3)sfx('loot')}
 function healP(v){const p=RUN.p;p.hp=Math.min(ST.maxHp,p.hp+v)}
 function hurtP(d,src,cause){const R=RUN,p=R.p;if(p.inv>0||R.over||p.invis>0)return;
  if(Math.random()<ST.dodge){R.texts.push({x:p.x,y:p.y-20,s:'Dodge',t:0,col:'#cbdbfc'});p.inv=.2;return}
@@ -952,7 +1061,7 @@ function doSkill(id,A,r,mult){const R=RUN,p=R.p,pw=ST.power*ST.skillM*mult*(1+.1
  case'mark':{let best=null;for(const e of R.ents)if(e.spawn<=0&&e.hp>0&&(!best||e.hp>best.hp))best=e;if(!best)return false;best.mark=A.dur+(r-1);R.fx.push({k:'ring',x:best.x,y:best.y-best.r,r:16,t:0,dur:.5,col:'#ac3232'});return true}}
  return false}
 // Necromancer on-kill effects: Reaper's Due blasts, Plaguebringer clouds and Soul Feast healing.
-function necroKill(e){const R=RUN;if(!ST||e.type==='urn'||e.prop)return;if(ST.flags.has('reaper')&&e.cursed>0&&!e.reaped){e.reaped=1;for(const o of inR(e.x,e.y,38))if(o!==e){const[dm,c]=rollD(ST.power*1.5);hurt(o,dm,c)}R.fx.push({k:'boom',x:e.x,y:e.y-4,r:38,t:0,dur:.35,col:'#99e550'})}
+function necroKill(e){const R=RUN;if(!ST||e.type==='urn'||e.prop)return;if(ST.flags.has('reaper')&&e.cursed>0&&!e.reaped){e.reaped=1;for(const o of inR(e.x,e.y,38))if(o!==e){const[dm,c]=rollD(ST.power*1.3);hurt(o,dm,c)}R.fx.push({k:'boom',x:e.x,y:e.y-4,r:38,t:0,dur:.35,col:'#99e550'})}
  if(ST.flags.has('set_plague'))for(const o of inR(e.x,e.y,40))if(o!==e)o.poison={dps:ST.power*.6,t:3};if(ST.flags.has('set_plague'))burst(e.x,e.y-4,'#99e550',8,40);
  if(ST.powers.has('soulfeast')){healP(ST.maxHp*.02);hero().eqs.forEach((id,j)=>{if(id==='raise')R.p.skCD[j]=Math.max(0,R.p.skCD[j]-.5)})}}
 function summon(k,r,perm,mult=1){const R=RUN,p=R.p,A=NODE[{trap:'trap',wolf:'wolf',hawk:'hawk',skel:'raise',army:'army'}[k]].act,pw=ST.power*ST.skillM*ST.petM*mult*(1+.15*(r-1))*A.mult;
@@ -970,7 +1079,7 @@ function update(dt){const R=RUN;if(R.over)return;if(R.hitstop>0){R.hitstop-=dt;r
   if(p.hp<ST.maxHp*.5&&p.flask>0)tip('flask',usingTouch?'Low health! Tap the red flask to heal.':'Low health! Press H to drink your flask.');if(R.boss&&R.boss.spawn<=0)tip('boss','Boss fight! Step out of glowing circles before they fill up.');if(R.room.stairs)tip('stairs','Step on the stairs to go deeper. Every 5th floor you can return to camp.')}R.flash=Math.max(0,(R.flash||0)-dt);if(p.hp<ST.maxHp*.3&&p.hp>0){R.beat=(R.beat||0)-dt;if(R.beat<=0){R.beat=.85;sfx('beat')}}
  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);if(joy.id!==null){mx=joy.dx;my=joy.dy}else if(pad.on){mx=pad.dx;my=pad.dy}
  const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}p.mx=mx;p.my=my;
- p.inv-=dt;p.dashCD-=dt;p.invis-=dt;p.drinkCD-=dt;if(p.slowT>0)p.slowT-=dt;if(p.windT>0)p.windT-=dt;if(p.healT>0){p.healT-=dt;healP(ST.maxHp*.3*dt);if(Math.random()<.4)R.parts.push({x:p.x+rnd(-5,5),y:p.y-rnd(2,14),vx:0,vy:-22,t:0,dur:.5,col:Math.random()<.5?'#6abe30':'#99e550',s:1})}if(p.bulT>0){p.bulT-=dt;if(p.bulT<=0)p.bul=0}if(p.kbT>0){p.kbT-=dt;if(p.kbT<=0)p.kb=0}for(let i=0;i<4;i++)p.skCD[i]=Math.max(0,p.skCD[i]-dt);p.frenzy-=dt;p.atkA=Math.max(0,p.atkA-dt*6);if(p.shT>0){p.shT-=dt;if(p.shT<=0)p.sh=0}if(ST.regen)healP(ST.maxHp*ST.regen*dt);if(R.warp>0)R.warp-=dt;if(R.taunt>0)R.taunt-=dt;
+ p.inv-=dt;p.dashCD-=dt;p.invis-=dt;p.drinkCD-=dt;if(p.slowT>0)p.slowT-=dt;if(p.windT>0)p.windT-=dt;if(ST.relicCol&&!SET.lowfx&&Math.random()<.35)R.parts.push({x:p.x+rnd(-7,7),y:p.y-rnd(2,16),vx:rnd(-4,4),vy:-rnd(10,22),t:0,dur:rnd(.4,.8),col:ST.relicCol,s:1});if(p.healT>0){p.healT-=dt;healP(ST.maxHp*.3*dt);if(Math.random()<.4)R.parts.push({x:p.x+rnd(-5,5),y:p.y-rnd(2,14),vx:0,vy:-22,t:0,dur:.5,col:Math.random()<.5?'#6abe30':'#99e550',s:1})}if(p.bulT>0){p.bulT-=dt;if(p.bulT<=0)p.bul=0}if(p.kbT>0){p.kbT-=dt;if(p.kbT<=0)p.kb=0}for(let i=0;i<4;i++)p.skCD[i]=Math.max(0,p.skCD[i]-dt);p.frenzy-=dt;p.atkA=Math.max(0,p.atkA-dt*6);if(p.shT>0){p.shT-=dt;if(p.shT<=0)p.sh=0}if(ST.regen)healP(ST.maxHp*ST.regen*dt);if(R.warp>0)R.warp-=dt;if(R.taunt>0)R.taunt-=dt;
  if(R.pend){for(const q of R.pend)q.t-=dt;const ready=R.pend.filter(q=>q.t<=0);R.pend=R.pend.filter(q=>q.t>0);ready.forEach(q=>q.f())}
  if(p.dashT>0){p.dashT-=dt;moveCirc(p,p.dx*230*dt,p.dy*230*dt,'p');if(ST.fx.has('fire')&&Math.random()<.4)R.zones.push({x:p.x,y:p.y,r:14,t:2,dur:2,dps:ST.power*.8,col:'#df7126',fire:1});p.walk+=dt}
  else{moveCirc(p,mx*ST.move*(p.slowT>0?.6:1)*(p.windT>0?1.3:1)*dt,my*ST.move*(p.slowT>0?.6:1)*(p.windT>0?1.3:1)*dt,'p');if(ml>.1){p.walk+=dt;p.stepT=(p.stepT||0)-dt;if(p.stepT<=0){p.stepT=.28;R.parts.push({x:p.x+rnd(-2,2),y:p.y-1,vx:-mx*10+rnd(-6,6),vy:rnd(-8,-2),t:0,dur:.35,col:'rgba(200,190,170,.45)',s:1})}if(!R.ents.some(e=>e.spawn<=0))p.face=Math.atan2(my,mx)}else p.walk=0}
@@ -1108,29 +1217,29 @@ function updBoss(e,dt,ux,uy,d,sm){const R=RUN,p=R.p,id=e.type;if(e.wq&&e.wq.leng
   e.hist.unshift([e.x,e.y]);if(e.hist.length>130)e.hist.pop();
   for(let i=1;i<=10;i++){const h=e.hist[i*11];if(h&&Math.hypot(p.x-h[0],p.y-h[1])<p.r+7&&p.dashT<=0)hurtP(e.dmg*.7,e)}
   if(e.cd<=0){e.cd=(P2?2.2:3)/sm;e.segWarn=.5;bWind(e,.5,()=>{for(let i=1;i<=10;i++){const h=e.hist[i*11];if(h){const a=Math.atan2(p.y-h[1],p.x-h[0]);R.eb.push({x:h[0],y:h[1]-8,vx:Math.cos(a)*80,vy:Math.sin(a)*80,dmg:e.dmg*.6,life:4,r:2.5,col:'#e0d6c3',kind:'bone'})}}})}}}
-function roomCleared(){const R=RUN,rm=R.room;setTimeout(()=>{if(RUN===R&&!R.over)runSnap()},0);rm.cleared=true;rm.locked=false;R.vacuum=true;if(R.raid==='endless'&&R.mode==='raid'){const add=rm.type==='boss'?30:8;R.clock+=add;R.texts.push({x:R.p.x,y:R.p.y-34,s:'+'+add+' s',t:0,col:'#a26cff'})}sfx('lvl');if(R.p.flask<R.p.maxFlask){R.p.flask++;R.texts.push({x:R.p.x,y:R.p.y-24,s:'+1 flask',t:0,col:'#d04a3a'})}
+function roomCleared(){const R=RUN,rm=R.room;setTimeout(()=>{if(RUN===R&&!R.over)runSnap()},0);rm.cleared=true;rm.locked=false;R.vacuum=true;if(R.raid==='endless'&&R.mode==='raid'){const add=rm.type==='boss'?30:8;R.clock+=add;R.texts.push({x:R.p.x,y:R.p.y-34,s:'+'+add+' s',t:0,col:'#a26cff'})}sfx('lvl');
  if((rm.type==='exit'||rm.type==='boss')&&!(R.mode==='raid'&&R.raid==='boss'))rm.stairs={x:RPW/2,y:RPH/2};
  if(rm.type==='elite'&&Math.random()<.6)rm.chest={x:RPW/2,y:RPH/2,open:false};else if(rm.type==='fight'&&Math.random()<.18)rm.chest={x:RPW/2,y:RPH/2,open:false};
  if(rm.type==='boss'&&R.mode!=='raid'&&R.floor>=40){const t=R.tor||0;const H0=hero();H0.torBest=Math.max(H0.torBest||0,t);if((S.torMax||0)<t+1&&t+1<ROMAN.length){S.torMax=t+1;banner('Torment '+ROMAN[t+1]+' unlocked','Pick it next to Descend at camp',2.4);toast('Torment '+ROMAN[t+1]+' unlocked','#c0392b')}}
  if(rm.type==='boss'&&R.mode!=='raid'){const H=hero();H.deepest=Math.max(H.deepest,R.floor);H.ckpt=Math.max(H.ckpt,R.floor+1);toast('Checkpoint unlocked: floor '+(R.floor+1),'#e8b04a');save()}
  banner(rm.type==='boss'?'Boss slain':'Cleared','',1)}
-function nextFloor(){const R=RUN;if(R.mode==='dungeon'){bountyProg('floors');weeklyProg('floors');if(!R.drank)bountyProg('noflask')}if(R.curse){R.curse=false;const it=makeItem(R.floor+1,rollRar(ST.luck*2,3,true));R.items.push(it);R.crys+=3;toast('Curse lifted: '+it.name,RAR[it.rar].c);sfx('loot')}if(R.mode==='raid'&&R.raid==='endless'){R.clock+=20;toast('+20 s · floor '+(R.floor+1),'#a26cff');R.floor++;fade(()=>{R.descending=false;loadFloor()});return}if(R.mode==='raid'&&(R.raid==='rift'||R.raid==='daily')){R.raidStage++;if(R.raidStage>=3){finishRaid();return}R.floor++;fade(()=>{R.descending=false;loadFloor()});return}
+function nextFloor(){const R=RUN;if(R.mode==='dungeon'){bountyProg('floors');weeklyProg('floors');if(!R.drank)bountyProg('noflask')}if(R.curse){R.curse=false;{const c=(R.curses||[]).find(c=>!c.done);if(c)c.done=true}const it=makeItem(R.floor+1,rollRar(ST.luck*2,4,true));R.items.push(it);R.crys+=3;toast('Curse lifted: '+it.name,RAR[it.rar].c);sfx('loot')}if(R.mode==='raid'&&R.raid==='endless'){R.clock+=20;toast('+20 s · floor '+(R.floor+1),'#a26cff');R.floor++;fade(()=>{R.descending=false;loadFloor()});return}if(R.mode==='raid'&&(R.raid==='rift'||R.raid==='daily')){R.raidStage++;if(R.raidStage>=3){finishRaid();return}R.floor++;fade(()=>{R.descending=false;loadFloor()});return}
  hero().deepest=Math.max(hero().deepest,R.floor);
  if(R.floor%5===0){paused=true;modal('Floor '+R.floor+' conquered','Return to camp with your loot, or press deeper.',[['Keep descending',()=>{paused=false;R.floor++;fade(()=>{R.descending=false;loadFloor()})}],['Return to camp',()=>{paused=false;endRun('recall')},'alt']]);return}
  R.floor++;fade(()=>{R.descending=false;loadFloor()})}
-function finishRaid(){const R=RUN;if(R.over)return;collectAll();bountyProg('raid');R.crys+=({gold:0,vault:0,elite:4,boss:10,rift:8,daily:10,endless:0}[R.raid]||0)+Math.floor(R.floor/5);if(R.raid==='endless'){const dp=R.floor-R.rfStart;R.rfDepth=dp;R.crys+=dp*2;R.gold+=dp*60*Math.max(1,R.floor/5);for(let i=0;i<Math.floor((dp+1)/2);i++)R.items.push(makeItem(R.floor+1,rollRar(ST.luck*1.5,2,true)));R.rfBest=Math.max(0,S.riftBest||0);S.riftBest=Math.max(R.rfBest,dp);toast('Time\'s up! '+dp+' floor'+(dp===1?'':'s')+' deeper','#a26cff')}if(R.raid==='daily'){recBag().dailies++;R.items.push(makeItem(R.floor+2,Math.random()<.15?4:3));for(let i=0;i<3;i++){const t=clamp(Math.floor((R.floor-1)/10)+1,0,4);gemBag()[choice(Object.keys(GEMS))][t]++}matBag().essence+=3;toast('Daily Trial complete!','#5fcde4')}
- if(R.raid==='rift'&&Math.random()<.3)R.items.push(makeItem(R.floor+2,4));if(R.raid==='gold'||R.raid==='vault'){for(let i=0;i<(R.raid==='vault'?3:1);i++)R.items.push(makeItem(R.floor+1,rollRar(ST.luck*1.5,1,false)))}S.raids++;endRun('raid')}
+function finishRaid(){const R=RUN;if(R.over)return;collectAll();bountyProg('raid');R.crys+=({gold:0,vault:0,elite:4,boss:10,rift:8,daily:10,endless:0}[R.raid]||0)+Math.floor(R.floor/5);if(R.raid==='endless'){const dp=R.floor-R.rfStart;R.rfDepth=dp;R.crys+=dp*2;R.gold+=dp*60*Math.max(1,R.floor/5);for(let i=0;i<Math.floor((dp+1)/2);i++)R.items.push(makeItem(R.floor+1,rollRar(ST.luck*1.5,2,true)));R.rfBest=Math.max(0,S.riftBest||0);S.riftBest=Math.max(R.rfBest,dp);toast('Time\'s up! '+dp+' floor'+(dp===1?'':'s')+' deeper','#a26cff')}if(R.raid==='daily'){recBag().dailies++;R.items.push(makeItem(R.floor+2,Math.random()<.15?5:4));for(let i=0;i<3;i++){const t=clamp(Math.floor((R.floor-1)/10)+1,0,4);gemBag()[choice(Object.keys(GEMS))][t]++}matBag().essence+=3;toast('Daily Trial complete!','#5fcde4')}
+ if(R.raid==='rift'&&Math.random()<.3)R.items.push(makeItem(R.floor+2,5));if(R.raid==='gold'||R.raid==='vault'){for(let i=0;i<(R.raid==='vault'?3:1);i++)R.items.push(makeItem(R.floor+1,rollRar(ST.luck*1.5,1,false)))}S.raids++;endRun('raid')}
 function gainXP(v){const H=hero();v*=xpBoost(RUN);H.xp+=v;RUN.xp+=v;if(S.pet&&S.pet.lvl<50){S.pet.xp+=v*.2;let pu=0;while(S.pet.lvl<50&&S.pet.xp>=petNeed(S.pet.lvl)){S.pet.xp-=petNeed(S.pet.lvl);S.pet.lvl++;pu=1}if(pu){toast(PETS[S.pet.kind].n+' reached level '+S.pet.lvl,PETS[S.pet.kind].col);ST=calcStats()}}let up=0;while(H.xp>=xpNeed(H.lvl)){H.xp-=xpNeed(H.lvl);H.lvl++;H.ap+=3;H.tp+=1;up++}if(up){sfx('lvl');RUN.flash=.3;RUN.flashCol='255,210,90';banner('Level '+H.lvl,H.lvl>30?'Paragon: +1% damage and health':'+3 attribute points, +1 talent point',1.8);const old=ST.maxHp;ST=calcStats();RUN.p.hp+=ST.maxHp-old;RUN.fx.push({k:'ring',x:RUN.p.x,y:RUN.p.y-6,r:40,t:0,dur:.6,col:'#e8b04a'});burst(RUN.p.x,RUN.p.y-6,'#fbf236',30,110);save()}}
 function shopMenu(){const R=RUN,m=R.room.merchant;paused=true;const total=Math.floor(R.gold)+S.gold;
  const btns=m.stock.filter(x=>!x.sold).map(x=>{const it=x.it;return[`${it.name}: ${RAR[it.rar].n} ${it.slot}${it.cls?' for '+CLASSES[it.cls].n:''}${it.power?' · Mythic power: '+POWERS[it.power].n:''}${it.set?' · '+SETS[it.set].n+' set':''} · ${fmt(x.price)} gold`,()=>{if(Math.floor(R.gold)+S.gold<x.price){toast('Not enough gold','#c0392b');shopMenu();return}let c=x.price;const a=Math.min(R.gold,c);R.gold-=a;c-=a;S.gold-=c;x.sold=true;R.items.push(it);save();toast('Bought '+it.name,RAR[it.rar].c);sfx('loot');shopMenu()},'bl']});
  btns.push(['Leave',()=>{paused=false},'alt']);modal('Goblin Merchant',btns.length>1?`"Shiny things for shiny coins!" You have ${fmt(total)} gold (this run plus camp). What you buy goes home with you.`:'Sold out. "Come back next floor!"',btns)}
-function curseMenu(){paused=true;modal('Cursed Altar','Accept the curse? Every monster you meet for the rest of this floor gets +60% health and damage. Reach the stairs alive to claim a Legendary-or-better item and 3 soul gems.',[['Accept the curse',()=>{const R=RUN;R.curse=true;R.room.altar.used=true;R.room.cleared=true;paused=false;banner('Cursed','+60% monster health and damage this floor',1.8);sfx('boom');R.shake=.5}],['Walk away',()=>{paused=false},'alt']])}
+function curseMenu(){paused=true;modal('Cursed Altar','Accept the curse? Every monster you meet for the rest of this floor gets +60% health and damage. Reach the stairs alive to claim a Legendary-or-better item and 3 soul gems.',[['Accept the curse',()=>{const R=RUN;R.curse=true;(R.curses=R.curses||[]).push({floor:R.floor,done:false});R.room.altar.used=true;R.room.cleared=true;paused=false;banner('Cursed','+60% monster health and damage this floor',1.8);sfx('boom');R.shake=.5}],['Walk away',()=>{paused=false},'alt']])}
 function shrineMenu(){paused=true;const opts=[...BLESS.keys()].filter(i=>!RUN.bless.includes(i)).sort(()=>Math.random()-.5).slice(0,3);
  modal('Ancient Shrine','Choose a blessing for the rest of this descent.',opts.map(i=>[BLESS[i][0]+': '+BLESS[i][1],()=>{RUN.bless.push(i);const old=ST.maxHp;ST=calcStats();RUN.p.hp+=Math.max(0,ST.maxHp-old);paused=false;toast(BLESS[i][0],'#e8b04a')},'bl']))}
 // Death recap: what killed you, where your damage came from, and a tip that fits.
 function deathRecap(R){const by=Object.entries(R.dmgBy||{}).sort((a,b)=>b[1]-a[1]),tot=by.reduce((a,b)=>a+b[1],0)||1,k=R.lastHit||'Something',esc=t=>String(t).replace(/[<>&]/g,'');
  let tip;const bossK=Object.values(BOSS).some(b=>b.n===k),H=hero();
- if(R.p&&R.p.flask>0)tip='You still had flask charges. Drink earlier: tap the red flask or press H.';
+ if(R.p&&R.p.flask>0)tip='You still had flasks left. Drink one before your health gets too low: tap the red flask or press H.';
  else if(fadeM(R)>=.4)tip='The borrowed curse was still strong. Try a shallower checkpoint, or level up a bit first.';
  else if(bossK)tip='Bosses glow or draw a line before big attacks. Dodge roll through them or step out of the circle.';
  else if(k==='Spike trap')tip='Spikes flash before they rise. A dodge roll passes over them safely.';
@@ -1143,10 +1252,10 @@ function deathRecap(R){const by=Object.entries(R.dmgBy||{}).sort((a,b)=>b[1]-a[1
  return `<div style="margin:6px 0 4px">Killed by <b style="color:#e06666">${esc(k)}</b></div>`+(rows?`<div class="mu" style="font-size:.85em">Where your damage came from</div><div class="stats" style="text-align:left;margin-bottom:6px">${rows}</div>`:'')+`<div style="margin-bottom:8px;color:var(--gd)">Tip: ${esc(tip)}</div>`}
 function endRun(why){const R=RUN;if(R.over)return;R.over=true;clearSnap();if(why!=='dead')collectAll();const lost=why==='dead'?Math.floor(R.gold*.25):0,gold=Math.floor(R.gold)-lost;
  S.gold+=gold;S.crys+=R.crys;let auto=0;for(const it of R.items){if(it.rar<=(S.autoSalv||0)-1&&!it.set&&!it.power){S.shards+=salvageVal(it);auto++;continue}if(S.inv.length>=stashMax()){S.shards+=salvageVal(it);auto++}else{it.nw=1;S.inv.push(it)}}
- const H=hero();if(R.mode==='raid'&&R.raid==='daily'){const dc=dailyCalc(R,why!=='dead');S.dTry={day:dayKey(),cls:H.cls,lvl:H.lvl,...dc};R.dScore=dc}if(R.mode==='dungeon')H.deepest=Math.max(H.deepest,R.floor-(why==='dead'?1:0));{const rc=recBag(),st=R.stats;rc.bestHit=Math.max(rc.bestHit,st.best);rc.mostKills=Math.max(rc.mostKills,R.kills);rc.bosses+=st.bosses;rc.elites+=st.elites;rc.runs++;rc.time+=R.time;rc.mythics+=R.items.filter(i=>i.rar===4).length;if(!Array.isArray(S.codex))S.codex=[];for(const it of R.items)if(it.uniq&&!S.codex.includes(it.uniq)){S.codex.push(it.uniq);toast('New unique: '+UNIQ[it.uniq].n,'#e07a2a')}}checkAch();save();
+ const H=hero();if(R.mode==='raid'&&R.raid==='daily'){const dc=dailyCalc(R,why!=='dead');S.dTry={day:dayKey(),cls:H.cls,lvl:H.lvl,...dc};R.dScore=dc}if(R.mode==='dungeon')H.deepest=Math.max(H.deepest,R.floor-(why==='dead'?1:0));{const rc=recBag(),st=R.stats;rc.bestHit=Math.max(rc.bestHit,st.best);rc.mostKills=Math.max(rc.mostKills,R.kills);rc.bosses+=st.bosses;rc.elites+=st.elites;rc.runs++;rc.time+=R.time;rc.mythics+=R.items.filter(i=>i.rar===5).length;if(!Array.isArray(S.codex))S.codex=[];if(!Array.isArray(S.relics))S.relics=[];for(const it of R.items)if(it.relic&&!S.relics.includes(it.relic)){S.relics.push(it.relic);toast('New relic: '+RELICS[it.relic].n,RAR[6].c)}for(const it of R.items)if(it.uniq&&!S.codex.includes(it.uniq)){S.codex.push(it.uniq);toast('New unique: '+UNIQ[it.uniq].n,'#e07a2a')}}checkAch();save();
  const title=why==='dead'?'Slain':why==='raid'?'Raid complete':'Back at camp',body=why==='dead'?`You fell on ${R.mode==='raid'?RAIDS[R.raid].n:'floor '+R.floor}. You kept your loot but dropped ${fmt(lost)} gold.`:why==='raid'&&R.raid==='endless'?`Time's up! You went ${R.rfDepth} floor${R.rfDepth===1?'':'s'} deeper, reaching floor ${R.floor}.`+(R.rfDepth>R.rfBest?' New best!':` Your best is ${R.rfBest}.`):why==='raid'?RAIDS[R.raid].n+' cleared.':'You made it out with everything.';
  const rw=(why==='dead'?deathRecap(R):'')+(R.dScore?`<div style="margin:6px 0;color:#5fcde4">Daily Trial score: <b>${fmt(R.dScore.score)}</b><br><span class="mu" style="font-size:.85em">${R.dScore.done?'1000 for finishing + ':''}${R.dScore.kills*10} for kills${R.dScore.done?' + '+R.dScore.speed+' speed bonus':''} − ${R.dScore.hurt} for damage taken. Share it from the Raids tab.</span></div>`:'')+`<div class="rw"><div><b>${fmt(gold)}</b>gold</div><div><b>${R.items.length}</b>items</div><div><b>${R.crys}</b>soul gems</div></div>`+(auto?`<div>${auto} items were salvaged because your stash was full.</div>`:'')+`<div>${R.kills} foes slain · ${fmt(R.xp)} XP</div><div class="stats" style="margin-top:8px;text-align:left"><div><span class="mu">Best hit</span><b>${fmt(R.stats.best)}</b></div><div><span class="mu">Damage dealt</span><b>${fmt(R.stats.dmg)}</b></div><div><span class="mu">Damage taken</span><b>${fmt(R.stats.taken)}</b></div><div><span class="mu">Bosses · champions</span><b>${R.stats.bosses} · ${R.stats.elites}</b></div><div><span class="mu">Time</span><b>${Math.floor(R.time/60)}:${String(Math.floor(R.time%60)).padStart(2,'0')}</b></div></div>`;
- setTimeout(()=>modal(title,body+rw,[['Continue',()=>{RUN=null;showHub('gear')}]],true),why==='dead'?700:200)}
+ setTimeout(()=>{modal(title,body+rw,[['Continue',()=>{RUN=null;showHub('gear')}]],true);$('mB').appendChild(runProfile(true))},why==='dead'?700:200)}
 
 /* ===================== FX ===================== */
 function burst(x,y,col,n,sp){if(!RUN)return;if(SET.lowfx)n=Math.ceil(n/2);const cap=SET.lowfx?180:600;for(let i=0;i<n&&RUN.parts.length<cap;i++){const a=rnd(0,TAU),v=rnd(.2,1)*sp;RUN.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,t:0,dur:rnd(.25,.7),col,s:Math.random()<.3?2:1,g:1})}}
@@ -1320,9 +1429,35 @@ function statsMenu(fromPause){if(!RUN||RUN.over)return;if(!fromPause&&!$('modal'
  for(const[a,v]of[['Health',fmt(Math.ceil(R.p.hp))+' / '+fmt(s0.maxHp)],['Damage',fmt(s0.power)],['Attacks / s',s0.rate.toFixed(2)],['Crit chance',Math.round(s0.critC*100)+'%'],['Crit damage',Math.round(s0.critM*100)+'%'],['Armor',fmt(s0.arm)],['Block',Math.round(s0.block*100)+'%'],['Dodge',Math.round(s0.dodge*100)+'%'],['Cooldowns','-'+Math.round(s0.cdr*100)+'%'],['Skill damage','+'+Math.round((s0.skillM-1)*100)+'%'],['Life steal',(s0.ls*100).toFixed(1)+'%'],['Move speed',Math.round(s0.move/80*100)+'%'],['Gold find','+'+Math.round((s0.goldM-1)*100)+'%'],['Flask charges',R.p.flask+' / '+R.p.maxFlask],
   ['This run',(R.mode==='raid'?RAIDS[R.raid].n:'Floor '+R.floor)+(R.tor?' · Torment '+ROMAN[R.tor]:'')],['Kills · gold',R.kills+' · '+fmt(R.gold)],['Items found',String(R.items.length)],['Time',Math.floor(R.time/60)+':'+String(Math.floor(R.time%60)).padStart(2,'0')]])row(a,v);
  const b=$('sxB'),line=(t,c)=>{const d=document.createElement('div');d.textContent=t;if(c)d.style.color=c;b.appendChild(d)};
- const bl=buffList();if(bl.length)line('Active: '+bl.map(x=>x[0]).join(', '),'#e8b04a');for(const k of s0.powers)line('Mythic power: '+POWERS[k].n,RAR[4].c);for(const k of s0.uniq)line('Unique: '+UNIQ[k].n+' · '+UNIQ[k].d,'#e07a2a');
+ const bl=buffList();if(bl.length)line('Active: '+bl.map(x=>x[0]).join(', '),'#e8b04a');for(const k of s0.powers)line('Mythic power: '+POWERS[k].n,RAR[5].c);for(const k of s0.uniq)line('Unique: '+UNIQ[k].n+' · '+UNIQ[k].d,'#e07a2a');
  for(const[k,n]of Object.entries(s0.sets))if(n>=2)line(SETS[k].n+' set ('+n+'/'+SETS[k].full+')','#6abe30');for(const f of s0.fx)line(FX[f],'#e8d04a')}
-function pauseMenu(){if(!RUN||RUN.over||!$('modal').classList.contains('hide'))return;paused=true;modal('Paused',RUN.mode==='raid'?'Leaving a raid ends it. You keep what you picked up.':'Return to camp any time. You keep everything you picked up.',[['Resume',()=>{paused=false}],[RUN.mode==='raid'?'Leave raid':'Return to camp',()=>{paused=false;endRun('recall')},'alt'],['Your stats',()=>statsMenu(true),'alt'],['Settings',()=>settingsMenu(()=>pauseMenu()),'alt']])}
+/* ---------- run profile ---------- */
+function rpTile(cv,col,count,tip){const d=el('div','it');d.style.setProperty('--rc',col);d.appendChild(cv);if(count>1){const n=el('span','pl');n.textContent='×'+fmt(count);d.appendChild(n)}if(tip)d.title=tip;return d}
+function gemIco(k){const c=GEMS[k].col;return iconCanvas('rpg'+k,()=>{P(6,2,4,1,'#fff');P(4,3,8,2,c);P(3,5,10,3,c);P(4,8,8,2,c);P(5,10,6,2,c);P(7,12,2,2,c);P(5,4,2,2,'#ffffffaa');P(3,5,1,3,'#00000055')})}
+function matIco(k){const c=MATS[k].col;return iconCanvas('rpm'+k,()=>{if(k==='bone'){P(3,3,3,3,c);P(10,10,3,3,c);P(5,5,6,6,c);P(10,3,3,3,c);P(3,10,3,3,c)}else if(k==='essence'){P(6,2,4,2,c);P(4,4,8,8,c);P(6,12,4,2,c);P(6,5,2,2,'#fff')}else{P(3,3,10,5,c);P(5,8,6,2,c);P(7,10,2,2,c);P(5,12,6,2,c);P(1,4,2,3,c);P(13,4,2,3,c)}})}
+function coinIco(){return iconCanvas('rpgold',()=>{P(4,3,8,10,'#f2c14e');P(3,5,10,6,'#f2c14e');P(6,5,4,6,'#a8761a');P(7,6,2,4,'#f2c14e')})}
+function soulIco(){return iconCanvas('rpsoul',()=>{P(7,1,2,2,'#e0c0ff');P(5,3,6,3,'#a26cff');P(4,6,8,4,'#a26cff');P(5,10,6,3,'#7a3fd0');P(7,13,2,2,'#7a3fd0');P(6,4,2,3,'#e0c0ff')})}
+function runProfile(atEnd){const R=RUN,H=hero(),C=CLASSES[H.cls],w=el('div','rp');if(!R)return w;
+ // hero + equipment
+ {const box=el('div','who');const cv=mkCanvas(24,32);withCtx(cv.getContext('2d'),()=>drawHero(H.cls,12,29,0,0,0,(H.eq.weapon&&H.eq.weapon.kind)||C.wk[0]));box.appendChild(cv);
+  const r=el('div');const n=el('div','nm');n.textContent=C.n;n.style.color=C.col;const lv=el('div','lv');lv.textContent='Level '+H.lvl+((H.asc||0)?' · Rank '+H.asc:'');r.append(n,lv);
+  const eq=el('div','eq');for(const sl of SLOTS){const it=H.eq[sl];if(it)eq.appendChild(rpTile(itemIcon(it),RAR[it.rar].c,0,it.name));else{const e=el('div','it empty');e.title='Empty '+sl;eq.appendChild(e)}}r.appendChild(eq);box.appendChild(r);w.appendChild(box)}
+ // changes this run
+ {const sec=el('div');sec.appendChild(el('h3',null,'This run'));const ch=el('div','chg');const add=(t,sub,col)=>{const d=el('div');const b=el('b');b.textContent=t;if(col)b.style.color=col;d.appendChild(b);if(sub){const s=el('small');s.textContent=' · '+sub;d.appendChild(s)}ch.appendChild(d)};
+  const st=R.start||{lvl:H.lvl},gl=H.lvl-st.lvl;if(gl>0)add('Level '+st.lvl+' → '+H.lvl,'+'+(gl*3)+' attribute and +'+gl+' talent points to spend','#8ee060');
+  for(const b of R.bless)add(BLESS[b][0],BLESS[b][1],'#e8b04a');
+  for(const c of (R.curses||[]))add('Cursed on floor '+c.floor,c.done?'survived it and claimed the reward':'+60% monster health and damage this floor','#c43a8a');
+  if(R.mods)for(const k of Object.keys(R.mods))if(MODS[k])add(MODS[k].n,MODS[k].d,'#5fcde4');
+  if(!ch.childNodes.length)sec.appendChild(el('div','none','No levels, blessings or curses yet.'));else sec.appendChild(ch);w.appendChild(sec)}
+ // gathered
+ {const sec=el('div');sec.appendChild(el('h3',null,'Gathered'));const g=el('div','loot');const gold=Math.floor(R.gold);if(!atEnd&&gold>0)g.appendChild(rpTile(coinIco(),'#f2c14e',gold,fmt(gold)+' gold'));
+  if(!atEnd&&R.crys>0)g.appendChild(rpTile(soulIco(),'#a26cff',R.crys,R.crys+' soul gems'));
+  const bag=gemBag(),s0=(R.start&&R.start.gems)||{};for(const k of Object.keys(GEMS)){let n=0;const a=bag[k]||[],b=s0[k]||[];for(let t=0;t<a.length;t++)n+=Math.max(0,(a[t]||0)-(b[t]||0));if(n>0)g.appendChild(rpTile(gemIco(k),GEMS[k].col,n,n+' '+GEMS[k].n))}
+  const mb=matBag(),m0=(R.start&&R.start.mats)||{};for(const k of Object.keys(MATS)){const n=Math.max(0,(mb[k]||0)-(m0[k]||0));if(n>0)g.appendChild(rpTile(matIco(k),MATS[k].col,n,n+' '+MATS[k].n))}
+  for(const it of [...R.items].sort((a,b)=>b.rar-a.rar))g.appendChild(rpTile(itemIcon(it),RAR[it.rar].c,0,it.name));
+  if(!g.childNodes.length)sec.appendChild(el('div','none','Nothing yet. Get looting.'));else sec.appendChild(g);w.appendChild(sec)}
+ return w}
+function pauseMenu(){if(!RUN||RUN.over||!$('modal').classList.contains('hide'))return;paused=true;modal('Paused',RUN.mode==='raid'?'Leaving a raid ends it. You keep what you picked up.':'Return to camp any time. You keep everything you picked up.',[['Resume',()=>{paused=false}],[RUN.mode==='raid'?'Leave raid':'Return to camp',()=>{paused=false;endRun('recall')},'alt'],['Your stats',()=>statsMenu(true),'alt'],['Settings',()=>settingsMenu(()=>pauseMenu()),'alt']]);$('mB').appendChild(runProfile())}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&RUN&&!RUN.over&&!paused)pauseMenu()});
 
 /* ---------- hub ---------- */
@@ -1353,6 +1488,7 @@ function ascendCard(b,H){const c=el('div','card');c.style.cssText='border-color:
  const bt=el('button','btn',H.lvl>=50?'Ascend to rank '+((H.asc||0)+1):'Reach level 50 to ascend');bt.disabled=H.lvl<50;bt.onclick=()=>modal('Ascend?','Your '+CLASSES[H.cls].n+' goes back to level 1 and its attributes and talents reset. You keep all gear, gold and checkpoints, and gain a permanent +8% damage, +8% health and +5% gold.',[['Ascend',()=>{H.asc=(H.asc||0)+1;H.lvl=1;H.xp=0;H.ap=0;H.attr={mig:0,fin:0,vit:0,wis:0};H.tree={};H.tp=1;H.eqs=[null,null,null,null];sfx('lvl');banner('Ascended','Rank '+H.asc,2);renderHub()},'rd'],['Cancel',()=>{},'alt']]);c.appendChild(bt);b.appendChild(c)}
 function hubRecords(b){const r=recBag();b.appendChild(el('h2',null,'Records'));const st=el('div','stats');const hrs=r.time/3600;
  for(const[a,v]of[['Highest Torment unlocked',ROMAN[S.torMax||0]],...Object.values(S.heroes).filter(h=>h.torBest).map(h=>['Best Torment cleared · '+CLASSES[h.cls].n,ROMAN[h.torBest]]),['Monsters slain',fmt(S.kills)],['Deepest floor',deepestAny()],['Best single hit',fmt(r.bestHit)],['Most kills in a run',fmt(r.mostKills)],['Bosses defeated',fmt(r.bosses)],['Champions defeated',fmt(r.elites)],['Runs',fmt(r.runs)],['Raids finished',fmt(S.raids)],['Daily Trials',fmt(r.dailies)],['Mythics found',fmt(r.mythics)],['Time in the dungeon',hrs>=1?hrs.toFixed(1)+' h':Math.round(r.time/60)+' min']]){const d=el('div');const x=el('span','mu');x.textContent=a;const y=el('b');y.textContent=v;d.append(x,y);st.appendChild(d)}b.appendChild(st);
+ {const rl=S.relics||[];b.appendChild(el('h2',null,'Relics · '+rl.length+'/'+Object.keys(RELICS).length));const rg=el('div','raids');rg.style.margin='6px 0 14px';for(const[id,Rl]of Object.entries(RELICS)){const got=rl.includes(id),c=el('div','raid');c.style.setProperty('--rcl',got?Rl.col:'#a8957c');if(!got)c.style.opacity='.6';const t=el('b');t.textContent=got?'✦ '+Rl.n:'??? · '+(Rl.cls?CLASSES[Rl.cls].n+' ':'')+Rl.slot;const p0=el('p');p0.textContent=got?Rl.d:'Not found yet. Relics are the rarest items in the game: look for them from floor 30 on, especially from bosses.';c.append(t,p0);rg.appendChild(c)}b.appendChild(rg)}
  {const cx=S.codex||[];b.appendChild(el('h2',null,'Unique items · '+cx.length+'/'+Object.keys(UNIQ).length));const ug=el('div','raids');ug.style.margin='6px 0 14px';for(const[id,U]of Object.entries(UNIQ)){const got=cx.includes(id),c=el('div','raid');c.style.setProperty('--rcl',got?'#e07a2a':'#a8957c');if(!got)c.style.opacity='.6';const t=el('b');t.textContent=got?'★ '+U.n:'??? · '+(U.cls?CLASSES[U.cls].n+' ':'')+U.slot+(U.tor?' · Torment only':'');const p0=el('p');p0.textContent=got?U.d:'Not found yet. A unique sometimes drops instead of a Legendary or Mythic item.';c.append(t,p0);ug.appendChild(c)}b.appendChild(ug)}
  b.appendChild(el('h2',null,'Achievements · '+S.ach.length+'/'+ACH.length));const g=el('div','raids');g.style.marginTop='6px';
  const tp=el('p','mu');tp.textContent='Tap an earned achievement to wear it as your title at camp.';b.appendChild(tp);
@@ -1365,7 +1501,7 @@ function hubHero(b){const H=S.cur?hero():null;b.appendChild(el('h2',null,'Heroes
  if(H.ap>=5){const all=el('button','btn alt','Spend all evenly');all.onclick=()=>{const ks=['mig','fin','vit','wis'];let i=0;while(H.ap>0){H.attr[ks[i++%4]]++;H.ap--}renderHub()};Lc.appendChild(all)}
  const Rc=el('div');Rc.appendChild(el('h2',null,'Stats'));const s=ST,st=el('div','stats');for(const[a,v]of[['Max health',fmt(s.maxHp)],['Damage',fmt(s.power)],['Attacks / s',s.rate.toFixed(2)],['Crit chance',Math.round(s.critC*100)+'%'],['Crit damage',Math.round(s.critM*100)+'%'],['Armor',fmt(s.arm)],['Block',Math.round(s.block*100)+'%'],['Dodge',Math.round(s.dodge*100)+'%'],['Cooldowns','-'+Math.round(s.cdr*100)+'%'],['Life steal',(s.ls*100).toFixed(1)+'%'],['Skill damage','+'+Math.round((s.skillM-1)*100)+'%'],['Gold find','+'+Math.round((s.goldM-1)*100)+'%']]){const d=el('div');d.append(el('span','mu'),el('b'));d.firstChild.textContent=a;d.lastChild.textContent=v;st.appendChild(d)}Rc.appendChild(st);
  if(s.fx.size){Rc.appendChild(el('h3',null,'Enchantments'));for(const f of s.fx){const x=el('div','gdc');x.textContent=FX[f];Rc.appendChild(x)}}
- if(s.powers.size){Rc.appendChild(el('h3',null,'Mythic powers'));for(const k of s.powers){const x=el('div');x.style.color=RAR[4].c;x.textContent=POWERS[k].n+': '+POWERS[k].d;Rc.appendChild(x)}}
+ if(s.powers.size){Rc.appendChild(el('h3',null,'Mythic powers'));for(const k of s.powers){const x=el('div');x.style.color=RAR[5].c;x.textContent=POWERS[k].n+': '+POWERS[k].d;Rc.appendChild(x)}}
  {const ss=Object.entries(s.sets).filter(([,n])=>n>=2);if(ss.length){Rc.appendChild(el('h3',null,'Set bonuses'));for(const[k,n]of ss){const st=SETS[k],x=el('div','up');x.textContent=st.n+' ('+n+'/'+st.full+'): '+st.b2+(n>=st.full?'. '+st.bf:'');Rc.appendChild(x)}}}
  gg.append(Lc,Rc);b.appendChild(gg);ascendCard(b,H)}
 function hubTalents(b){const H=hero(),trees=TREES[H.cls];b.appendChild(el('h2',null,CLASSES[H.cls].n+' talents'));b.appendChild(el('p','mu',`${H.tp} talent point${H.tp===1?'':'s'}. One per level. Each node needs the one above it. Spells marked SPELL can go in your 4 skill slots.`));
@@ -1387,7 +1523,7 @@ function loUse(i){const H=hero(),l=H.lo&&H.lo[i];if(!l)return;let miss=0;
 function equipBest(){const H=hero();let n=0;for(const sl of SLOTS){const cur=H.eq[sl];let best=cur,bs=cur?itemScore(cur):-1;for(const c of S.inv){if(c.slot!==sl||!canEquip(c))continue;const sc=itemScore(c);if(sc>bs){best=c;bs=sc}}if(best&&best!==cur){S.inv=S.inv.filter(i=>i!==best);delete best.nw;if(cur)S.inv.push(cur);H.eq[sl]=best;n++}}toast(n?'Equipped '+n+' upgrade'+(n>1?'s':''):'You are already wearing your best gear','#6abe30');if(n)sfx('loot');selItem=null;renderHub()}
 function itemTile(it,onClick){const b=el('button','it'+(it?'':' empty'));if(it){b.style.setProperty('--rc',RAR[it.rar].c);b.appendChild(itemIcon(it));b.appendChild(el('span','il',String(it.ilvl)));if(it.plus)b.appendChild(el('span','pl','+'+it.plus));if(it.nw)b.classList.add('nw');if(it.lock){const lk=el('span','lk');lk.textContent='🔒';b.appendChild(lk)}if(S.cur&&canEquip(it)&&!SLOTS.some(k=>hero().eq[k]===it)){const cur=hero().eq[it.slot];if(!cur||itemScore(it)>itemScore(cur)*1.02){const u=el('span','upg');u.textContent='▲';b.appendChild(u)}}if(it.set){const m=el('span');m.style.cssText='position:absolute;right:3px;top:3px;width:7px;height:7px;background:#6abe30;border:1px solid #000';b.appendChild(m)}if(it.power){const m=el('span');m.style.cssText='position:absolute;right:3px;top:3px;width:7px;height:7px;background:#c43a8a;border:1px solid #fff;transform:rotate(45deg)';b.appendChild(m)}if(!canEquip(it))b.appendChild(el('span','no'));b.setAttribute('aria-label',it.name);if(selItem===it)b.classList.add('sel')}b.onclick=onClick;return b}
 function itemDetail(it,host,actions){const R=RAR[it.rar],d=el('div','det');d.style.setProperty('--rc',R.c);const nm=el('div','nm');nm.textContent=it.name+(it.plus?' +'+it.plus:'');d.appendChild(nm);d.appendChild(el('div','mu',`${R.n} ${it.slot}`+(it.cls?' · '+CLASSES[it.cls].n:'')+` · item level ${it.ilvl}`));
- const ul=el('ul');for(const[a,v]of itemLines(it)){const li=el('li');li.textContent=a+(v!==''?': '+v:'');ul.appendChild(li)}for(const f of it.fx){const li=el('li','fx');li.textContent=FX[f];ul.appendChild(li)}if(it.uniq&&UNIQ[it.uniq]){const li=el('li');li.style.color='#e07a2a';li.textContent='★ Unique: '+UNIQ[it.uniq].d+(UNIQ[it.uniq].cls?' ('+CLASSES[UNIQ[it.uniq].cls].n+' only)':'');ul.appendChild(li)}if(it.power){const P0=POWERS[it.power],li=el('li');li.style.color=RAR[4].c;li.textContent='Mythic power, '+P0.n+': '+P0.d+(P0.cls?' ('+CLASSES[P0.cls].n+' only)':'');ul.appendChild(li)}d.appendChild(ul);
+ const ul=el('ul');for(const[a,v]of itemLines(it)){const li=el('li');li.textContent=a+(v!==''?': '+v:'');ul.appendChild(li)}for(const f of it.fx){const li=el('li','fx');li.textContent=FX[f];ul.appendChild(li)}if(it.relic&&RELICS[it.relic]){const Rl=RELICS[it.relic],li=el('li');li.style.color=RAR[6].c;li.textContent='✦ Relic: '+Rl.d+(Rl.cls?' ('+CLASSES[Rl.cls].n+' only)':'');ul.appendChild(li)}if(it.uniq&&UNIQ[it.uniq]){const li=el('li');li.style.color='#e07a2a';li.textContent='★ Unique: '+UNIQ[it.uniq].d+(UNIQ[it.uniq].cls?' ('+CLASSES[UNIQ[it.uniq].cls].n+' only)':'');ul.appendChild(li)}if(it.power){const P0=POWERS[it.power],li=el('li');li.style.color=RAR[5].c;li.textContent='Mythic power, '+P0.n+': '+P0.d+(P0.cls?' ('+CLASSES[P0.cls].n+' only)':'');ul.appendChild(li)}d.appendChild(ul);
  if(it.sock&&it.sock.length){const sd=el('div');sd.style.marginTop='6px';const hd=el('b');hd.textContent='Gem sockets';sd.appendChild(hd);const mine=hero().cls===it.cls||!it.cls;
    it.sock.forEach((g,i)=>{const row=el('div','row');row.style.cssText='gap:8px;margin-top:4px';const sw=el('i');sw.style.cssText='width:12px;height:12px;display:inline-block;border:2px solid #000;transform:rotate(45deg);background:'+(g?GEMS[g.split(':')[0]].col:'#2a2320');const lab=el('span',g?null:'mu');
     if(g){const[gk,gt]=g.split(':');lab.textContent=gemName(gk,+gt)+': '+gemEff(gk,+gt)}else lab.textContent='Empty socket';row.append(sw,lab);
@@ -1405,7 +1541,7 @@ function hubGear(b){const H=hero();b.appendChild(el('h2',null,'Equipped'));const
  if(selItem){const eq=SLOTS.some(s=>H.eq[s]===selItem);itemDetail(selItem,host,eq?[]:[...(canEquip(selItem)?[['Equip',()=>{const old=H.eq[selItem.slot];H.eq[selItem.slot]=selItem;S.inv=S.inv.filter(i=>i!==selItem);if(old)S.inv.push(old);selItem=null;renderHub()}]]:[]),[selItem.lock?'Unlock':'Lock',()=>{selItem.lock=!selItem.lock;renderHub()},'alt'],...(selItem.lock?[]:[['Salvage +'+salvageVal(selItem),()=>{S.shards+=salvageVal(selItem);S.inv=S.inv.filter(i=>i!==selItem);selItem=null;renderHub()},'alt']])])}
  const tools=el('div','row');tools.style.margin='4px 0 10px';const eb=el('button','btn','Equip best');eb.onclick=()=>equipBest();tools.appendChild(eb);const asl=el('span','mu','Auto-salvage when you get home:');tools.appendChild(asl);const ck=el('div','ck');
  [['Off',0],['Common',1],['Common + Magic',2]].forEach(([n,v])=>{const bt=el('button',(S.autoSalv||0)===v?'on':'');bt.textContent=n;bt.onclick=()=>{S.autoSalv=v;renderHub()};ck.appendChild(bt)});tools.appendChild(ck);b.appendChild(tools);
- {const lf=el('div','row');lf.style.margin='0 0 10px';lf.appendChild(el('span','mu','Loot filter in the dungeon. Filtered drops turn into iron scraps; set items and uniques always drop:'));const c2=el('div','ck');[['Off',0],['Hide Common',1],['Hide Common + Magic',2],['Only Legendary+',3]].forEach(([n,v])=>{const bt=el('button',(S.lootMin||0)===v?'on':'');bt.textContent=n;bt.onclick=()=>{S.lootMin=v;renderHub()};c2.appendChild(bt)});lf.appendChild(c2);b.appendChild(lf)}
+ {const lf=el('div','row');lf.style.margin='0 0 10px';lf.appendChild(el('span','mu','Loot filter in the dungeon. Filtered drops turn into iron scraps; set items and uniques always drop:'));const c2=el('div','ck');[['Off',0],['Hide Common',1],['Hide Common + Magic',2],['Only Epic+',3],['Only Legendary+',4]].forEach(([n,v])=>{const bt=el('button',(S.lootMin||0)===v?'on':'');bt.textContent=n;bt.onclick=()=>{S.lootMin=v;renderHub()};c2.appendChild(bt)});lf.appendChild(c2);b.appendChild(lf)}
  const hd=el('div','row');hd.style.justifyContent='space-between';hd.appendChild(el('h2',null,`Stash ${S.inv.length}/${stashMax()}`));const sv=el('button','btn alt','Salvage all Common and Magic');sv.onclick=()=>{let n=0;S.inv=S.inv.filter(i=>{if(i.rar<=1&&!i.lock&&!inLoadout(i)){S.shards+=salvageVal(i);n++;return false}return true});toast(n+' items salvaged','#9badb7');selItem=null;renderHub()};hd.appendChild(sv);b.appendChild(hd);
  const fl=el('div','row');fl.style.cssText='gap:6px;margin:4px 0 8px';const ck1=el('div','ck');for(const f of['all',...SLOTS]){const bt=el('button',stF===f?'on':'');bt.textContent=f==='all'?'All':f[0].toUpperCase()+f.slice(1);bt.onclick=()=>{stF=f;renderHub()};ck1.appendChild(bt)}
  const ck2=el('div','ck');{const bt=el('button',stMine?'on':'');bt.textContent='My class only';bt.onclick=()=>{stMine=!stMine;renderHub()};ck2.appendChild(bt)}for(const[k,n]of[['rar','Rarity'],['lvl','Level'],['score','Power']]){const bt=el('button',stSort===k?'on':'');bt.textContent='Sort: '+n;bt.onclick=()=>{stSort=k;renderHub()};ck2.appendChild(bt)}
@@ -1413,23 +1549,38 @@ function hubGear(b){const H=hero();b.appendChild(el('h2',null,'Equipped'));const
  const inv=el('div','inv');S.inv.filter(it=>(stF==='all'||it.slot===stF)&&(!stMine||canEquip(it))).sort((a,b)=>stSort==='lvl'?b.ilvl-a.ilvl||b.rar-a.rar:stSort==='score'?itemScore(b)-itemScore(a):(canEquip(b)-canEquip(a))||b.rar-a.rar||b.ilvl-a.ilvl).forEach(it=>inv.appendChild(itemTile(it,()=>{selItem=it;renderHub()})));
  if(stashMax()<140){const ex=el('button','btn alt','Expand stash +20 ('+fmt(stashCost())+' gold)');ex.style.marginTop='10px';ex.disabled=S.gold<stashCost();ex.onclick=()=>{S.gold-=stashCost();S.stashUp=(S.stashUp||0)+1;sfx('lvl');toast('Stash expanded to '+stashMax(),'#e8b04a');renderHub()};setTimeout(()=>b.appendChild(ex),0)}if(!S.inv.length)b.appendChild(el('p','mu','Your stash is empty. Loot drops from monsters, chests, bosses and raids.'));b.appendChild(inv)}
 const payCraft=()=>{const c=window.__craftCost||{},M=matBag();if(!Object.entries(c).every(([k,v])=>M[k]>=v))return false;for(const[k,v]of Object.entries(c))M[k]-=v;return true};
-function craftPick(rar){const H=hero();modal(rar>=3?'Craft a Legendary':'Craft a Rare','Choose the slot to craft.',SLOTS.map(sl=>[sl[0].toUpperCase()+sl.slice(1)+': for your '+CLASSES[H.cls].n,()=>{if(S.inv.length>=stashMax()){toast('Your stash is full','#c0392b');return}if(!payCraft())return;const it=makeItem(Math.max(1,H.deepest),rar,sl,undefined,H.cls);if(it.cls&&it.cls!==H.cls){const k2=sl==='weapon'?choice(CLASSES[H.cls].wk):sl==='offhand'?CLASSES[H.cls].off:undefined;const it2=makeItem(Math.max(1,H.deepest),rar,sl,k2,H.cls);S.inv.push(it2);toast('Crafted '+it2.name,RAR[it2.rar].c)}else{S.inv.push(it);toast('Crafted '+it.name,RAR[it.rar].c)}sfx('loot');renderHub()},'bl']).concat([['Cancel',()=>{},'alt']]))}
+function craftPick(rar){const H=hero();modal(rar>=4?'Craft a Legendary':'Craft a Rare','Choose the slot to craft.',SLOTS.map(sl=>[sl[0].toUpperCase()+sl.slice(1)+': for your '+CLASSES[H.cls].n,()=>{if(S.inv.length>=stashMax()){toast('Your stash is full','#c0392b');return}if(!payCraft())return;const it=makeItem(Math.max(1,H.deepest),rar,sl,undefined,H.cls);if(it.cls&&it.cls!==H.cls){const k2=sl==='weapon'?choice(CLASSES[H.cls].wk):sl==='offhand'?CLASSES[H.cls].off:undefined;const it2=makeItem(Math.max(1,H.deepest),rar,sl,k2,H.cls);S.inv.push(it2);toast('Crafted '+it2.name,RAR[it2.rar].c)}else{S.inv.push(it);toast('Crafted '+it.name,RAR[it.rar].c)}sfx('loot');renderHub()},'bl']).concat([['Cancel',()=>{},'alt']]))}
 function reforgePick(){const H=hero(),eq=SLOTS.filter(k=>H.eq[k]&&H.eq[k].aff.length);if(!eq.length){toast('No equipped item has bonuses to reroll','#c0392b');return}
- modal('Reroll bonuses','Choose an equipped item. Its bonuses are replaced with new random ones.',eq.map(k=>{const it=H.eq[k];return[it.name+': '+it.aff.length+' bonuses',()=>{if(!payCraft())return;const n=it.aff.length,R0=RAR[it.rar],ks=Object.keys(AFF).sort(()=>Math.random()-.5);it.aff=ks.slice(0,n).map(ak=>{const v=AFF[ak][2](it.ilvl)*(AFF[ak][1]==='%'?R0.m:1);return[ak,+v.toFixed(AFF[ak][1]==='%'?1:0)]});sfx('lvl');toast('Rerolled '+it.name,RAR[it.rar].c);selItem=it;tab='gear';renderHub()},'bl']}).concat([['Cancel',()=>{},'alt']]))}
+ modal('Reroll bonuses','Choose an equipped item. Its bonuses are replaced with new random ones.',eq.map(k=>{const it=H.eq[k];return[it.name+': '+it.aff.length+' bonuses',()=>{if(!payCraft())return;const n=it.aff.length,R0=RAR[it.rar],ks=Object.keys(AFF).sort(()=>Math.random()-.5);it.aff=ks.slice(0,n).map(ak=>{const v=AFF[ak][2](it.ilvl)*(AFF[ak][1]==='%'?R0.m:1);return[ak,+v.toFixed(AFF[ak][1]==='%'?1:0)]});if(it.jt)it.name=typedName(it);sfx('lvl');toast('Rerolled '+it.name,RAR[it.rar].c);selItem=it;tab='gear';renderHub()},'bl']}).concat([['Cancel',()=>{},'alt']]))}
 function socketPick(){const H=hero(),eq=SLOTS.filter(k=>H.eq[k]&&(H.eq[k].sock||[]).length<3);if(!eq.length){toast('Every equipped item already has 3 sockets','#c0392b');return}
  modal('Add a socket','Choose an equipped item to get one more gem socket.',eq.map(k=>{const it=H.eq[k];return[it.name+': '+(it.sock||[]).length+' sockets now',()=>{if(!payCraft())return;it.sock=(it.sock||[]).concat([null]);sfx('lvl');toast('Socket added','#e8b04a');renderHub()},'bl']}).concat([['Cancel',()=>{},'alt']]))}
 function gemPick(it,i){const bag=gemBag(),btns=[];for(const k of Object.keys(GEMS))for(let t=5;t>=0;t--)if(bag[k][t]>0)btns.push([gemName(k,t)+': '+gemEff(k,t)+' (you have '+bag[k][t]+')',()=>{bag[k][t]--;it.sock[i]=k+':'+t;sfx('loot');renderHub()},'bl']);
  btns.push(['Cancel',()=>{},'alt']);modal('Choose a gem',btns.length>1?'Socket a gem into '+it.name+'. You can take it out later at the Forge for a fee.':'You have no gems yet. They drop from elites, bosses, chests and urns.',btns)}
+// Combine gear: 3 copies of the exact same piece (same type, class and rarity) become one new random item of the next rarity
+// for the same slot; Legendary needs only 2 copies and becomes Mythic. Uniques, set items, Mythics, Relics, locked items and setups are left out.
+const typeKey=it=>it.slot+'|'+(it.jt||it.kind||'')+'|'+(it.cls||'')+'|'+it.rar;
+const typeName=it=>it.jt&&JT[it.jt]?JT[it.jt].n:it.slot==='weapon'&&WK[it.kind]?WK[it.kind].n[0]:it.slot==='offhand'&&OFF[it.kind]?OFF[it.kind].n[0]:it.slot;
+const combNeed=rar=>rar>=4?2:3, combCost=(rar,il)=>Math.round(30*Math.pow(2.2,rar)*(1+il*.05));
+function combGroups(){const g={};for(const it of S.inv){if(it.uniq||it.relic||it.set||it.power||it.lock||it.rar>=5||inLoadout(it))continue;(g[typeKey(it)]=g[typeKey(it)]||[]).push(it)}return Object.values(g).filter(a=>a.length>=combNeed(a[0].rar)).sort((a,b)=>b[0].rar-a[0].rar)}
+function combine(list){const it0=list[0],need=combNeed(it0.rar),use=list.slice().sort((a,b)=>a.ilvl-b.ilvl).slice(-need),il=Math.max(...use.map(i=>i.ilvl)),cost=combCost(it0.rar,il);if(S.gold<cost){toast('Not enough gold','#c0392b');return}
+ const cls=it0.cls||S.cur,sl=it0.slot,kind=sl==='weapon'?choice(CLASSES[cls].wk):sl==='offhand'?CLASSES[cls].off:sl==='armor'?choice(Object.keys(JT).filter(k=>JT[k].slot==='armor'&&JT[k].cls===cls)):undefined;
+ S.gold-=cost;S.inv=S.inv.filter(i=>!use.includes(i));const out=makeItem(il,it0.rar+1,sl,kind,cls);out.nw=1;S.inv.push(out);sfx('loot');chime();toast('Combined into '+out.name,RAR[out.rar].c);selItem=out;save();renderHub()}
+function hubCombine(b){b.appendChild(el('h2',null,'Combine gear'));const p0=el('p','mu');p0.textContent='Combine 3 copies of the exact same piece (same type and rarity) into a new random item of the next rarity for that slot. Legendary needs just 2 copies and becomes Mythic. Equipped, locked, set, unique and setup items are skipped.';b.appendChild(p0);
+ const gs=combGroups();if(!gs.length){const q=el('p','mu');q.textContent='No matching copies in your stash yet.';b.appendChild(q);return}
+ const g=el('div','raids');g.style.marginBottom='14px';for(const list of gs){const it=list[0],need=combNeed(it.rar),il=Math.max(...list.slice().sort((a,b)=>a.ilvl-b.ilvl).slice(-need).map(i=>i.ilvl)),cost=combCost(it.rar,il);const c=el('div','raid');c.style.setProperty('--rcl',RAR[it.rar].c);
+  const r=el('div','row');r.style.cssText='gap:8px;align-items:center';const ic=itemIcon(it);ic.style.cssText='width:32px;height:32px;flex:none';const t=el('b');t.style.color=RAR[it.rar].c;t.textContent=list.length+'× '+RAR[it.rar].n+' '+typeName(it)+(it.cls?' ('+CLASSES[it.cls].n+')':'');r.append(ic,t);c.appendChild(r);
+  const p1=el('p');p1.textContent='Use '+need+' → 1 random '+RAR[it.rar+1].n+' '+it.slot+', item level '+il;c.appendChild(p1);const bt=el('button','btn','Combine · '+fmt(cost)+'g');bt.disabled=S.gold<cost;bt.onclick=()=>combine(list);c.appendChild(bt);g.appendChild(c)}b.appendChild(g)}
 function hubForge(b){const H=hero();{const bag=gemBag();b.appendChild(el('h2',null,'Gems'));const gp=el('p','mu');gp.textContent='To socket a gem, tap a Rare or better item in the Gear tab. Combine 3 of the same gem into 1 of the next tier.';b.appendChild(gp);
   const gg=el('div','raids');let any=false;for(const k of Object.keys(GEMS)){const c=el('div','raid');const nb=el('b');nb.textContent=GEMS[k].n+' · '+GEMS[k].d;nb.style.color=GEMS[k].col;c.appendChild(nb);
    for(let t=0;t<6;t++){if(!bag[k][t])continue;any=true;const r=el('div','row');r.style.cssText='gap:6px;justify-content:space-between';const sp=el('span');sp.textContent=bag[k][t]+'× '+GTIER[t]+' ('+gemEff(k,t)+')';r.appendChild(sp);
     if(t<4){const cost=Math.round(40*Math.pow(2,t));const bt=el('button','btn alt','Combine 3 · '+fmt(cost)+'g');bt.style.cssText='min-height:34px;padding:2px 8px;font-size:13px';bt.disabled=bag[k][t]<3||S.gold<cost;bt.onclick=()=>{bag[k][t]-=3;bag[k][t+1]++;S.gold-=cost;sfx('lvl');toast(gemName(k,t+1),GEMS[k].col);renderHub()};r.appendChild(bt)}c.appendChild(r)}
    if(c.children.length>1)gg.appendChild(c)}
   if(any)b.appendChild(gg);else{const p0=el('p','mu');p0.textContent='No gems yet. They drop from elites, bosses, chests and urns.';b.appendChild(p0)}}
+ hubCombine(b);
  {const M=matBag();b.appendChild(el('h2',null,'Crafting'));const cp=el('p','mu');cp.textContent='Materials: '+fmt(M.bone)+' bones (common monsters), '+fmt(M.essence)+' monster essence (champions, urns, mimics), '+fmt(M.trophy)+' boss trophies (bosses).';b.appendChild(cp);
   const lvl=Math.max(1,H.deepest),recipes=[
    ['Craft a Rare item',{bone:40,essence:4},'Pick a slot. Item level '+lvl+', made for your '+CLASSES[H.cls].n+'.',()=>craftPick(2)],
-   ['Craft a Legendary item',{bone:150,essence:15,trophy:1},'Pick a slot. Item level '+lvl+', with an enchantment.',()=>craftPick(3)],
+   ['Craft a Legendary item',{bone:150,essence:15,trophy:1},'Pick a slot. Item level '+lvl+', with an enchantment.',()=>craftPick(4)],
    ['Reroll an item\'s bonuses',{essence:8},'New random bonuses for one equipped item.',()=>reforgePick()],
    ['Add a gem socket',{trophy:2},'One more socket for an equipped item (up to 3).',()=>socketPick()]];
   for(const[nm,cost,d0,fn]of recipes){const row=el('div','card attr');const inn=el('div');const nb=el('b');nb.textContent=nm;const sm=el('small');sm.textContent=d0+' Cost: '+Object.entries(cost).map(([k,v])=>v+' '+MATS[k].n.toLowerCase()).join(', ');inn.append(nb,sm);
@@ -1534,14 +1685,17 @@ async function ghConnect(token){token=String(token||'').trim();if(!/^[A-Za-z0-9_
  GH={token,gist:id,login:String(u&&u.login||'').slice(0,40)};store.set('gd-gh',GH);store.set('gd-linked-gh',false);CL.kind='gh';CL.ref=ghRef();CL.state='checking';CL.pushed='';cloudStatus();await cloudPull(true)}
 function ghDisconnect(){GH=null;try{localStorage.removeItem('gd-gh')}catch(e){}store.set('gd-linked-gh',false);clearTimeout(CL.timer);CL.ref=null;CL.kind=null;CL.state='off';CL.hold=false;refreshTitle();cloudStatus()}
 // --- validation for saves that come from codes or the cloud ---
+// Save migration: saves from before v1.25 used 5 rarities (no Epic). Old Legendary (3) and Mythic (4) move up one.
+let MIGR=0;const cleanItemV=(it,rv)=>{MIGR=(+rv||1)<2;try{return cleanItem(it)}finally{MIGR=0}};
 function cleanItem(it){if(!it||typeof it!=='object'||!SLOTS.includes(it.slot))return null;const n=v=>{v=+v;return isFinite(v)?v:0};
- const c={id:Math.floor(n(it.id)),slot:it.slot,rar:clamp(Math.floor(n(it.rar)),0,4),ilvl:Math.max(1,Math.floor(n(it.ilvl))),plus:clamp(Math.floor(n(it.plus)),0,FORGE_MAX),aff:[],fx:[],name:String(it.name||'Item').slice(0,60)};
+ const c={id:Math.floor(n(it.id)),slot:it.slot,rar:clamp(Math.floor(n(it.rar))+(MIGR&&Math.floor(n(it.rar))>=3?1:0),0,6),ilvl:Math.max(1,Math.floor(n(it.ilvl))),plus:clamp(Math.floor(n(it.plus)),0,FORGE_MAX),aff:[],fx:[],name:String(it.name||'Item').slice(0,60)};
  if(it.slot==='weapon'){if(!WK[it.kind])return null;c.kind=it.kind;c.cls=WK[it.kind].cls}else if(it.slot==='offhand'){if(!OFF[it.kind])return null;c.kind=it.kind;c.cls=OFF[it.kind].cls}else if(it.slot==='armor'){if(!CLASSES[it.cls])return null;c.cls=it.cls}
- for(const k of['dmg','arm','hp','block','skill','cdr','spd','crit','dmgp'])if(it[k]!=null)c[k]=n(it[k]);
+ for(const k of['dmg','arm','hp','block','skill','cdr','spd','crit','dmgp','cdm','ls','gold','move'])if(it[k]!=null)c[k]=n(it[k]);if(JT[it.jt]&&JT[it.jt].slot===it.slot){c.jt=it.jt;if(typeof it.pre==='string')c.pre=it.pre.slice(0,40)}
  if(Array.isArray(it.aff))for(const a of it.aff.slice(0,8))if(Array.isArray(a)&&AFF[a[0]])c.aff.push([a[0],n(a[1])]);
  if(Array.isArray(it.fx))for(const f of it.fx)if(FX[f]&&!c.fx.includes(f))c.fx.push(f);
- if(it.nw)c.nw=1;if(it.lock)c.lock=1;if(UNIQ[it.uniq])c.uniq=it.uniq;if(POWERS[it.power])c.power=it.power;if(SETS[it.set])c.set=it.set;if(Array.isArray(it.sock))c.sock=it.sock.slice(0,3).map(g=>{if(typeof g!=='string')return null;const[gk,gt]=g.split(':');return GEMS[gk]&&+gt>=0&&+gt<=5&&Number.isInteger(+gt)?gk+':'+(+gt):null});return c}
-function cleanSave(o){if(!o||typeof o!=='object'||!o.heroes||typeof o.heroes!=='object')return null;const n=v=>{v=+v;return isFinite(v)?v:0};
+ if(it.nw)c.nw=1;if(it.lock)c.lock=1;if(UNIQ[it.uniq])c.uniq=it.uniq;if(RELICS[it.relic]){c.relic=it.relic;c.name=RELICS[it.relic].n;c.rar=6}if(POWERS[it.power])c.power=it.power;if(SETS[it.set])c.set=it.set;if(Array.isArray(it.sock))c.sock=it.sock.slice(0,3).map(g=>{if(typeof g!=='string')return null;const[gk,gt]=g.split(':');return GEMS[gk]&&+gt>=0&&+gt<=5&&Number.isInteger(+gt)?gk+':'+(+gt):null});return c}
+function cleanSave(o){MIGR=!!o&&typeof o==='object'&&(+o.rv||1)<2;try{const r=cleanSave0(o);if(r){if(MIGR&&o.lootMin==3)r.lootMin=4;r.rv=2}return r}finally{MIGR=0}}
+function cleanSave0(o){if(!o||typeof o!=='object'||!o.heroes||typeof o.heroes!=='object')return null;const n=v=>{v=+v;return isFinite(v)?v:0};
  const out={v:1,t:n(o.t),cur:null,heroes:{},gold:Math.max(0,n(o.gold)),crys:Math.max(0,n(o.crys)),shards:Math.max(0,n(o.shards)),inv:[],altar:{},keys:clamp(Math.floor(n(o.keys)),0,9),keyT:n(o.keyT)||Date.now(),kills:n(o.kills),raids:n(o.raids),iid:Math.max(1,Math.floor(n(o.iid)))};
  for(const k of Object.keys(ALTAR))if(o.altar&&o.altar[k])out.altar[k]=clamp(Math.floor(n(o.altar[k])),0,ALTAR[k].max);
  for(const c of Object.keys(CLASSES)){const h=o.heroes[c];if(!h||typeof h!=='object')continue;
@@ -1561,7 +1715,7 @@ function cleanSave(o){if(!o||typeof o!=='object'||!o.heroes||typeof o.heroes!=='
  out.codex=Array.isArray(o.codex)?o.codex.filter(k=>UNIQ[k]).filter((k,i,a)=>a.indexOf(k)===i):[];
  out.stashUp=clamp(Math.floor(n(o.stashUp)),0,4);
  out.title=typeof o.title==='string'&&ACH.some(a=>a[0]===o.title)?o.title:null;
- out.torMax=clamp(Math.floor(n(o.torMax)),0,ROMAN.length-1);out.tor=clamp(Math.floor(n(o.tor)),0,out.torMax);out.autoSalv=clamp(Math.floor(n(o.autoSalv)),0,2);out.lootMin=clamp(Math.floor(n(o.lootMin)),0,3);out.riftBest=clamp(Math.floor(n(o.riftBest)),0,999);out.pname=typeof o.pname==='string'?o.pname.replace(/[<>&]/g,'').slice(0,16):'';
+ out.torMax=clamp(Math.floor(n(o.torMax)),0,ROMAN.length-1);out.tor=clamp(Math.floor(n(o.tor)),0,out.torMax);out.autoSalv=clamp(Math.floor(n(o.autoSalv)),0,2);out.lootMin=clamp(Math.floor(n(o.lootMin)),0,4);out.riftBest=clamp(Math.floor(n(o.riftBest)),0,999);out.relics=Array.isArray(o.relics)?o.relics.filter(k=>RELICS[k]):[];out.pname=typeof o.pname==='string'?o.pname.replace(/[<>&]/g,'').slice(0,16):'';
  if(o.dTry&&typeof o.dTry==='object'&&CLASSES[o.dTry.cls])out.dTry={day:String(o.dTry.day||'').slice(0,10),cls:o.dTry.cls,lvl:Math.floor(n(o.dTry.lvl))||1,score:Math.max(0,Math.floor(n(o.dTry.score))),kills:Math.floor(n(o.dTry.kills)),time:Math.floor(n(o.dTry.time)),done:!!o.dTry.done,speed:Math.floor(n(o.dTry.speed)),hurt:Math.floor(n(o.dTry.hurt))};
  out.dFr=Array.isArray(o.dFr)?o.dFr.slice(-20).map(f=>f&&CLASSES[f.c]?{d:String(f.d||'').slice(0,10),n:String(f.n||'Player').replace(/[<>&]/g,'').slice(0,16),c:f.c,l:Math.floor(n(f.l))||1,s:Math.max(0,Math.floor(n(f.s))),k:Math.floor(n(f.k)),t:Math.floor(n(f.t)),f:f.f?1:0}:null).filter(Boolean):[];
  out.cur=out.heroes[o.cur]?o.cur:(Object.keys(out.heroes)[0]||null);return out}
@@ -1621,7 +1775,7 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone&&!/claude\.ai|claud
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window&&!/claude\.ai|claudeusercontent/.test(location.host))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 cloudInit();setTimeout(()=>{try{whatsNewOnStart()}catch(e){}},900);setTimeout(checkUpdate,8000);setInterval(checkUpdate,10*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 requestAnimationFrame(frame);
-window.__GD={doSkill,summon,killE,hurt,calcStats,dailyCalc,scoreCode,readScore,compareScores,startRaid,guide,loSave,loUse,loMatch,dropItem,fadeM,xpBoost,deathRecap,hurtP,endRun,buffList,spawnEnemy,whatsNew,whatsNewOnStart,checkUpdate,GAME_VERSION,statsMenu,runSnap,getSnap,resumeRun,bankSnap,offerResume,navMove,tabStep,navBack,navCur,get tab(){return tab},makeUnique,get UNIQ(){return UNIQ},useKey,looksLikeKey,pollPad,pad,equipBest,audioUnlock,musicTick,get MUS(){return MUS},render,updHud,drawMini,enterRoom,loadFloor,fadeNow(){if(fadeCb){const f=fadeCb;fadeCb=null;fading=0;f()}},get S(){return S},set S(v){S=v},get RUN(){return RUN},blankSave,newHero,newRun,update,startDescent,startRaid,showHub,calcStats,makeItem,keys,joy,cast,dash,get ST(){return ST},setPaused(v){paused=v},renderHub,save,xpNeed,TREES,NODE,hero,doSkill,drink,POWERS,SETS,genFloor,cleanSave,encodeSave,decodeSave,CL,cloudPull,cloudPush,ghConnect,ghDisconnect,get GH(){return GH}};
+window.__GD={rollRar,combine,combGroups,makeRelic,dropRelic,cleanSave,cleanItem,doSkill,summon,killE,hurt,calcStats,dailyCalc,scoreCode,readScore,compareScores,startRaid,guide,loSave,loUse,loMatch,dropItem,fadeM,xpBoost,deathRecap,hurtP,endRun,buffList,spawnEnemy,whatsNew,whatsNewOnStart,checkUpdate,GAME_VERSION,statsMenu,runSnap,getSnap,resumeRun,bankSnap,offerResume,navMove,tabStep,navBack,navCur,get tab(){return tab},makeUnique,get UNIQ(){return UNIQ},useKey,looksLikeKey,pollPad,pad,equipBest,audioUnlock,musicTick,get MUS(){return MUS},render,updHud,drawMini,enterRoom,loadFloor,fadeNow(){if(fadeCb){const f=fadeCb;fadeCb=null;fading=0;f()}},get S(){return S},set S(v){S=v},get RUN(){return RUN},blankSave,newHero,newRun,update,startDescent,startRaid,showHub,calcStats,makeItem,keys,joy,cast,dash,get ST(){return ST},setPaused(v){paused=v},renderHub,save,xpNeed,TREES,NODE,hero,doSkill,drink,POWERS,SETS,genFloor,cleanSave,encodeSave,decodeSave,CL,cloudPull,cloudPush,ghConnect,ghDisconnect,get GH(){return GH}};
 }
 </script>
 </body></html>
