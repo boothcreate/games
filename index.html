@@ -56,6 +56,8 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 #toasts{position:fixed;left:50%;bottom:calc(16px + var(--sab));transform:translateX(-50%);display:flex;flex-direction:column-reverse;align-items:center;gap:5px;pointer-events:none;width:min(420px,60vw)}
 .toast{background:#1e1815;border:2px solid var(--c,#6b5a4a);padding:4px 12px;font:600 15px "Pixelify Sans";animation:tin 2.6s steps(10) forwards;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-shadow:0 3px 0 #000}
 @keyframes tin{0%{opacity:0;transform:translateY(8px)}8%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+#updBar{position:fixed;left:50%;top:calc(8px + var(--sat));transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:8px;background:#1e1815;border:3px solid #6abe30;border-radius:6px;padding:6px 10px;font:600 15px "Pixelify Sans";box-shadow:0 4px 0 #000;max-width:94vw}#updBar .btn{min-height:36px;padding:3px 10px;font-size:15px;flex:none;white-space:nowrap}#updBar span{flex:1;min-width:0;font-size:14px}
+.linkb{background:none;border:0;padding:4px;color:var(--gd);text-decoration:underline;font:inherit;min-height:32px}
 #hint{position:fixed;left:50%;top:calc(104px + var(--sat));transform:translateX(-50%);max-width:min(440px,88vw);background:#1e1815;border:3px solid #e8b04a;border-radius:6px;padding:7px 12px;font:600 15px/1.3 "Pixelify Sans";color:var(--tx);text-align:center;pointer-events:none;box-shadow:0 4px 0 #000;z-index:5;transition:opacity .3s}#hint b{color:var(--gd)}
 #banner{position:fixed;left:0;right:0;top:27%;text-align:center;pointer-events:none;font:400 clamp(34px,7vw,72px)/1 "Jacquard 12","Pixelify Sans";color:var(--gd);text-shadow:3px 3px 0 #000,0 0 24px rgba(232,140,40,.4);transition:opacity .4s}
 #banner small{display:block;font:600 clamp(15px,2vw,20px) "Pixelify Sans";color:var(--tx);margin-top:6px}
@@ -173,6 +175,7 @@ h3{font:700 16px "Pixelify Sans";margin:14px 0 6px;color:var(--mu)}
 <div id="toasts"></div>
 <div id="banner"></div>
 <div id="hint" class="hide" role="status"></div>
+<div id="updBar" class="hide" role="status"><span>New version <b id="updV"></b> is ready.</span><button class="btn" id="updGo">Refresh</button><button class="btn alt" id="updLater">Later</button></div>
 
 <div class="ov" id="title"><div class="pn">
  <div class="logo">Gloomdelve</div>
@@ -180,6 +183,7 @@ h3{font:700 16px "Pixelify Sans";margin:14px 0 6px;color:var(--mu)}
  <div class="row" style="justify-content:center"><button class="btn" id="tContinue">Continue</button><button class="btn alt" id="tNew">New game</button></div>
  <div class="cloud cloudT mu" style="justify-content:center;margin-top:12px;font-size:14px"><i></i><span></span></div>
  <button class="btn alt hide" id="tSync" style="margin:10px 6px 0 0;min-height:40px;font-size:15px">Sync now</button><button class="btn alt" id="tImport" style="margin-top:10px;min-height:40px;font-size:15px">Paste a save code</button>
+ <div class="mu" style="margin-top:8px;font-size:13px"><button class="linkb" id="tNews">What's new</button> · v<span id="tVer"></span></div>
  <div id="install" class="hide">To play full screen and offline on iPhone: tap Share, then Add to Home Screen.</div>
 </div></div>
 
@@ -213,6 +217,21 @@ function sfx(k){if(muted)return;try{if(!AC)AC=new(window.AudioContext||window.we
  const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);const P={swing:['triangle',380,160,.07,.05],shoot:['square',620,300,.06,.025],hit:['square',180,90,.05,.04],kill:['square',300,60,.14,.05],pick:['square',990,1320,.05,.03],lvl:['square',520,1040,.4,.06],hurt:['sawtooth',200,70,.2,.07],drink:['sine',300,620,.3,.06],beat:['sine',70,45,.18,.09],warn:['triangle',520,760,.12,.035],spike:['square',900,300,.08,.04],boom:['sawtooth',110,30,.35,.08],dash:['triangle',240,600,.1,.04],skill:['square',440,880,.14,.04],loot:['square',660,1320,.25,.06],block:['square',900,500,.06,.05]}[k]||['square',440,440,.1,.04];
  o.type=P[0];o.frequency.setValueAtTime(P[1],now);o.frequency.exponentialRampToValueAtTime(P[2],now+P[3]);g.gain.setValueAtTime(P[4]*SET.sfx+1e-5,now);g.gain.exponentialRampToValueAtTime(.0001,now+P[3]);o.start(now);o.stop(now+P[3]+.02)}catch(e){}}
 
+/* ===================== UPDATE NOTES ===================== */
+// Bump GAME_VERSION and add a CHANGELOG entry with every update so players see what changed.
+const GAME_VERSION='1.15';
+const CHANGELOG=[
+ ['1.15','Dec 4',['You now get a "What\'s new" note after each update, and a heads-up when a new version is ready while you play.']],
+ ['1.14','Dec 4',['See your stats mid-run: tap your health panel, press C, or open the pause menu.','Runs save at every room. Close the game and pick up where you left off next time.']],
+ ['1.13','Dec 4',['Deep floors and Torment hit much harder.','Radiant gems and four Torment-only uniques.','Bosses unleash a desperation attack below 20% health.','Pets learn a skill at level 25.','Weekly bounty plus new bounty types.','9 new achievements, and you can wear one as a title.','Sync badge at camp, new sounds and zone ambience.']],
+ ['1.12','Dec 4',['Torment tiers after floor 40.','Spike traps and explosive barrels.','Daily bounty board.','11 named unique items with a collection log.','Stash filters, locks and stat comparison.','Controller and keyboard menus, low-power mode, zone atmosphere.','Boss attack warnings and stronger melee.']]];
+const verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
+function whatsNew(since){const list=CHANGELOG.filter(c=>!since||verCmp(c[0],since)>0).slice(0,since?6:3);if(!list.length)return;
+ modal("What's new",'<div id="wnB" style="text-align:left;max-height:55vh;overflow:auto"></div>',[['Got it',()=>{store.set('gd-seen-ver',GAME_VERSION)}]],true);const b=$('wnB');
+ for(const[v,d,items]of list){const h=document.createElement('h3');h.textContent='Version '+v+' · '+d;h.style.color='var(--gd)';b.appendChild(h);const ul=document.createElement('ul');ul.style.cssText='margin:0 0 8px;padding-left:20px;color:var(--tx)';for(const t of items){const li=document.createElement('li');li.textContent=t;ul.appendChild(li)}b.appendChild(ul)}}
+function whatsNewOnStart(){const seen=store.get('gd-seen-ver',null);if(!S||!S.heroes||!Object.keys(S.heroes).length){store.set('gd-seen-ver',GAME_VERSION);return}if(seen===GAME_VERSION)return;if(!$('modal').classList.contains('hide')||RUN){store.set('gd-seen-ver',GAME_VERSION);return}whatsNew(seen)}
+let updShown=false;function checkUpdate(){if(updShown||location.protocol!=='https:'||/claude\.ai|claudeusercontent/.test(location.host)||!navigator.onLine)return;
+ fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const GAME_VERSION='([\d.]+)'/);if(m&&verCmp(m[1],GAME_VERSION)>0){updShown=true;$('updBar').classList.remove('hide');$('updV').textContent=m[1]}}).catch(()=>{})}
 /* ===================== MUSIC ===================== */
 // A small procedural soundtrack: each zone gets a scale, root and melody; bosses get a faster drum-backed track.
 const MUS={mode:null,step:0,next:0,bus:null,pat:null,vol:+store.get('gd-musvol',.5)};
@@ -1180,7 +1199,8 @@ function settingsMenu(back){const wasPaused=paused;paused=true;
  const slider=(label,get,set)=>{const r=document.createElement('label');r.className='setrow';const t=document.createElement('span');t.textContent=label;const v=document.createElement('b');const inp=document.createElement('input');inp.type='range';inp.min=0;inp.max=100;inp.value=Math.round(get()*100);v.textContent=inp.value+'%';inp.oninput=()=>{set(inp.value/100);v.textContent=inp.value+'%'};inp.onchange=()=>sfx('pick');r.append(t,inp,v);g.appendChild(r)};
  const toggle=(label,get,set)=>{const r=document.createElement('div');r.className='setrow';const t=document.createElement('span');t.textContent=label;const b=document.createElement('button');b.className='btn alt';const upd=()=>{b.textContent=get()?'On':'Off';b.classList.toggle('alt',!get())};upd();b.onclick=()=>{set(!get());upd();sfx('pick')};r.append(t,b);g.appendChild(r)};
  toggle('Sound',()=>!muted,v=>{muted=!v});slider('Music volume',()=>MUS.vol,v=>{MUS.vol=v});slider('Sound effects',()=>SET.sfx,v=>{SET.sfx=v});
- toggle('Screen shake',()=>SET.shake,v=>{SET.shake=v});toggle('Damage numbers',()=>SET.nums,v=>{SET.nums=v});toggle('Low-power mode (smoother on older phones)',()=>SET.lowfx,v=>{SET.lowfx=v;SET.lowAsked=true;resize()});toggle('Tips for new players',()=>SET.tips,v=>{SET.tips=v;if(v)TIPS={}})}
+ toggle('Screen shake',()=>SET.shake,v=>{SET.shake=v});toggle('Damage numbers',()=>SET.nums,v=>{SET.nums=v});{const r=document.createElement('div');r.className='setrow';const t=document.createElement('span');t.textContent="What's new (v"+GAME_VERSION+')';const b=document.createElement('button');b.className='btn alt';b.textContent='Show';b.onclick=()=>{store.set('gd-set',SET);whatsNew(null)};r.append(t,b);g.appendChild(r)}
+ toggle('Low-power mode (smoother on older phones)',()=>SET.lowfx,v=>{SET.lowfx=v;SET.lowAsked=true;resize()});toggle('Tips for new players',()=>SET.tips,v=>{SET.tips=v;if(v)TIPS={}})}
 // Mid-run character sheet: live stats, active effects, gear powers and this run's progress.
 function statsMenu(fromPause){if(!RUN||RUN.over)return;if(!fromPause&&!$('modal').classList.contains('hide'))return;paused=true;const R=RUN,s0=ST,H=hero();
  modal(CLASSES[H.cls].n+' · LV '+H.lvl,'<div class="stats" id="sxS" style="text-align:left"></div><div id="sxB" style="text-align:left;margin-top:8px"></div>',[['Resume',()=>{paused=false}],['Pause menu',()=>{paused=false;pauseMenu()},'alt']],true);
@@ -1314,7 +1334,7 @@ function startRaid(id){if(id==='daily'){S.daily=dayKey();save()}$('hub').classLi
 $('hDescend').onclick=()=>startDescent(startFloor);
 $('hMute').onclick=()=>settingsMenu(()=>renderHub());
 $('tContinue').onclick=()=>{sfx('pick');offerResume(()=>showHub(S.cur&&hero().ap?'hero':S.cur?'gear':'hero'))};
-$('tImport').onclick=()=>importMenu();$('tSync').onclick=async()=>{$('tSync').disabled=true;await cloudPull(false);clearTimeout(CL.timer);await cloudPush();$('tSync').disabled=false;cloudStatus();toast(CL.state==='on'?'Synced':'Could not sync right now',CL.state==='on'?'#6abe30':'#c0392b')};$('hSync').onclick=()=>{tab='save';selItem=null;renderHub()};
+$('tImport').onclick=()=>importMenu();$('tNews').onclick=()=>whatsNew(null);$('tVer').textContent=GAME_VERSION;$('updGo').onclick=()=>{try{if(RUN&&!RUN.over)runSnap()}catch(e){}location.reload()};$('updLater').onclick=()=>$('updBar').classList.add('hide');$('tSync').onclick=async()=>{$('tSync').disabled=true;await cloudPull(false);clearTimeout(CL.timer);await cloudPush();$('tSync').disabled=false;cloudStatus();toast(CL.state==='on'?'Synced':'Could not sync right now',CL.state==='on'?'#6abe30':'#c0392b')};$('hSync').onclick=()=>{tab='save';selItem=null;renderHub()};
 $('tNew').onclick=()=>{if($('tNew').disabled)return;if(S&&Object.keys(S.heroes).length){modal('Start over?','This erases every hero, the stash and all progress'+(CL.state==='on'?', including your cloud save.':'.'),[['Erase and start',()=>{S=blankSave();save();showHub('hero')},'rd'],['Cancel',()=>{},'alt']]);return}S=blankSave();save();showHub('hero')};
 
 /* ===================== CLOUD SAVE & SAVE CODES ===================== */
@@ -1454,9 +1474,9 @@ if(!S||!S.heroes){S=null;$('tContinue').classList.add('hide');$('tNew').textCont
 const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone&&!/claude\.ai|claudeusercontent/.test(location.host))$('install').classList.remove('hide');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window&&!/claude\.ai|claudeusercontent/.test(location.host))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-cloudInit();
+cloudInit();setTimeout(()=>{try{whatsNewOnStart()}catch(e){}},900);setTimeout(checkUpdate,8000);setInterval(checkUpdate,10*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 requestAnimationFrame(frame);
-window.__GD={statsMenu,runSnap,getSnap,resumeRun,bankSnap,offerResume,navMove,tabStep,navBack,navCur,get tab(){return tab},makeUnique,get UNIQ(){return UNIQ},useKey,looksLikeKey,pollPad,pad,equipBest,audioUnlock,musicTick,get MUS(){return MUS},render,updHud,drawMini,enterRoom,loadFloor,fadeNow(){if(fadeCb){const f=fadeCb;fadeCb=null;fading=0;f()}},get S(){return S},set S(v){S=v},get RUN(){return RUN},blankSave,newHero,newRun,update,startDescent,startRaid,showHub,calcStats,makeItem,keys,joy,cast,dash,get ST(){return ST},setPaused(v){paused=v},renderHub,save,xpNeed,TREES,NODE,hero,doSkill,drink,POWERS,SETS,genFloor,cleanSave,encodeSave,decodeSave,CL,cloudPull,cloudPush,ghConnect,ghDisconnect,get GH(){return GH}};
+window.__GD={whatsNew,whatsNewOnStart,checkUpdate,GAME_VERSION,statsMenu,runSnap,getSnap,resumeRun,bankSnap,offerResume,navMove,tabStep,navBack,navCur,get tab(){return tab},makeUnique,get UNIQ(){return UNIQ},useKey,looksLikeKey,pollPad,pad,equipBest,audioUnlock,musicTick,get MUS(){return MUS},render,updHud,drawMini,enterRoom,loadFloor,fadeNow(){if(fadeCb){const f=fadeCb;fadeCb=null;fading=0;f()}},get S(){return S},set S(v){S=v},get RUN(){return RUN},blankSave,newHero,newRun,update,startDescent,startRaid,showHub,calcStats,makeItem,keys,joy,cast,dash,get ST(){return ST},setPaused(v){paused=v},renderHub,save,xpNeed,TREES,NODE,hero,doSkill,drink,POWERS,SETS,genFloor,cleanSave,encodeSave,decodeSave,CL,cloudPull,cloudPush,ghConnect,ghDisconnect,get GH(){return GH}};
 }
 </script>
 </body></html>

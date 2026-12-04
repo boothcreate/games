@@ -1,5 +1,5 @@
 // Offline cache for Gloomdelve
-const VERSION = 'gloomdelve-v14';
+const VERSION = 'gloomdelve-v15';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -13,6 +13,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   const isFont = url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com';
   if (url.origin !== location.origin && !isFont) return;
+  // Update checks always go to the network and are never cached.
+  if (url.searchParams.has('fresh')) return;
   // Game page: try the network first so updates arrive, fall back to the cache offline.
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('index.html', copy)); return res; })
