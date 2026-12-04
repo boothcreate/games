@@ -18,7 +18,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:400 17px/1.3 "Pixelify Sans",ui-monospace,monospace;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
+button:focus-visible,.navf{outline:3px solid var(--gd)!important;outline-offset:2px}
 canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 #c{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block}
 .hide{display:none!important}
@@ -693,12 +693,31 @@ function pollPad(){let gp=null;try{const list=navigator.getGamepads?navigator.ge
  const now=gp.buttons.map(b=>b&&(b.pressed||b.value>.5)),hit=i=>now[i]&&!pad.prev[i];
  if(RUN&&!RUN.over){if(hit(9)){if(paused&&!$('modal').classList.contains('hide')){$('modal').classList.add('hide');paused=false}else pauseMenu()}
   if(!paused){if(hit(0))dash();if(hit(2))cast(0);if(hit(3))cast(1);if(hit(1))cast(2);if(hit(5))cast(3);if(hit(4))drink()}}
- else if(hit(0)||hit(9)){const b=!$('modal').classList.contains('hide')?$('mBtns').querySelector('button'):!$('title').classList.contains('hide')?$('tContinue').classList.contains('hide')?$('tNew'):$('tContinue'):!$('hub').classList.contains('hide')?$('hDescend'):null;if(b&&!b.disabled)b.click()}
+ else if(menuOpen()){const dir=hit(12)||padStick('u')?[0,-1]:hit(13)||padStick('d')?[0,1]:hit(14)||padStick('l')?[-1,0]:hit(15)||padStick('r')?[1,0]:null;if(dir)navMove(dir[0],dir[1]);
+  if(hit(4))tabStep(-1);if(hit(5))tabStep(1);if(hit(1))navBack();if(hit(0)){const f=navCur();if(f){f.click();return void(pad.prev=now)}}
+  if(hit(9)&&$('modal').classList.contains('hide')&&!$('hub').classList.contains('hide')){$('hDescend').click();return void(pad.prev=now)}}
+ if(!(RUN&&!RUN.over)&&(hit(0)||hit(9))&&!navCur()){const b=!$('modal').classList.contains('hide')?$('mBtns').querySelector('button'):!$('title').classList.contains('hide')?$('tContinue').classList.contains('hide')?$('tNew'):$('tContinue'):!$('hub').classList.contains('hide')?$('hDescend'):null;if(b&&!b.disabled)b.click()}
  pad.prev=now}
 addEventListener('gamepadconnected',()=>toast('Controller connected','#6abe30'));
 const keys={};const mouse={x:0,y:0,down:false,wx:0,wy:0,t:-9e9},joy={id:null,ox:0,oy:0,dx:0,dy:0};let usingTouch=TOUCH;
 addEventListener('keydown',e=>{keys[e.code]=true;if(!RUN||paused)return;if(e.code==='Space'||e.code==='ShiftLeft'){e.preventDefault();dash()}if(e.code==='KeyH')drink();const m={Digit1:0,KeyQ:0,Digit2:1,KeyE:1,Digit3:2,KeyR:2,Digit4:3,KeyF:3}[e.code];if(m!=null)cast(m);if(e.code==='Escape'||e.code==='KeyP')pauseMenu()});
 addEventListener('keyup',e=>{keys[e.code]=false});
+// Menu navigation for keyboard and controller: move between visible buttons by direction, switch hub tabs, back out of pop-ups.
+const menuOpen=()=>!$('modal').classList.contains('hide')||!$('hub').classList.contains('hide')||!$('title').classList.contains('hide');
+function navRoot(){return!$('modal').classList.contains('hide')?$('modal'):!$('hub').classList.contains('hide')?$('hub'):$('title')}
+function navEls(){return[...navRoot().querySelectorAll('button:not([disabled]),a.btn,input')].filter(x=>{const r=x.getBoundingClientRect();return r.width>0&&r.height>0})}
+function navCur(){const a=document.activeElement;return a&&navRoot().contains(a)&&a!==document.body?a:null}
+function navMove(dx,dy){const els=navEls();if(!els.length)return;const cur=navCur();document.querySelectorAll('.navf').forEach(x=>x.classList.remove('navf'));
+ if(!cur){els[0].focus();els[0].classList.add('navf');return}const c=cur.getBoundingClientRect(),cx=c.left+c.width/2,cy=c.top+c.height/2;let best=null,bs=1e9;
+ for(const x of els){if(x===cur)continue;const r=x.getBoundingClientRect(),vx=r.left+r.width/2-cx,vy=r.top+r.height/2-cy,along=vx*dx+vy*dy;if(along<=4)continue;const side=Math.abs(vx*dy-vy*dx),sc=along+side*2.5;if(sc<bs){bs=sc;best=x}}
+ if(best){best.focus();best.classList.add('navf');best.scrollIntoView({block:'nearest'})}}
+function tabStep(d){if($('hub').classList.contains('hide')||!$('modal').classList.contains('hide'))return;const ks=TABS.map(t=>t[0]).filter(k=>S.cur||k==='hero'||k==='save');let i=ks.indexOf(tab);i=(i+d+ks.length)%ks.length;tab=ks[i];selItem=null;renderHub();sfx('pick')}
+function navBack(){if(!$('modal').classList.contains('hide')){const bs=[...$('mBtns').querySelectorAll('button')];const c=bs.find(b=>/^(Cancel|Done|Walk away|Leave|OK|Resume)$/.test(b.textContent));if(c)c.click()}else if(selItem){selItem=null;renderHub()}}
+let padHeld={};function padStick(d){const g=(navigator.getGamepads?[...navigator.getGamepads()].find(x=>x&&x.connected):null);if(!g)return false;const v=d==='u'?-g.axes[1]:d==='d'?g.axes[1]:d==='l'?-g.axes[0]:g.axes[0];const on=v>.6,t=performance.now();if(!on){padHeld[d]=0;return false}if(!padHeld[d]||t-padHeld[d]>260){padHeld[d]=t;return true}return false}
+addEventListener('keydown',e=>{if(RUN&&!RUN.over&&$('modal').classList.contains('hide'))return;if(!menuOpen())return;const tg=e.target;if(tg&&tg.tagName==='INPUT'&&tg.type!=='range'||tg&&tg.tagName==='TEXTAREA')return;
+ const dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.code];if(dir&&!(tg&&tg.type==='range')){e.preventDefault();navMove(dir[0],dir[1]);return}
+ if(e.code==='KeyQ'||e.code==='BracketLeft')tabStep(-1);else if(e.code==='KeyE'||e.code==='BracketRight')tabStep(1);else if(e.code==='Escape')navBack();
+ else if(e.code==='Enter'&&!navCur()&&!$('hub').classList.contains('hide')&&$('modal').classList.contains('hide')){e.preventDefault();$('hDescend').click()}});
 const cv=$('c'),ctx=cv.getContext('2d');
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){usingTouch=false;mouse.down=e.button===0;mouse.t=performance.now();return}usingTouch=true;if(!RUN||paused)return;if(joy.id===null&&e.clientX<innerWidth*.6){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.dx=joy.dy=0;const j=$('joy');j.classList.remove('hide');j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';j.firstChild.style.transform='';try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=performance.now()}if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const d=Math.hypot(dx,dy),m=52;if(d>m){joy.ox+=dx/d*(d-m);joy.oy+=dy/d*(d-m);dx=dx/d*m;dy=dy/d*m;$('joy').style.left=joy.ox+'px';$('joy').style.top=joy.oy+'px'}joy.dx=dx/m;joy.dy=dy/m;$('joy').firstChild.style.transform=`translate(${dx}px,${dy}px)`}});
@@ -1355,7 +1374,7 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone&&!/claude\.ai|claud
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window&&!/claude\.ai|claudeusercontent/.test(location.host))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 cloudInit();
 requestAnimationFrame(frame);
-window.__GD={makeUnique,get UNIQ(){return UNIQ},useKey,looksLikeKey,pollPad,pad,equipBest,audioUnlock,musicTick,get MUS(){return MUS},render,updHud,drawMini,enterRoom,loadFloor,fadeNow(){if(fadeCb){const f=fadeCb;fadeCb=null;fading=0;f()}},get S(){return S},set S(v){S=v},get RUN(){return RUN},blankSave,newHero,newRun,update,startDescent,startRaid,showHub,calcStats,makeItem,keys,joy,cast,dash,get ST(){return ST},setPaused(v){paused=v},renderHub,save,xpNeed,TREES,NODE,hero,doSkill,drink,POWERS,SETS,genFloor,cleanSave,encodeSave,decodeSave,CL,cloudPull,cloudPush,ghConnect,ghDisconnect,get GH(){return GH}};
+window.__GD={navMove,tabStep,navBack,navCur,get tab(){return tab},makeUnique,get UNIQ(){return UNIQ},useKey,looksLikeKey,pollPad,pad,equipBest,audioUnlock,musicTick,get MUS(){return MUS},render,updHud,drawMini,enterRoom,loadFloor,fadeNow(){if(fadeCb){const f=fadeCb;fadeCb=null;fading=0;f()}},get S(){return S},set S(v){S=v},get RUN(){return RUN},blankSave,newHero,newRun,update,startDescent,startRaid,showHub,calcStats,makeItem,keys,joy,cast,dash,get ST(){return ST},setPaused(v){paused=v},renderHub,save,xpNeed,TREES,NODE,hero,doSkill,drink,POWERS,SETS,genFloor,cleanSave,encodeSave,decodeSave,CL,cloudPull,cloudPush,ghConnect,ghDisconnect,get GH(){return GH}};
 }
 </script>
 </body></html>
