@@ -219,14 +219,16 @@ function sfx(k){if(muted)return;try{if(!AC)AC=new(window.AudioContext||window.we
 
 /* ===================== UPDATE NOTES ===================== */
 // Bump GAME_VERSION and add a CHANGELOG entry with every update so players see what changed.
-const GAME_VERSION='1.15';
+const GAME_VERSION='1.16';
 const CHANGELOG=[
+ ['1.16','Dec 4',['Here are the notes for the big Dec 3 update, which came out before these update notes existed.']],
  ['1.15','Dec 4',['You now get a "What\'s new" note after each update, and a heads-up when a new version is ready while you play.']],
  ['1.14','Dec 4',['See your stats mid-run: tap your health panel, press C, or open the pause menu.','Runs save at every room. Close the game and pick up where you left off next time.']],
  ['1.13','Dec 4',['Deep floors and Torment hit much harder.','Radiant gems and four Torment-only uniques.','Bosses unleash a desperation attack below 20% health.','Pets learn a skill at level 25.','Weekly bounty plus new bounty types.','9 new achievements, and you can wear one as a title.','Sync badge at camp, new sounds and zone ambience.']],
- ['1.12','Dec 4',['Torment tiers after floor 40.','Spike traps and explosive barrels.','Daily bounty board.','11 named unique items with a collection log.','Stash filters, locks and stat comparison.','Controller and keyboard menus, low-power mode, zone atmosphere.','Boss attack warnings and stronger melee.']]];
+ ['1.12','Dec 4',['Torment tiers after floor 40.','Spike traps and explosive barrels.','Daily bounty board.','11 named unique items with a collection log.','Stash filters, locks and stat comparison.','Controller and keyboard menus, low-power mode, zone atmosphere.','Boss attack warnings and stronger melee.']],
+ ['1.11','Dec 3',['Sync your save between phone and computer with a GitHub key, or move it with a save code. Pasting the key in the save-code box now works too.','New zones and bosses deeper in the dungeon.','New weapons, plus a gear set for each class with 2-piece and full-set bonuses.','Gems you can socket into your gear.','Pets that fight beside you and level up.','Crafting: make a Rare or Legendary item for the slot you choose.','Ascension: at level 50, restart from level 1 for a permanent boost to damage, health and gold. You keep your gear.'],'1.16']];
 const verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
-function whatsNew(since){const list=CHANGELOG.filter(c=>!since||verCmp(c[0],since)>0).slice(0,since?6:3);if(!list.length)return;
+function whatsNew(since){const list=CHANGELOG.filter(c=>!since||verCmp(c[0],since)>0||(c[3]&&verCmp(c[3],since)>0)).slice(0,since?6:3);if(!list.length)return;
  modal("What's new",'<div id="wnB" style="text-align:left;max-height:55vh;overflow:auto"></div>',[['Got it',()=>{store.set('gd-seen-ver',GAME_VERSION)}]],true);const b=$('wnB');
  for(const[v,d,items]of list){const h=document.createElement('h3');h.textContent='Version '+v+' · '+d;h.style.color='var(--gd)';b.appendChild(h);const ul=document.createElement('ul');ul.style.cssText='margin:0 0 8px;padding-left:20px;color:var(--tx)';for(const t of items){const li=document.createElement('li');li.textContent=t;ul.appendChild(li)}b.appendChild(ul)}}
 function whatsNewOnStart(){const seen=store.get('gd-seen-ver',null);if(!S||!S.heroes||!Object.keys(S.heroes).length){store.set('gd-seen-ver',GAME_VERSION);return}if(seen===GAME_VERSION)return;if(!$('modal').classList.contains('hide')||RUN){store.set('gd-seen-ver',GAME_VERSION);return}whatsNew(seen)}
