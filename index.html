@@ -25,7 +25,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 .pn{background:linear-gradient(180deg,#3a302b,#2a2320);border:3px solid #6b5a4a;box-shadow:inset 0 0 0 2px #1a1412,0 6px 0 #0b0807,0 10px 30px rgba(0,0,0,.6);border-radius:6px}
 /* HUD */
 #hud{position:fixed;inset:0;pointer-events:none}
-#hudTL{position:absolute;left:calc(10px + var(--sal));top:calc(8px + var(--sat));width:min(280px,48vw);padding:7px 9px}
+#hudTL{pointer-events:auto;cursor:pointer;position:absolute;left:calc(10px + var(--sal));top:calc(8px + var(--sat));width:min(280px,48vw);padding:7px 9px}
 .bar{height:14px;background:#120d0b;border:2px solid #000;position:relative;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;width:0}
 #hpBar i{background:linear-gradient(#e04a3a,#9e2a1e)}#hpBar b{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(91,155,213,.7)}
@@ -146,6 +146,7 @@ h3{font:700 16px "Pixelify Sans";margin:14px 0 6px;color:var(--mu)}
 #modal .rw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
 #modal .rw div{background:#1e1815;border:2px solid #3a302b;padding:6px}#modal .rw b{display:block;font:700 20px "Pixelify Sans";color:var(--tx)}
 #modal .row{justify-content:center}
+#sxS{grid-template-columns:repeat(2,minmax(0,1fr))!important;font-size:14px;gap:4px}#sxS div{padding:3px 6px}#sxB{font-size:14px}
 .setg{display:grid;gap:8px;text-align:left;margin-top:6px}.setrow{display:flex;align-items:center;gap:10px;background:#1e1815;border:2px solid #3a302b;border-radius:6px;padding:6px 10px;min-height:48px}.setrow span{flex:1;color:var(--tx)}.setrow b{min-width:44px;text-align:right;color:var(--gd)}.setrow input{flex:1.3;accent-color:#e8b04a;touch-action:auto;min-height:32px}.setrow .btn{min-width:72px;min-height:40px}
 .bless{display:grid;gap:7px;margin-top:8px}.bless button{background:#1e1815;border:3px solid #6b5a4a;border-radius:6px;padding:8px;text-align:left;min-height:48px}.bless b{color:var(--gd);display:block}
 #modal textarea{width:100%;height:110px;margin-top:8px;background:#120d0b;color:var(--tx);border:2px solid #6b5a4a;border-radius:4px;font:12px/1.3 ui-monospace,monospace;padding:6px;user-select:text;-webkit-user-select:text;touch-action:auto;resize:none;word-break:break-all}
@@ -661,6 +662,20 @@ function renderRoom(room,f){const b=biome(f),cv=mkCanvas(RPW,RPH),T=room.tiles;r
  });return cv}
 
 /* ===================== RUN ===================== */
+// Run snapshots: the run is saved at every room so closing the app or site lets you resume where you left off.
+function runSnap(){const R=RUN;if(!R||R.over||!S||(R.mode==='raid'&&(R.raid==='gold'||R.raid==='vault')))return;
+ const rooms=R.map.rooms.map(r=>({gx:r.gx,gy:r.gy,doors:r.doors,type:r.type,cleared:r.cleared,seen:r.seen,visited:r.visited,tiles:Array.from(r.tiles),spikes:r.spikes||null,mimic:!!r.mimic,legend:!!r.legend,chest:r.chest||null,shrine:r.shrine||null,altar:r.altar||null,merchant:r.merchant?{x:r.merchant.x,y:r.merchant.y,stock:r.merchant.stock}:null,stairs:r.stairs||null}));
+ store.set('gd-run',{v:1,hero:S.cur,mode:R.mode,raid:R.raid,floor:R.floor,tor:R.tor||0,mods:R.mods,bless:R.bless,curse:!!R.curse,gold:R.gold,xp:R.xp,items:R.items,kills:R.kills,crys:R.crys,time:R.time,revived:R.revived,raidStage:R.raidStage,bossOff:R.bossOff,stats:R.stats,drank:!!R.drank,hp:R.p.hp,flask:R.p.flask,rooms,cur:Math.max(0,R.map.rooms.indexOf(R.room)),t:Date.now()});save()}
+const getSnap=()=>{const x=store.get('gd-run',null);return x&&x.v===1&&S&&S.heroes&&S.heroes[x.hero]&&Array.isArray(x.rooms)&&x.rooms.length?x:null};
+const clearSnap=()=>store.set('gd-run',null);
+function resumeRun(x){S.cur=x.hero;$('title').classList.add('hide');$('hub').classList.add('hide');$('modal').classList.add('hide');$('hud').classList.remove('hide');
+ newRun(x.mode,x.floor,x.raid);const R=RUN;Object.assign(R,{tor:x.tor||0,mods:x.mods||null,bless:Array.isArray(x.bless)?x.bless.filter(i=>BLESS[i]):[],curse:!!x.curse,gold:+x.gold||0,xp:+x.xp||0,items:(x.items||[]).map(cleanItem).filter(Boolean),kills:+x.kills||0,crys:+x.crys||0,time:+x.time||0,revived:!!x.revived,raidStage:+x.raidStage||0,bossOff:x.bossOff,drank:!!x.drank});
+ if(x.stats)Object.assign(R.stats,x.stats);const key=(a,b)=>a+','+b,G=new Map();const rooms=x.rooms.map(r=>Object.assign({},r,{tiles:Uint8Array.from(r.tiles),canvas:null,spikes:r.spikes||undefined,chest:r.chest||undefined,shrine:r.shrine||undefined,altar:r.altar||undefined,merchant:r.merchant||undefined,stairs:r.stairs||undefined}));for(const r of rooms)G.set(key(r.gx,r.gy),r);
+ R.map={rooms,G,key,start:rooms[0]};ST=calcStats();R.p.hp=clamp(+x.hp||ST.maxHp,1,ST.maxHp);R.p.flask=clamp(+x.flask||0,0,R.p.maxFlask);R.started=true;enterRoom(rooms[Math.min(x.cur||0,rooms.length-1)],null);updHudStatic();
+ banner('Run resumed',(R.mode==='raid'?RAIDS[R.raid].n:'Floor '+R.floor)+(R.tor?' · Torment '+ROMAN[R.tor]:''),2);setTimeout(()=>{if(RUN===R&&!R.over)pauseMenu()},50)}
+function bankSnap(x){if(S.heroes[x.hero]){S.gold+=Math.floor(+x.gold||0);S.crys+=+x.crys||0;for(const it of(x.items||[]).map(cleanItem).filter(Boolean)){if(S.inv.length<stashMax()){it.nw=1;S.inv.push(it)}else S.shards+=salvageVal(it)}const H=S.heroes[x.hero];if(x.mode==='dungeon')H.deepest=Math.max(H.deepest,+x.floor||0)}clearSnap();save()}
+function offerResume(after){const x=getSnap();if(!x)return after();const where=(x.mode==='raid'?RAIDS[x.raid].n:'floor '+x.floor)+(x.tor?' on Torment '+ROMAN[x.tor]:'');
+ modal('Resume your run?','Your '+CLASSES[S.heroes[x.hero].cls].n+' was on '+where+' with '+fmt(x.gold||0)+' gold and '+(x.items||[]).length+' items found. You continue from the start of the room you were in.',[['Resume run',()=>resumeRun(x)],['End run and keep the loot',()=>{bankSnap(x);toast('Run ended. Loot kept.','#e8b04a');after()},'alt']])}
 function newRun(mode,floor,raid){RUN={stats:{dmg:0,best:0,taken:0,bosses:0,elites:0},tor:mode==='dungeon'?(S.tor||0):0,mode,raid,floor,mods:raid==='daily'?dailyMods():null,bless:[],ezones:[],ents:[],pb:[],eb:[],picks:[],fx:[],parts:[],texts:[],zones:[],allies:[],spin:null,gold:0,xp:0,items:[],kills:0,time:0,timer:0,wave:0,crys:0,raidStage:0,revived:false,shake:0,hitstop:0,lights:[]};
  ST=calcStats();RUN.p={x:RPW/2,y:RPH/2,r:5,hp:ST.maxHp,flask:3,maxFlask:3,drinkCD:0,healT:0,sh:0,shT:0,inv:0,dashCD:0,dashT:0,dx:0,dy:0,atkCD:0,atkA:0,face:0,skCD:[0,0,0,0],frenzy:0,walk:0,invis:0,stand:false};loadFloor()}
 function loadFloor(){const R=RUN,f=R.floor;let opt={};R.drank=false;
@@ -680,7 +695,7 @@ function enterRoom(room,from){const R=RUN,p=R.p;collectAll();R.vacuum=false;R.ro
  if(ST.flags.has('set_wild')&&!R.allies.some(a=>a.k==='hawk'&&a.perm))R.allies.push({k:'hawk',x:p.x,y:p.y-20,t:1e9,perm:1,dmg:ST.power*ST.skillM*ST.petM*.8,cd:0,tx:p.x,ty:p.y,face:0});
  if(!room.cleared){const t=room.type;if(['fight','elite','exit','boss'].includes(t)){room.locked=true;spawnWave(room);if(t!=='boss'&&R.floor>=2&&Math.random()<.5)for(let k=rint(2,4);k>0;k--)spawnEnemy('barrel',null,true)}
   else if(t==='arena'){room.locked=true;R.timer=75;R.spawnT=0}else if(t==='vault'){room.locked=true;R.timer=60;for(let i=0;i<22;i++)spawnEnemy('urn',null,true);for(let i=0;i<4;i++)spawnEnemy('idol')}
-  else if(t==='treasure'){room.chest={x:mx,y:my,open:false,mimic:room.mimic}}else if(t==='shrine'){room.shrine={x:mx,y:my,used:false}}else if(t==='merchant'){if(!room.merchant){room.merchant={x:mx-8,y:my,stock:makeStock()};toast('A goblin merchant!','#6abe30')}}else if(t==='cursed'){if(!room.altar)room.altar={x:mx,y:my,used:false}}}}
+  else if(t==='treasure'){room.chest={x:mx,y:my,open:false,mimic:room.mimic}}else if(t==='shrine'){room.shrine={x:mx,y:my,used:false}}else if(t==='merchant'){if(!room.merchant){room.merchant={x:mx-8,y:my,stock:makeStock()};toast('A goblin merchant!','#6abe30')}}else if(t==='cursed'){if(!room.altar)room.altar={x:mx,y:my,used:false}}}runSnap()}
 function makeStock(){const R=RUN;return[0,1,2].map(()=>{const rar=rollRar(ST.luck*2.2,1,R.floor>=10),it=makeItem(R.floor+1,rar);return{it,price:Math.round(40*rwM(R.floor)*[1,3,8,25,90][rar]),sold:false}})}
 function spawnPoint(minD){const R=RUN;for(let k=0;k<80;k++){const tx=rint(2,RW-3),ty=rint(2,RH-3);if(R.room.tiles[ty*RW+tx])continue;const x=(tx+.5)*TS,y=(ty+.5)*TS;if(Math.hypot(x-R.p.x,y-R.p.y)>minD)return[x,y]}return[RPW/2,RPH/3]}
 const enemyPool=f=>Object.keys(EN).filter(k=>EN[k].f&&EN[k].f<=f);
@@ -711,7 +726,7 @@ function pollPad(){let gp=null;try{const list=navigator.getGamepads?navigator.ge
  if(!gp){pad.on=false;pad.aim=null;return}const ax=gp.axes,dz=v=>Math.abs(v)<.2?0:v;pad.dx=dz(ax[0]||0);pad.dy=dz(ax[1]||0);pad.on=!!(pad.dx||pad.dy);
  const rx=dz(ax[2]||0),ry=dz(ax[3]||0);pad.aim=(rx||ry)?Math.atan2(ry,rx):null;if(pad.on||pad.aim!=null)usingTouch=false;
  const now=gp.buttons.map(b=>b&&(b.pressed||b.value>.5)),hit=i=>now[i]&&!pad.prev[i];
- if(RUN&&!RUN.over){if(hit(9)){if(paused&&!$('modal').classList.contains('hide')){$('modal').classList.add('hide');paused=false}else pauseMenu()}
+ if(RUN&&!RUN.over){if(hit(8)&&!paused)statsMenu(false);if(hit(9)){if(paused&&!$('modal').classList.contains('hide')){$('modal').classList.add('hide');paused=false}else pauseMenu()}
   if(paused&&!$('modal').classList.contains('hide')){const dir=hit(12)||padStick('u')?[0,-1]:hit(13)||padStick('d')?[0,1]:hit(14)||padStick('l')?[-1,0]:hit(15)||padStick('r')?[1,0]:null;if(dir)navMove(dir[0],dir[1]);if(hit(1))navBack();if(hit(0)){const f=navCur()||$('mBtns').querySelector('button');if(f&&!f.disabled)f.click()}}
   if(!paused){if(hit(0))dash();if(hit(2))cast(0);if(hit(3))cast(1);if(hit(1))cast(2);if(hit(5))cast(3);if(hit(4))drink()}}
  else if(menuOpen()){const dir=hit(12)||padStick('u')?[0,-1]:hit(13)||padStick('d')?[0,1]:hit(14)||padStick('l')?[-1,0]:hit(15)||padStick('r')?[1,0]:null;if(dir)navMove(dir[0],dir[1]);
@@ -721,7 +736,7 @@ function pollPad(){let gp=null;try{const list=navigator.getGamepads?navigator.ge
  pad.prev=now}
 addEventListener('gamepadconnected',()=>toast('Controller connected','#6abe30'));
 const keys={};const mouse={x:0,y:0,down:false,wx:0,wy:0,t:-9e9},joy={id:null,ox:0,oy:0,dx:0,dy:0};let usingTouch=TOUCH;
-addEventListener('keydown',e=>{keys[e.code]=true;if(!RUN||paused)return;if(e.code==='Space'||e.code==='ShiftLeft'){e.preventDefault();dash()}if(e.code==='KeyH')drink();const m={Digit1:0,KeyQ:0,Digit2:1,KeyE:1,Digit3:2,KeyR:2,Digit4:3,KeyF:3}[e.code];if(m!=null)cast(m);if(e.code==='Escape'||e.code==='KeyP')pauseMenu()});
+addEventListener('keydown',e=>{keys[e.code]=true;if(!RUN||paused)return;if(e.code==='Space'||e.code==='ShiftLeft'){e.preventDefault();dash()}if(e.code==='KeyH')drink();const m={Digit1:0,KeyQ:0,Digit2:1,KeyE:1,Digit3:2,KeyR:2,Digit4:3,KeyF:3}[e.code];if(m!=null)cast(m);if(e.code==='Escape'||e.code==='KeyP')pauseMenu();if(e.code==='KeyC'||e.code==='Tab'){e.preventDefault();statsMenu(false)}});
 addEventListener('keyup',e=>{keys[e.code]=false});
 // Menu navigation for keyboard and controller: move between visible buttons by direction, switch hub tabs, back out of pop-ups.
 const menuOpen=()=>!$('modal').classList.contains('hide')||!$('hub').classList.contains('hide')||!$('title').classList.contains('hide');
@@ -980,7 +995,7 @@ function updBoss(e,dt,ux,uy,d,sm){const R=RUN,p=R.p,id=e.type;if(e.wq&&e.wq.leng
   e.hist.unshift([e.x,e.y]);if(e.hist.length>130)e.hist.pop();
   for(let i=1;i<=10;i++){const h=e.hist[i*11];if(h&&Math.hypot(p.x-h[0],p.y-h[1])<p.r+7&&p.dashT<=0)hurtP(e.dmg*.7)}
   if(e.cd<=0){e.cd=(P2?2.2:3)/sm;e.segWarn=.5;bWind(e,.5,()=>{for(let i=1;i<=10;i++){const h=e.hist[i*11];if(h){const a=Math.atan2(p.y-h[1],p.x-h[0]);R.eb.push({x:h[0],y:h[1]-8,vx:Math.cos(a)*80,vy:Math.sin(a)*80,dmg:e.dmg*.6,life:4,r:2.5,col:'#e0d6c3',kind:'bone'})}}})}}}
-function roomCleared(){const R=RUN,rm=R.room;rm.cleared=true;rm.locked=false;R.vacuum=true;sfx('lvl');if(R.p.flask<R.p.maxFlask){R.p.flask++;R.texts.push({x:R.p.x,y:R.p.y-24,s:'+1 flask',t:0,col:'#d04a3a'})}
+function roomCleared(){const R=RUN,rm=R.room;setTimeout(()=>{if(RUN===R&&!R.over)runSnap()},0);rm.cleared=true;rm.locked=false;R.vacuum=true;sfx('lvl');if(R.p.flask<R.p.maxFlask){R.p.flask++;R.texts.push({x:R.p.x,y:R.p.y-24,s:'+1 flask',t:0,col:'#d04a3a'})}
  if((rm.type==='exit'||rm.type==='boss')&&!(R.mode==='raid'&&R.raid==='boss'))rm.stairs={x:RPW/2,y:RPH/2};
  if(rm.type==='elite'&&Math.random()<.6)rm.chest={x:RPW/2,y:RPH/2,open:false};else if(rm.type==='fight'&&Math.random()<.18)rm.chest={x:RPW/2,y:RPH/2,open:false};
  if(rm.type==='boss'&&R.mode!=='raid'&&R.floor>=40){const t=R.tor||0;const H0=hero();H0.torBest=Math.max(H0.torBest||0,t);if((S.torMax||0)<t+1&&t+1<ROMAN.length){S.torMax=t+1;banner('Torment '+ROMAN[t+1]+' unlocked','Pick it next to Descend at camp',2.4);toast('Torment '+ROMAN[t+1]+' unlocked','#c0392b')}}
@@ -999,7 +1014,7 @@ function shopMenu(){const R=RUN,m=R.room.merchant;paused=true;const total=Math.f
 function curseMenu(){paused=true;modal('Cursed Altar','Accept the curse? Every monster you meet for the rest of this floor gets +60% health and damage. Reach the stairs alive to claim a Legendary-or-better item and 3 soul gems.',[['Accept the curse',()=>{const R=RUN;R.curse=true;R.room.altar.used=true;R.room.cleared=true;paused=false;banner('Cursed','+60% monster health and damage this floor',1.8);sfx('boom');R.shake=.5}],['Walk away',()=>{paused=false},'alt']])}
 function shrineMenu(){paused=true;const opts=[...BLESS.keys()].filter(i=>!RUN.bless.includes(i)).sort(()=>Math.random()-.5).slice(0,3);
  modal('Ancient Shrine','Choose a blessing for the rest of this descent.',opts.map(i=>[BLESS[i][0]+': '+BLESS[i][1],()=>{RUN.bless.push(i);const old=ST.maxHp;ST=calcStats();RUN.p.hp+=Math.max(0,ST.maxHp-old);paused=false;toast(BLESS[i][0],'#e8b04a')},'bl']))}
-function endRun(why){const R=RUN;if(R.over)return;R.over=true;if(why!=='dead')collectAll();const lost=why==='dead'?Math.floor(R.gold*.25):0,gold=Math.floor(R.gold)-lost;
+function endRun(why){const R=RUN;if(R.over)return;R.over=true;clearSnap();if(why!=='dead')collectAll();const lost=why==='dead'?Math.floor(R.gold*.25):0,gold=Math.floor(R.gold)-lost;
  S.gold+=gold;S.crys+=R.crys;let auto=0;for(const it of R.items){if(it.rar<=(S.autoSalv||0)-1&&!it.set&&!it.power){S.shards+=salvageVal(it);auto++;continue}if(S.inv.length>=stashMax()){S.shards+=salvageVal(it);auto++}else{it.nw=1;S.inv.push(it)}}
  const H=hero();if(R.mode==='dungeon')H.deepest=Math.max(H.deepest,R.floor-(why==='dead'?1:0));{const rc=recBag(),st=R.stats;rc.bestHit=Math.max(rc.bestHit,st.best);rc.mostKills=Math.max(rc.mostKills,R.kills);rc.bosses+=st.bosses;rc.elites+=st.elites;rc.runs++;rc.time+=R.time;rc.mythics+=R.items.filter(i=>i.rar===4).length;if(!Array.isArray(S.codex))S.codex=[];for(const it of R.items)if(it.uniq&&!S.codex.includes(it.uniq)){S.codex.push(it.uniq);toast('New unique: '+UNIQ[it.uniq].n,'#e07a2a')}}checkAch();save();
  const title=why==='dead'?'Slain':why==='raid'?'Raid complete':'Back at camp',body=why==='dead'?`You fell on ${R.mode==='raid'?RAIDS[R.raid].n:'floor '+R.floor}. You kept your loot but dropped ${fmt(lost)} gold.`:why==='raid'?RAIDS[R.raid].n+' cleared.':'You made it out with everything.';
@@ -1166,7 +1181,16 @@ function settingsMenu(back){const wasPaused=paused;paused=true;
  const toggle=(label,get,set)=>{const r=document.createElement('div');r.className='setrow';const t=document.createElement('span');t.textContent=label;const b=document.createElement('button');b.className='btn alt';const upd=()=>{b.textContent=get()?'On':'Off';b.classList.toggle('alt',!get())};upd();b.onclick=()=>{set(!get());upd();sfx('pick')};r.append(t,b);g.appendChild(r)};
  toggle('Sound',()=>!muted,v=>{muted=!v});slider('Music volume',()=>MUS.vol,v=>{MUS.vol=v});slider('Sound effects',()=>SET.sfx,v=>{SET.sfx=v});
  toggle('Screen shake',()=>SET.shake,v=>{SET.shake=v});toggle('Damage numbers',()=>SET.nums,v=>{SET.nums=v});toggle('Low-power mode (smoother on older phones)',()=>SET.lowfx,v=>{SET.lowfx=v;SET.lowAsked=true;resize()});toggle('Tips for new players',()=>SET.tips,v=>{SET.tips=v;if(v)TIPS={}})}
-function pauseMenu(){if(!RUN||RUN.over||!$('modal').classList.contains('hide'))return;paused=true;modal('Paused',RUN.mode==='raid'?'Leaving a raid ends it. You keep what you picked up.':'Return to camp any time. You keep everything you picked up.',[['Resume',()=>{paused=false}],[RUN.mode==='raid'?'Leave raid':'Return to camp',()=>{paused=false;endRun('recall')},'alt'],['Settings',()=>settingsMenu(()=>pauseMenu()),'alt']])}
+// Mid-run character sheet: live stats, active effects, gear powers and this run's progress.
+function statsMenu(fromPause){if(!RUN||RUN.over)return;if(!fromPause&&!$('modal').classList.contains('hide'))return;paused=true;const R=RUN,s0=ST,H=hero();
+ modal(CLASSES[H.cls].n+' · LV '+H.lvl,'<div class="stats" id="sxS" style="text-align:left"></div><div id="sxB" style="text-align:left;margin-top:8px"></div>',[['Resume',()=>{paused=false}],['Pause menu',()=>{paused=false;pauseMenu()},'alt']],true);
+ const g=$('sxS'),row=(a,v)=>{const d=document.createElement('div'),x=document.createElement('span'),y=document.createElement('b');x.className='mu';x.textContent=a;y.textContent=v;d.append(x,y);g.appendChild(d)};
+ for(const[a,v]of[['Health',fmt(Math.ceil(R.p.hp))+' / '+fmt(s0.maxHp)],['Damage',fmt(s0.power)],['Attacks / s',s0.rate.toFixed(2)],['Crit chance',Math.round(s0.critC*100)+'%'],['Crit damage',Math.round(s0.critM*100)+'%'],['Armor',fmt(s0.arm)],['Block',Math.round(s0.block*100)+'%'],['Dodge',Math.round(s0.dodge*100)+'%'],['Cooldowns','-'+Math.round(s0.cdr*100)+'%'],['Skill damage','+'+Math.round((s0.skillM-1)*100)+'%'],['Life steal',(s0.ls*100).toFixed(1)+'%'],['Move speed',Math.round(s0.move/80*100)+'%'],['Gold find','+'+Math.round((s0.goldM-1)*100)+'%'],['Flask charges',R.p.flask+' / '+R.p.maxFlask],
+  ['This run',(R.mode==='raid'?RAIDS[R.raid].n:'Floor '+R.floor)+(R.tor?' · Torment '+ROMAN[R.tor]:'')],['Kills · gold',R.kills+' · '+fmt(R.gold)],['Items found',String(R.items.length)],['Time',Math.floor(R.time/60)+':'+String(Math.floor(R.time%60)).padStart(2,'0')]])row(a,v);
+ const b=$('sxB'),line=(t,c)=>{const d=document.createElement('div');d.textContent=t;if(c)d.style.color=c;b.appendChild(d)};
+ const bl=buffList();if(bl.length)line('Active: '+bl.map(x=>x[0]).join(', '),'#e8b04a');for(const k of s0.powers)line('Mythic power: '+POWERS[k].n,RAR[4].c);for(const k of s0.uniq)line('Unique: '+UNIQ[k].n+' · '+UNIQ[k].d,'#e07a2a');
+ for(const[k,n]of Object.entries(s0.sets))if(n>=2)line(SETS[k].n+' set ('+n+'/'+SETS[k].full+')','#6abe30');for(const f of s0.fx)line(FX[f],'#e8d04a')}
+function pauseMenu(){if(!RUN||RUN.over||!$('modal').classList.contains('hide'))return;paused=true;modal('Paused',RUN.mode==='raid'?'Leaving a raid ends it. You keep what you picked up.':'Return to camp any time. You keep everything you picked up.',[['Resume',()=>{paused=false}],[RUN.mode==='raid'?'Leave raid':'Return to camp',()=>{paused=false;endRun('recall')},'alt'],['Your stats',()=>statsMenu(true),'alt'],['Settings',()=>settingsMenu(()=>pauseMenu()),'alt']])}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&RUN&&!RUN.over&&!paused)pauseMenu()});
 
 /* ---------- hub ---------- */
@@ -1289,7 +1313,7 @@ function startDescent(f){$('hub').classList.add('hide');$('hud').classList.remov
 function startRaid(id){if(id==='daily'){S.daily=dayKey();save()}$('hub').classList.add('hide');$('hud').classList.remove('hide');newRun('raid',Math.max(1,hero().deepest),id);updHudStatic()}
 $('hDescend').onclick=()=>startDescent(startFloor);
 $('hMute').onclick=()=>settingsMenu(()=>renderHub());
-$('tContinue').onclick=()=>{sfx('pick');showHub(S.cur&&hero().ap?'hero':S.cur?'gear':'hero')};
+$('tContinue').onclick=()=>{sfx('pick');offerResume(()=>showHub(S.cur&&hero().ap?'hero':S.cur?'gear':'hero'))};
 $('tImport').onclick=()=>importMenu();$('tSync').onclick=async()=>{$('tSync').disabled=true;await cloudPull(false);clearTimeout(CL.timer);await cloudPush();$('tSync').disabled=false;cloudStatus();toast(CL.state==='on'?'Synced':'Could not sync right now',CL.state==='on'?'#6abe30':'#c0392b')};$('hSync').onclick=()=>{tab='save';selItem=null;renderHub()};
 $('tNew').onclick=()=>{if($('tNew').disabled)return;if(S&&Object.keys(S.heroes).length){modal('Start over?','This erases every hero, the stash and all progress'+(CL.state==='on'?', including your cloud save.':'.'),[['Erase and start',()=>{S=blankSave();save();showHub('hero')},'rd'],['Cancel',()=>{},'alt']]);return}S=blankSave();save();showHub('hero')};
 
@@ -1320,7 +1344,8 @@ async function cloudPull(first){if(!CL.ref)return;try{const snap=await withTimeo
 async function cloudInit(){refreshTitle();cloudStatus();const fail=()=>{if(GH&&GH.token&&GH.gist){CL.kind='gh';CL.ref=ghRef();CL.state='checking';refreshTitle();cloudStatus();cloudPull(true);return}CL.state='off';refreshTitle();cloudStatus()};
  try{if(!window.claude||typeof window.claude.use!=='function')return fail();CL.kind='claude';const[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);const uid=user&&await user.id();if(!db||!uid)return fail();
   CL.ref=db.doc('data/users/'+uid+'/gloomdelve');await cloudPull(true)}catch(e){fail()}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(CL.timer);cloudPush()}else if(CL.ref&&!RUN&&!CL.hold)cloudPull(false)});
+addEventListener('pagehide',()=>{try{runSnap()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){try{runSnap()}catch(e){}clearTimeout(CL.timer);cloudPush()}else if(CL.ref&&!RUN&&!CL.hold)cloudPull(false)});
 addEventListener('online',()=>{if(CL.ref&&CL.state==='offline'){CL.state='on';cloudStatus();if(!RUN)cloudPull(false);else cloudQueue()}});
 const normSave=o=>{const c=Object.assign({},o);delete c.t;return JSON.stringify(c,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v)};
 function syncFail(e,pushing){const c=e&&e.code;
@@ -1431,7 +1456,7 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone&&!/claude\.ai|claud
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window&&!/claude\.ai|claudeusercontent/.test(location.host))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 cloudInit();
 requestAnimationFrame(frame);
-window.__GD={navMove,tabStep,navBack,navCur,get tab(){return tab},makeUnique,get UNIQ(){return UNIQ},useKey,looksLikeKey,pollPad,pad,equipBest,audioUnlock,musicTick,get MUS(){return MUS},render,updHud,drawMini,enterRoom,loadFloor,fadeNow(){if(fadeCb){const f=fadeCb;fadeCb=null;fading=0;f()}},get S(){return S},set S(v){S=v},get RUN(){return RUN},blankSave,newHero,newRun,update,startDescent,startRaid,showHub,calcStats,makeItem,keys,joy,cast,dash,get ST(){return ST},setPaused(v){paused=v},renderHub,save,xpNeed,TREES,NODE,hero,doSkill,drink,POWERS,SETS,genFloor,cleanSave,encodeSave,decodeSave,CL,cloudPull,cloudPush,ghConnect,ghDisconnect,get GH(){return GH}};
+window.__GD={statsMenu,runSnap,getSnap,resumeRun,bankSnap,offerResume,navMove,tabStep,navBack,navCur,get tab(){return tab},makeUnique,get UNIQ(){return UNIQ},useKey,looksLikeKey,pollPad,pad,equipBest,audioUnlock,musicTick,get MUS(){return MUS},render,updHud,drawMini,enterRoom,loadFloor,fadeNow(){if(fadeCb){const f=fadeCb;fadeCb=null;fading=0;f()}},get S(){return S},set S(v){S=v},get RUN(){return RUN},blankSave,newHero,newRun,update,startDescent,startRaid,showHub,calcStats,makeItem,keys,joy,cast,dash,get ST(){return ST},setPaused(v){paused=v},renderHub,save,xpNeed,TREES,NODE,hero,doSkill,drink,POWERS,SETS,genFloor,cleanSave,encodeSave,decodeSave,CL,cloudPull,cloudPush,ghConnect,ghDisconnect,get GH(){return GH}};
 }
 </script>
 </body></html>
