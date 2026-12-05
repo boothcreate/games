@@ -250,8 +250,9 @@ function sfx(k){if(muted)return;try{if(!AC)AC=new(window.AudioContext||window.we
 
 /* ===================== UPDATE NOTES ===================== */
 // Bump GAME_VERSION and add a CHANGELOG entry with every update so players see what changed.
-const GAME_VERSION='1.28';
+const GAME_VERSION='1.29';
 const CHANGELOG=[
+ ['1.29','Dec 4',['Fixed: Continue did nothing for players who had a Knight or Ranger saved on their device. You\'ll now be asked which new class it becomes, and a run you were in the middle of carries over.','Fixed: older saves on your device now get their item rarities updated correctly.']],
  ['1.28','Dec 4',['Eight classes! The Knight split into the Berserker (axes, greatswords, rage) and the Paladin (swords, maces, shield, holy light). The Ranger split into the Assassin (daggers, throwing axes, poison) and the Archer (bows, crossbows, traps, beasts). The Mage is now the Wizard.',
   'New class: the Monk. Fast hand-to-hand fighting, and Deflect sends every enemy shot back for 3 s (longer with ranks), plus a passive chance to reflect shots.',
   'New class: the Druid. Rock spikes, boulders and earthquakes, vines that root enemies, a Treant ally, and Bear and Wolf Forms.',
@@ -1832,7 +1833,7 @@ function compareScores(){const today=dayKey();S.dFr=(S.dFr||[]).filter(f=>f.d===
 function startRaid(id){if(id==='daily'){S.daily=dayKey();save()}$('hub').classList.add('hide');$('hud').classList.remove('hide');newRun('raid',Math.max(1,hero().deepest),id);if(id==='endless'){RUN.clock=180;RUN.rfStart=RUN.floor;banner('Endless Rift','3:00 on the clock. Go!',2)}updHudStatic()}
 $('hDescend').onclick=()=>startDescent(startFloor);
 $('hMute').onclick=()=>settingsMenu(()=>renderHub());
-$('tContinue').onclick=()=>{sfx('pick');offerResume(()=>showHub(S.cur&&hero().ap?'hero':S.cur?'gear':'hero'))};
+$('tContinue').onclick=()=>{sfx('pick');try{offerResume(()=>{try{showHub(S.cur&&hero()&&hero().ap?'hero':S.cur?'gear':'hero')}catch(e){console.error(e);S.cur=null;showHub('hero')}})}catch(e){console.error(e);clearSnap();S.cur=null;showHub('hero')}};
 $('tImport').onclick=()=>importMenu();$('tNews').onclick=()=>whatsNew(null);$('tHow').onclick=()=>guide(0);$('tVer').textContent=GAME_VERSION;$('updGo').onclick=()=>{try{if(RUN&&!RUN.over)runSnap()}catch(e){}location.reload()};$('updLater').onclick=()=>$('updBar').classList.add('hide');$('tSync').onclick=async()=>{$('tSync').disabled=true;await cloudPull(false);clearTimeout(CL.timer);await cloudPush();$('tSync').disabled=false;cloudStatus();toast(CL.state==='on'?'Synced':'Could not sync right now',CL.state==='on'?'#6abe30':'#c0392b')};$('hSync').onclick=()=>{tab='save';selItem=null;renderHub()};
 $('tNew').onclick=()=>{if($('tNew').disabled)return;if(S&&Object.keys(S.heroes).length){modal('Start over?','This erases every hero, the stash and all progress'+(CL.state==='on'?', including your cloud save.':'.'),[['Erase and start',()=>{S=blankSave();save();showHub('hero')},'rd'],['Cancel',()=>{},'alt']]);return}S=blankSave();save();showHub('hero')};
 
@@ -1892,7 +1893,10 @@ async function ghConnect(token){token=String(token||'').trim();if(!/^[A-Za-z0-9_
 function ghDisconnect(){GH=null;try{localStorage.removeItem('gd-gh')}catch(e){}store.set('gd-linked-gh',false);clearTimeout(CL.timer);CL.ref=null;CL.kind=null;CL.state='off';CL.hold=false;refreshTitle();cloudStatus()}
 // --- validation for saves that come from codes or the cloud ---
 // Save migration: saves from before v1.25 used 5 rarities (no Epic). Old Legendary (3) and Mythic (4) move up one.
-let MIGR=0;const cleanItemV=(it,rv)=>{MIGR=(+rv||1)<2;try{return cleanItem(it)}finally{MIGR=0}};
+let MIGR=0;
+// Saves from before v1.25 can hold both old-numbered items (Legendary 3, Mythic 4) and items made after the Epic tier was added
+// (Epic 3, Legendary 4, Mythic 5). Old Legendaries carry an enchantment or are uniques; old Mythics carry a Mythic power.
+const migRar=(it,r)=>!MIGR?r:r===4&&it.power?5:r===3&&((Array.isArray(it.fx)&&it.fx.length)||it.uniq)?4:r;const cleanItemV=(it,rv)=>{MIGR=(+rv||1)<2;try{return cleanItem(it)}finally{MIGR=0}};
 // v1.28 class split: Knight became Berserker or Paladin, Ranger became Assassin or Archer (the player picks), Mage is now called Wizard.
 // Old heroes wait in S.legacy until the player chooses; old Knight/Ranger armor keeps its old class in lcls so it can follow that choice.
 const LEGACY_CLS={knight:'paladin',ranger:'archer'};
@@ -1902,13 +1906,13 @@ function convertLegacy(old,nc){const h=S.legacy&&S.legacy[old];if(!h||S.heroes[n
  for(const sl of SLOTS){const it=h.eq&&h.eq[sl]?cleanItem(h.eq[sl]):null;if(!it)continue;if(it.lcls===old){it.cls=nc;delete it.lcls}if(it.cls&&it.cls!==nc)S.inv.push(it);else H.eq[sl]=it}
  for(const it of[...S.inv,...Object.values(S.heroes).flatMap(x=>SLOTS.map(q=>x.eq&&x.eq[q]).filter(Boolean))])if(it.lcls===old){it.cls=nc;delete it.lcls}
  const C=CLASSES[nc];if(!H.eq.weapon){const w=makeItem(1,0,'weapon',C.wk[0],nc);w.name='Rusty '+w.name.split(' ').pop();H.eq.weapon=w}if(!H.eq.offhand){const o=makeItem(1,0,'offhand',C.off,nc);o.name='Worn '+o.name.split(' ').pop();H.eq.offhand=o}
- S.heroes[nc]=H;delete S.legacy[old];if(!Object.keys(S.legacy).length)delete S.legacy;const c2=cleanSave(S);if(c2){c2.cur=nc;S=c2}save()}
+ S.heroes[nc]=H;{const x=store.get('gd-run',null);if(x&&x.hero===old){x.hero=nc;store.set('gd-run',x)}}delete S.legacy[old];if(!Object.keys(S.legacy).length)delete S.legacy;const c2=cleanSave(S);if(c2){c2.cur=nc;S=c2}save()}
 function legacyPrompt(){const ks=S&&S.legacy?Object.keys(S.legacy).filter(k=>LEGACY_PICK[k]):[];if(!ks.length||!$('modal').classList.contains('hide'))return;const k=ks[0],L0=LEGACY_PICK[k],h=S.legacy[k],lv=Math.max(1,Math.floor(+h.lvl||1));
  const opts=L0.to.filter(([c])=>!S.heroes[c]);const btns=opts.map(([c,t])=>[t,()=>{convertLegacy(k,c);toast('Your '+L0.n+' is now a '+CLASSES[c].n+'! Talent points refunded.',CLASSES[c].col);selItem=null;startFloor=hero()?hero().ckpt:1;renderHub();setTimeout(legacyPrompt,300)}]);
  if(!btns.length)btns.push(['Retire it and keep its gear',()=>{for(const sl of SLOTS){const it=h.eq&&h.eq[sl]?cleanItem(h.eq[sl]):null;if(it)S.inv.push(it)}delete S.legacy[k];if(!Object.keys(S.legacy).length)delete S.legacy;save();renderHub();setTimeout(legacyPrompt,300)}]);
  modal('Your '+L0.n+' needs a new class','<p>The '+L0.n+' has split into two classes. Pick what your level '+lv+' '+L0.n+' becomes.</p><p class="mu">It keeps its level, attributes, checkpoints and gear. Talent points are refunded so you can choose new talents. Gear the new class can\'t use goes to your stash.</p>',btns,true)}
 function cleanItem(it){if(!it||typeof it!=='object'||!SLOTS.includes(it.slot))return null;const n=v=>{v=+v;return isFinite(v)?v:0};
- const c={id:Math.floor(n(it.id)),slot:it.slot,rar:clamp(Math.floor(n(it.rar))+(MIGR&&Math.floor(n(it.rar))>=3?1:0),0,6),ilvl:Math.max(1,Math.floor(n(it.ilvl))),plus:clamp(Math.floor(n(it.plus)),0,FORGE_MAX),aff:[],fx:[],name:String(it.name||'Item').slice(0,60)};
+ const c={id:Math.floor(n(it.id)),slot:it.slot,rar:clamp(migRar(it,Math.floor(n(it.rar))),0,6),ilvl:Math.max(1,Math.floor(n(it.ilvl))),plus:clamp(Math.floor(n(it.plus)),0,FORGE_MAX),aff:[],fx:[],name:String(it.name||'Item').slice(0,60)};
  if(it.slot==='weapon'){if(!WK[it.kind])return null;c.kind=it.kind;c.cls=WK[it.kind].cls}else if(it.slot==='offhand'){if(!OFF[it.kind])return null;c.kind=it.kind;c.cls=OFF[it.kind].cls}else if(it.slot==='armor'){if(LEGACY_CLS[it.cls]){c.lcls=it.cls;c.cls=LEGACY_CLS[it.cls]}else if(CLASSES[it.cls])c.cls=it.cls;else return null;if(LEGACY_CLS[it.lcls])c.lcls=it.lcls}
  for(const k of['dmg','arm','hp','block','skill','cdr','spd','crit','dmgp','cdm','ls','gold','move'])if(it[k]!=null)c[k]=n(it[k]);if(JT[it.jt]&&JT[it.jt].slot===it.slot){c.jt=it.jt;if(typeof it.pre==='string')c.pre=it.pre.slice(0,40)}
  if(Array.isArray(it.aff))for(const a of it.aff.slice(0,8))if(Array.isArray(a)&&AFF[a[0]])c.aff.push([a[0],n(a[1])]);
@@ -1990,6 +1994,7 @@ function frame(now){requestAnimationFrame(frame);const rawDt=(now-last)/1000,dt=
  if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').style.opacity=0}if(hintT>0){hintT-=dt;if(hintT<=0)$('hint').classList.add('hide')}
  render(dt);try{musicTick()}catch(e){}}
 addEventListener('resize',resize);resize();
+if(S){try{S=cleanSave(S)}catch(e){console.error('save cleanup failed',e)}}
 if(!S||!S.heroes){S=null;$('tContinue').classList.add('hide');$('tNew').textContent='Begin';$('tNew').className='btn'}
 const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone&&!/claude\.ai|claudeusercontent/.test(location.host))$('install').classList.remove('hide');
