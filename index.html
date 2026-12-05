@@ -250,8 +250,9 @@ function sfx(k){if(muted)return;try{if(!AC)AC=new(window.AudioContext||window.we
 
 /* ===================== UPDATE NOTES ===================== */
 // Bump GAME_VERSION and add a CHANGELOG entry with every update so players see what changed.
-const GAME_VERSION='1.29';
+const GAME_VERSION='1.30';
 const CHANGELOG=[
+ ['1.30','Dec 4',['Once you\'ve found the stairs, that room gets a red outline on the map so you can head back to it.']],
  ['1.29','Dec 4',['Fixed: Continue did nothing for players who had a Knight or Ranger saved on their device. You\'ll now be asked which new class it becomes, and a run you were in the middle of carries over.','Fixed: older saves on your device now get their item rarities updated correctly.']],
  ['1.28','Dec 4',['Eight classes! The Knight split into the Berserker (axes, greatswords, rage) and the Paladin (swords, maces, shield, holy light). The Ranger split into the Assassin (daggers, throwing axes, poison) and the Archer (bows, crossbows, traps, beasts). The Mage is now the Wizard.',
   'New class: the Monk. Fast hand-to-hand fighting, and Deflect sends every enemy shot back for 3 s (longer with ranks), plus a passive chance to reflect shots.',
@@ -1605,7 +1606,9 @@ function drawMini(){const m=$('mini'),c=m.getContext('2d'),R=RUN;c.imageSmoothin
  const cs=Math.floor(Math.min(86/(x1-x0+1),86/(y1-y0+1),20)),ox=Math.floor(48-(x1-x0+1)*cs/2),oy=Math.floor(48-(y1-y0+1)*cs/2);
  for(const r of rooms){const x=ox+(r.gx-x0)*cs,y=oy+(r.gy-y0)*cs;c.fillStyle=r===R.room?'#e8b04a':r.visited?'#6b5a4a':'#3a302b';c.fillRect(x+2,y+2,cs-4,cs-4);
   if(r.visited){c.fillStyle='#6b5a4a';if(r.doors.e)c.fillRect(x+cs-2,y+cs/2-1,4,2);if(r.doors.s)c.fillRect(x+cs/2-1,y+cs-2,2,4)}
-  const ic={boss:'#ac3232',exit:'#cbdbfc',treasure:'#fbf236',shrine:'#fbf236',elite:'#df7126',merchant:'#6abe30',cursed:'#c43a8a'}[r.type];if(ic&&r!==R.room&&!r.cleared){c.fillStyle=ic;c.fillRect(x+cs/2-2,y+cs/2-2,4,4)}}}
+  const ic={boss:'#ac3232',exit:'#cbdbfc',treasure:'#fbf236',shrine:'#fbf236',elite:'#df7126',merchant:'#6abe30',cursed:'#c43a8a'}[r.type];if(ic&&r!==R.room&&!r.cleared){c.fillStyle=ic;c.fillRect(x+cs/2-2,y+cs/2-2,4,4)}
+  // Once the stairs have appeared (exit or boss room cleared), outline that room in red so it's easy to find again.
+  if(r.stairs){c.strokeStyle='#ff3b3b';c.lineWidth=2;c.globalAlpha=.75+.25*Math.sin(time*5);c.strokeRect(x+1,y+1,cs-2,cs-2);c.globalAlpha=1;if(r!==R.room){c.fillStyle='#ff3b3b';c.fillRect(x+cs/2-1,y+cs/2-2,2,4);c.fillRect(x+cs/2-2,y+cs/2,4,1)}}}}
 
 /* ===================== MENUS ===================== */
 let paused=false;
