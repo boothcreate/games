@@ -253,8 +253,9 @@ function sfx(k){if(muted)return;try{if(!AC)AC=new(window.AudioContext||window.we
 
 /* ===================== UPDATE NOTES ===================== */
 // Bump GAME_VERSION and add a CHANGELOG entry with every update so players see what changed.
-const GAME_VERSION='1.36';
+const GAME_VERSION='1.37';
 const CHANGELOG=[
+ ['1.37','Dec 5',['Life steal is now a quarter as strong everywhere: gear, affixes, talents, the Vampirism blessing, the Vampiric enchantment and the Monk\'s built-in bonus. Gear you already own has been adjusted to match.']],
  ['1.36','Dec 4',['Every weapon and offhand now has its own icon that matches its name: a Morning Star looks spiked, a Warhammer is a hammer, Grimoires look sinister and Tower Shields are tall.','Eagle Signet, Quicksilver Band, Onyx Ring and Shadow Cloak got icons that fit their names too.','The Endless Rift now has a finish line: reach 10 floors deeper to conquer it and earn a Legendary. You can conquer it once per day.','The Daily Trial stays locked after your one attempt for the day, even if you reload.']],
  ['1.35','Dec 4',['Softer item icons: lighter shading and a gentler rarity outline.']],
  ['1.34','Dec 4',['New detailed icons for every weapon, offhand, armor, ring, amulet and Relic, shaded by material. Epic and better gear gets an outline in its rarity color.']],
@@ -405,7 +406,7 @@ const TREES={
    {id:'cleave',n:'Cleave',max:5,act:{t:'burst',r:46,mult:2.12,knock:1,cd:6,fx:'cleave'},d:'Spin your blade around you'},
    {id:'steel',n:'Sharpened Steel',max:5,pas:{dmgP:5},d:'+5% damage per rank'},
    {id:'charge',n:'Charge',max:5,act:{t:'dash',dist:90,mult:1.7,stun:1,cd:8},d:'Rush forward, hitting and stunning'},
-   {id:'blood',n:'Bloodlust',max:3,pas:{ls:1.5},d:'+1.5% life steal per rank'},
+   {id:'blood',n:'Bloodlust',max:3,pas:{ls:.4},d:'+0.4% life steal per rank'},
    {id:'whirl',n:'Whirlwind',max:5,act:{t:'spin',dur:3,r:34,tick:.25,mult:0.68,cd:14,fx:'blade'},d:'Become a spinning storm of steel'},
    {id:'exec',n:'Executioner',max:2,pas:{execute:42},d:'+42% damage per rank to enemies under 30% health'}]},
   {n:'Rage',col:'#d04a3a',nodes:[
@@ -416,7 +417,7 @@ const TREES={
    {id:'gslam',n:'Ground Slam',max:5,act:{t:'burst',r:60,mult:1.7,stun:1,cd:10,fx:'cleave'},d:'Slam the ground, stunning everything around you'},
    {id:'berserk',n:'Berserk',max:1,pas:{flag:'crimson'},d:'Below half health you deal 35% more damage'}]},
   {n:'Blood',col:'#ac3232',nodes:[
-   {id:'gore',n:'Gore',max:3,pas:{ls:1},d:'+1% life steal per rank'},
+   {id:'gore',n:'Gore',max:3,pas:{ls:.25},d:'+0.25% life steal per rank'},
    {id:'rend',n:'Rend',max:5,act:{t:'cone',r:46,arc:1.2,mult:1.6,stun:0,bleed:1,cd:6},d:'Tear into enemies in front, making them bleed'},
    {id:'savage',n:'Savagery',max:4,pas:{cdm:15},d:'+15% crit damage per rank'},
    {id:'bbath',n:'Bloodbath',max:5,act:{t:'burst',r:56,mult:2.5,heal:.02,cd:12,fx:'blood'},d:'A spray of blood hits all around you, healing 2% of max health per enemy hit (up to 5)'},
@@ -514,7 +515,7 @@ const TREES={
    {id:'army',n:'Army of the Dead',max:5,act:{t:'summon',k:'army',mult:0.5,dur:10,cd:24},d:'Raise 5 skeletons at once for 10 s'},
    {id:'bonelord',n:'Bone Lord',max:1,pas:{flag:'bonelord'},d:'Raise up to 5 skeletons, and they last three times longer'}]},
   {n:'Blood',col:'#d04a3a',nodes:[
-   {id:'siphon',n:'Siphon',max:5,pas:{ls:1},d:'+1% life steal per rank'},
+   {id:'siphon',n:'Siphon',max:5,pas:{ls:.25},d:'+0.25% life steal per rank'},
    {id:'bnova',n:'Blood Nova',max:5,act:{t:'burst',r:54,mult:1.87,heal:.02,cd:7,fx:'blood'},d:'Blood bursts around you, healing 2% of max health per enemy hit (up to 5)'},
    {id:'pact',n:'Blood Pact',max:5,pas:{dmgP:5},d:'+5% damage per rank'},
    {id:'vigor',n:'Dark Vigor',max:4,pas:{hpP:7},d:'+7% max health per rank'},
@@ -529,7 +530,7 @@ const TREES={
    {id:'reaper',n:'Reaper\'s Due',max:1,pas:{flag:'reaper'},d:'Cursed enemies explode when they die, hitting nearby foes for 130% damage'}]}],
  monk:[{n:'Fist',col:'#df7126',nodes:[
    {id:'flurry',n:'Flurry of Blows',max:5,act:{t:'spin',dur:1.5,r:28,tick:.12,mult:.45,cd:8,fx:'blade'},d:'Unleash a blur of punches all around you'},
-   {id:'disc',n:'Discipline',max:5,pas:{spd:4,ls:.4},d:'+4% attack speed and +0.4% life steal per rank'},
+   {id:'disc',n:'Discipline',max:5,pas:{spd:4,ls:.1},d:'+4% attack speed and +0.1% life steal per rank'},
    {id:'kick',n:'Flying Kick',max:5,act:{t:'dash',dist:80,mult:2.4,stun:1,cd:7},d:'Fly forward feet-first, stunning what you hit'},
    {id:'ironb',n:'Iron Body',max:4,pas:{armP:10,hpP:6},d:'+10% armor and +6% max health per rank'},
    {id:'palm',n:'Palm Strike',max:5,act:{t:'cone',r:44,arc:.8,mult:3,stun:1.2,cd:9},d:'A crushing palm that stuns and knocks back'},
@@ -566,7 +567,7 @@ const TREES={
    {id:'bearf',n:'Bear Form',max:5,act:{t:'form',k:'bear',dur:10,cd:20},d:'Become a bear for 10 s: take 40% less damage and maul with heavy swipes'},
    {id:'primal',n:'Primal Fury',max:5,pas:{dmgP:5},d:'+5% damage per rank'},
    {id:'wolff',n:'Wolf Form',max:5,act:{t:'form',k:'wolf',dur:10,cd:20},d:'Become a wolf for 10 s: +35% move speed and +50% attack speed with fast bites'},
-   {id:'feral',n:'Feral Hunger',max:3,pas:{ls:1},d:'+1% life steal per rank'},
+   {id:'feral',n:'Feral Hunger',max:3,pas:{ls:.25},d:'+0.25% life steal per rank'},
    {id:'proar',n:'Primal Roar',max:5,act:{t:'buff',k:'roar',r:80,dur:5,cd:15},d:'Enemies nearby are knocked back and deal 30% less damage'},
    {id:'shifter',n:'Shapeshifter',max:1,pas:{flag:'shifter'},d:'Forms last twice as long, and changing form heals 15% of max health'}]}]};
 const NODE={};for(const[c,brs]of Object.entries(TREES))brs.forEach((b,bi)=>b.nodes.forEach((n,i)=>{NODE[n.id]={...n,cls:c,br:bi,idx:i,col:b.col}}));
@@ -574,8 +575,8 @@ const RAR=[{n:'Common',c:'#c8bfae',aff:0,m:1,fx:0},{n:'Magic',c:'#5b9bd5',aff:2,
 const SLOTS=['weapon','offhand','armor','ring','amulet'];
 const BASEN={armor:{paladin:['Plate Cuirass','Brigandine'],berserker:['Chainmail','Beast Hide'],assassin:['Shadow Cloak','Assassin Garb'],archer:['Leather Jerkin','Studded Vest'],monk:['Monk Gi','Silk Sash'],druid:['Leafweave Robe','Barkskin Mantle'],mage:['Silk Robe','Warded Robe','Mystic Vestments'],ranger:['Leather Jerkin','Studded Vest','Shadow Cloak'],necro:['Grave Shroud','Bone Mail','Lich Vestments']},ring:['Iron Band','Signet Ring','Garnet Ring'],amulet:['Bone Charm','Silver Amulet','Holy Pendant']};
 const LEGN=['Dawnbreaker','Gravesong','Wyrmbane','Nightfall','Oathkeeper','Soulreaver','Frostmourne','Emberheart','Kingslayer','Duskwalker'];
-const AFF={dmg:['Damage','%',()=>rnd(5,12)],spd:['Attack speed','%',()=>rnd(4,10)],crit:['Crit chance','%',()=>rnd(2,6)],cdm:['Crit damage','%',()=>rnd(10,30)],hp:['Max health','',il=>14*Math.pow(1.1,il-1)*rnd(.8,1.2)],arm:['Armor','',il=>3*Math.pow(1.09,il-1)*rnd(.8,1.2)],move:['Move speed','%',()=>rnd(3,8)],cdr:['Cooldown reduction','%',()=>rnd(3,7)],ls:['Life steal','%',()=>rnd(1,3)],gold:['Gold find','%',()=>rnd(8,20)],skill:['Skill damage','%',()=>rnd(6,15)],block:['Block chance','%',()=>rnd(2,5)]};
-const FX={pierce:'Projectiles and swings pierce 2 more enemies',multi:'+1 projectile per attack',explode:'Slain enemies explode for 60% damage',chain:'Crits arc lightning to 2 enemies',fire:'Dodge rolls leave burning ground',thorns:'Reflects 80% of contact damage',echo:'Skills echo for 50% damage',frenzy:'Kills grant +30% attack speed for 3 s',vamp:'+3% life steal',titan:'+25% max health and +25% damage'};
+const AFF={dmg:['Damage','%',()=>rnd(5,12)],spd:['Attack speed','%',()=>rnd(4,10)],crit:['Crit chance','%',()=>rnd(2,6)],cdm:['Crit damage','%',()=>rnd(10,30)],hp:['Max health','',il=>14*Math.pow(1.1,il-1)*rnd(.8,1.2)],arm:['Armor','',il=>3*Math.pow(1.09,il-1)*rnd(.8,1.2)],move:['Move speed','%',()=>rnd(3,8)],cdr:['Cooldown reduction','%',()=>rnd(3,7)],ls:['Life steal','%',()=>rnd(.25,.75)],gold:['Gold find','%',()=>rnd(8,20)],skill:['Skill damage','%',()=>rnd(6,15)],block:['Block chance','%',()=>rnd(2,5)]};
+const FX={pierce:'Projectiles and swings pierce 2 more enemies',multi:'+1 projectile per attack',explode:'Slain enemies explode for 60% damage',chain:'Crits arc lightning to 2 enemies',fire:'Dodge rolls leave burning ground',thorns:'Reflects 80% of contact damage',echo:'Skills echo for 50% damage',frenzy:'Kills grant +30% attack speed for 3 s',vamp:'+0.75% life steal',titan:'+25% max health and +25% damage'};
 const ALTAR={vital:{n:'Heart of Stone',d:'+5% max health',max:15,c:r=>4+r*3},power:{n:'Blood Rune',d:'+4% damage',max:15,c:r=>4+r*3},fortune:{n:'Gilded Idol',d:'+10% gold found',max:10,c:r=>3+r*2},magnet:{n:'Lodestone',d:'+25% pickup range',max:5,c:r=>3+r*2},swift:{n:'Boots of Haste',d:'+3% move speed',max:5,c:r=>5+r*3},luck:{n:'Four-leaf Clover',d:'Better loot rarity',max:5,c:r=>8+r*5},wind:{n:'Phoenix Feather',d:'Revive once per descent at 50% health',max:1,c:()=>25},keys:{n:'Keysmith',d:'+1 max raid key',max:2,c:r=>20+r*15}};
 const RAIDS={
  gold:{n:'Goblin Hoard',col:'#fbf236',d:'Survive 75 seconds against endless foes. Triple gold.',rw:'Huge gold'},
@@ -585,7 +586,7 @@ const RAIDS={
  daily:{n:'Daily Trial',col:'#5fcde4',d:'Three floors with today\'s two modifiers. One attempt per day, no key needed.',rw:'Legendary item, gems, essence and 10 soul gems'},
  rift:{n:'The Abyss',col:'#c0392b',d:'Three short floors of faster, tougher monsters.',rw:'Soul gems and a chance at Mythic gear'},
  endless:{n:'Endless Rift',col:'#a26cff',d:'Race the clock to dive 10 floors deeper. You start with 3 minutes. Clearing a room adds 8 seconds, a boss adds 30, and each new floor adds 20. Reach floor 10 to conquer the Rift. You can conquer it once per day.',rw:'Gold, Rare+ gear and soul gems for every floor, plus a Legendary for conquering it'}};
-const BLESS=[['Wrath','+30% damage',s=>s.dmgP+=30],['Haste','+30% attack speed',s=>s.spd+=30],['Fleetfoot','+20% move speed',s=>s.move+=20],['Vampirism','+5% life steal',s=>s.ls+=5],['Volley','+1 projectile',s=>s.proj+=1],['Precision','+25% crit damage, +5% crit',s=>{s.cdm+=25;s.crit+=5}],['Arcana','+35% skill damage',s=>s.skill+=35],['Fortitude','+30% max health',s=>s.hpP+=30]];
+const BLESS=[['Wrath','+30% damage',s=>s.dmgP+=30],['Haste','+30% attack speed',s=>s.spd+=30],['Fleetfoot','+20% move speed',s=>s.move+=20],['Vampirism','+1.25% life steal',s=>s.ls+=1.25],['Volley','+1 projectile',s=>s.proj+=1],['Precision','+25% crit damage, +5% crit',s=>{s.cdm+=25;s.crit+=5}],['Arcana','+35% skill damage',s=>s.skill+=35],['Fortitude','+30% max health',s=>s.hpP+=30]];
 const KEYMS=15*60*1000;
 const stashMax=()=>60+20*(S.stashUp||0),stashCost=()=>Math.round(2000*Math.pow(3,S.stashUp||0));let stF='all',stMine=false,stSort='rar';
 // Named uniques: fixed legendaries with a signature effect, collected in the codex.
@@ -698,7 +699,7 @@ function updKeys(){const mx=maxKeys();if(S.keys>=mx){S.keyT=Date.now();return}wh
 // Drop odds by rarity (Common, Magic, Rare, Epic, Legendary, Mythic). Relics never roll here: they have their own tiny drop chance.
 function rollRar(luck,min=0,mythic=false){const w=[64,27,6,1.6,.55,mythic?.15:0].map((v,i)=>i?v*Math.pow(luck,i*.7):v/luck);let t=w.reduce((a,b)=>a+b),x=Math.random()*t,r=0;while(r<5&&x>w[r]){x-=w[r];r++}return Math.max(min,Math.min(5,r))}
 const ASUF={dmg:'of Fury',spd:'of Haste',crit:'of Precision',cdm:'of Ruin',hp:'of Vigor',arm:'of the Bulwark',move:'of the Wind',cdr:'of Focus',ls:'of the Leech',gold:'of Greed',skill:'of Sorcery',block:'of Warding'};
-const AMID={dmg:8.5,spd:7,crit:4,cdm:20,move:5.5,cdr:5,ls:2,gold:14,skill:10.5,block:3.5};
+const AMID={dmg:8.5,spd:7,crit:4,cdm:20,move:5.5,cdr:5,ls:.5,gold:14,skill:10.5,block:3.5};
 const aRef=(k,il,m)=>k==='hp'?14*Math.pow(1.1,il-1):k==='arm'?3*Math.pow(1.09,il-1):AMID[k]*m;
 // item types: slot, (class), name, what it focuses on, base stats from (ilvl, rarity mult)
 const ARM=(il,m,a,h)=>({arm:4*Math.pow(1.09,il-1)*m*rnd(.9,1.1)*a,hp:16*Math.pow(1.1,il-1)*m*rnd(.9,1.1)*h});
@@ -706,7 +707,7 @@ const JT={
  garnet:{slot:'ring',n:'Garnet Ring',f:'Damage',mk:(il,m)=>({dmgp:6*m})},
  eagle:{slot:'ring',n:'Eagle Signet',f:'Crit chance',mk:(il,m)=>({crit:2+2*m})},
  quick:{slot:'ring',n:'Quicksilver Band',f:'Attack speed',mk:(il,m)=>({spd:6*m})},
- blood:{slot:'ring',n:'Bloodstone Ring',f:'Life steal',mk:(il,m)=>({ls:1.2*m})},
+ blood:{slot:'ring',n:'Bloodstone Ring',f:'Life steal',mk:(il,m)=>({ls:.3*m})},
  moon:{slot:'ring',n:'Moonstone Ring',f:'Cooldowns',mk:(il,m)=>({cdr:3*m})},
  onyx:{slot:'ring',n:'Onyx Ring',f:'Armor',mk:(il,m)=>({arm:4*Math.pow(1.09,il-1)*m})},
  wind:{slot:'ring',n:'Windstep Band',f:'Move speed',mk:(il,m)=>({move:5*m})},
@@ -726,7 +727,7 @@ const JT={
  jerk:{slot:'armor',cls:'archer',n:'Leather Jerkin',f:'Move speed',mk:(il,m)=>Object.assign(ARM(il,m,.9,.9),{move:4*m})},
  stud:{slot:'armor',cls:'archer',n:'Studded Vest',f:'Armor',mk:(il,m)=>ARM(il,m,1.35,1.1)},
  shade:{slot:'armor',cls:'assassin',n:'Shadow Cloak',f:'Crit chance',mk:(il,m)=>Object.assign(ARM(il,m,.8,.8),{crit:2.5*m})},
- hide:{slot:'armor',cls:'berserker',n:'Beast Hide',f:'Health and life steal',mk:(il,m)=>Object.assign(ARM(il,m,.9,1.3),{ls:.8*m})},
+ hide:{slot:'armor',cls:'berserker',n:'Beast Hide',f:'Health and life steal',mk:(il,m)=>Object.assign(ARM(il,m,.9,1.3),{ls:.2*m})},
  garb:{slot:'armor',cls:'assassin',n:'Assassin Garb',f:'Crit damage',mk:(il,m)=>Object.assign(ARM(il,m,.8,.8),{cdm:10*m})},
  gi:{slot:'armor',cls:'monk',n:'Monk Gi',f:'Move speed',mk:(il,m)=>Object.assign(ARM(il,m,.9,1),{move:4*m})},
  sash:{slot:'armor',cls:'monk',n:'Silk Sash',f:'Attack speed',mk:(il,m)=>Object.assign(ARM(il,m,.8,.9),{spd:5*m})},
@@ -734,7 +735,7 @@ const JT={
  barkm:{slot:'armor',cls:'druid',n:'Barkskin Mantle',f:'Armor and health',mk:(il,m)=>ARM(il,m,1.3,1.15)},
  shroud:{slot:'armor',cls:'necro',n:'Grave Shroud',f:'Skill damage',mk:(il,m)=>Object.assign(ARM(il,m,.7,.9),{skill:6*m})},
  bonem:{slot:'armor',cls:'necro',n:'Bone Mail',f:'Armor and health',mk:(il,m)=>ARM(il,m,1.2,1.2)},
- lichv:{slot:'armor',cls:'necro',n:'Lich Vestments',f:'Life steal',mk:(il,m)=>Object.assign(ARM(il,m,.7,.9),{ls:1*m})}};
+ lichv:{slot:'armor',cls:'necro',n:'Lich Vestments',f:'Life steal',mk:(il,m)=>Object.assign(ARM(il,m,.7,.9),{ls:.25*m})}};
 function typedName(it){const T=JT[it.jt];if(!T)return it.name;let best=null,bv=0;for(const[k,v]of it.aff){const r=v/aRef(k,it.ilvl,AFF[k][1]==='%'?RAR[it.rar].m:1);if(r>bv){bv=r;best=k}}return(it.pre||'')+T.n+(best?' '+ASUF[best]:'')}
 // Relics: the rarest tier, above Mythic. Each is one named item with its own icon, a colored aura in the dungeon,
 // and a pair of built-in effects borrowed from unique items (u) and Mythic powers (p). They drop only from floor 30 on.
@@ -784,14 +785,14 @@ const NEED={fx:{chain:['crit'],frenzy:['spd'],echo:['skill'],vamp:['ls'],thorns:
 function needStats(it){const out=new Set();(it.fx||[]).forEach(f=>(NEED.fx[f]||[]).forEach(k=>out.add(k)));if(it.uniq)(NEED.u[it.uniq]||[]).forEach(k=>out.add(k));if(it.power)(NEED.p[it.power]||[]).forEach(k=>out.add(k));
  if(it.relic&&RELICS[it.relic]){RELICS[it.relic].u.forEach(u=>(NEED.u[u]||[]).forEach(k=>out.add(k)));RELICS[it.relic].p.forEach(q=>(NEED.p[q]||[]).forEach(k=>out.add(k)))}return[...out]}
 function hasStat(it,k){return(it.aff||[]).some(a=>a[0]===k)||(k==='dmg'?it.dmgp>0:k!=='dmg'&&it[k]>0)}
-function ensureStats(it){const need=needStats(it).filter(k=>AFF[k]&&!hasStat(it,k));if(!need.length)return it;const R=RAR[it.rar]||RAR[0],req=new Set(needStats(it));if(!Array.isArray(it.aff))it.aff=[];
+function ensureStats(it){it.l4=1;const need=needStats(it).filter(k=>AFF[k]&&!hasStat(it,k));if(!need.length)return it;const R=RAR[it.rar]||RAR[0],req=new Set(needStats(it));if(!Array.isArray(it.aff))it.aff=[];
  for(const k of need){const v=AFF[k][2](it.ilvl||1)*(AFF[k][1]==='%'?R.m:1),a=[k,+v.toFixed(AFF[k][1]==='%'?1:0)];const j=it.aff.findIndex(x=>!req.has(x[0]));if(j>=0)it.aff[j]=a;else it.aff.push(a)}
  if(it.jt&&!it.relic&&!it.uniq)it.name=typedName(it);return it}
 function makeItem(ilvl,rar,slot,kind,cls){cls=cls||(S&&S.cur)||'paladin';if(!slot){const x=Math.random();slot=x<.28?'weapon':x<.44?'offhand':x<.7?'armor':x<.85?'ring':'amulet'}const R=RAR[rar];
  if((slot==='weapon'||slot==='offhand'||slot==='armor')&&!kind&&Math.random()<.2)cls=choice(Object.keys(CLASSES));
  const it={id:S?S.iid++:1,slot,rar,ilvl,plus:0,aff:[],fx:[]};
  if(slot==='weapon'){it.kind=kind||choice(CLASSES[cls].wk);it.cls=WK[it.kind].cls;it.dmg=11*Math.pow(1.12,ilvl-1)*R.m*rnd(.9,1.1)}
- else if(slot==='offhand'){it.kind=kind||CLASSES[cls].off;it.cls=OFF[it.kind].cls;if(it.kind==='shield'){it.arm=3*Math.pow(1.09,ilvl-1)*R.m;it.block=5+R.m*3}else if(it.kind==='tome'){it.skill=6*R.m;it.cdr=2+R.m*1.5}else if(it.kind==='phyl'){it.skill=5*R.m;it.ls=.8*R.m}else if(it.kind==='totem'){it.dmgp=5*R.m;it.ls=.8*R.m}else if(it.kind==='beads'){it.cdr=2+R.m*1.5;it.spd=3*R.m}else if(it.kind==='idol'){it.skill=5*R.m;it.arm=2.5*Math.pow(1.09,ilvl-1)*R.m}else if(it.kind==='vial'){it.crit=2.5*R.m;it.cdm=8*R.m}else{it.spd=5*R.m;it.crit=2*R.m}}
+ else if(slot==='offhand'){it.kind=kind||CLASSES[cls].off;it.cls=OFF[it.kind].cls;if(it.kind==='shield'){it.arm=3*Math.pow(1.09,ilvl-1)*R.m;it.block=5+R.m*3}else if(it.kind==='tome'){it.skill=6*R.m;it.cdr=2+R.m*1.5}else if(it.kind==='phyl'){it.skill=5*R.m;it.ls=.2*R.m}else if(it.kind==='totem'){it.dmgp=5*R.m;it.ls=.2*R.m}else if(it.kind==='beads'){it.cdr=2+R.m*1.5;it.spd=3*R.m}else if(it.kind==='idol'){it.skill=5*R.m;it.arm=2.5*Math.pow(1.09,ilvl-1)*R.m}else if(it.kind==='vial'){it.crit=2.5*R.m;it.cdm=8*R.m}else{it.spd=5*R.m;it.crit=2*R.m}}
  else{if(slot==='armor')it.cls=cls;const ts=Object.keys(JT).filter(k=>JT[k].slot===slot&&(!JT[k].cls||JT[k].cls===cls));it.jt=(kind&&JT[kind]&&ts.includes(kind))?kind:choice(ts);Object.assign(it,JT[it.jt].mk(ilvl,R.m))}
  const keys=Object.keys(AFF).sort(()=>Math.random()-.5);for(let i=0;i<R.aff;i++){const k=keys[i],v=AFF[k][2](ilvl)*(AFF[k][1]==='%'?R.m:1);it.aff.push([k,+v.toFixed(AFF[k][1]==='%'?1:0)])}
  it.fx=Object.keys(FX).sort(()=>Math.random()-.5).slice(0,R.fx);if(socketsFor(rar))it.sock=Array(socketsFor(rar)).fill(null);
@@ -800,7 +801,7 @@ function makeItem(ilvl,rar,slot,kind,cls){cls=cls||(S&&S.cur)||'paladin';if(!slo
  const pre=it.set?SETS[it.set].n+' ':R.fx?choice(LEGN)+', ':'';if(it.jt){it.pre=pre;it.name=typedName(it)}else it.name=pre+base;return ensureStats(it)}
 const plusM=it=>1+.1*it.plus;
 const canEquip=it=>!it.cls||it.cls===S.cur;
-function itemScore(it){let s=0;const pm=plusM(it);if(it.dmg)s+=it.dmg*pm*3;if(it.arm)s+=it.arm*pm*2;if(it.hp)s+=it.hp*pm*.4;if(it.block)s+=it.block*3;if(it.skill)s+=it.skill*2;if(it.cdr)s+=it.cdr*3;if(it.spd)s+=it.spd*2;if(it.crit)s+=it.crit*3;if(it.dmgp)s+=it.dmgp*2;if(it.cdm)s+=it.cdm*.8;if(it.ls)s+=it.ls*6;if(it.gold)s+=it.gold*.7;if(it.move)s+=it.move*2;for(const[k,v]of it.aff)s+=AFF[k][1]==='%'?v*2:v*.4;return s+it.fx.length*40+(it.power?90:0)+(it.set?30:0)+(it.sock||[]).reduce((a,g)=>a+(g?20*(1+ +g.split(':')[1]):8),0)}
+function itemScore(it){let s=0;const pm=plusM(it);if(it.dmg)s+=it.dmg*pm*3;if(it.arm)s+=it.arm*pm*2;if(it.hp)s+=it.hp*pm*.4;if(it.block)s+=it.block*3;if(it.skill)s+=it.skill*2;if(it.cdr)s+=it.cdr*3;if(it.spd)s+=it.spd*2;if(it.crit)s+=it.crit*3;if(it.dmgp)s+=it.dmgp*2;if(it.cdm)s+=it.cdm*.8;if(it.ls)s+=it.ls*24;if(it.gold)s+=it.gold*.7;if(it.move)s+=it.move*2;for(const[k,v]of it.aff)s+=AFF[k][1]==='%'?v*2:v*.4;return s+it.fx.length*40+(it.power?90:0)+(it.set?30:0)+(it.sock||[]).reduce((a,g)=>a+(g?20*(1+ +g.split(':')[1]):8),0)}
 function itemLines(it){const L=[],pm=plusM(it);
  if(it.dmg)L.push(['Damage',Math.round(it.dmg*pm)]);if(it.kind&&WK[it.kind])L.push(['Style',({melee:'Melee sweep',orb:'Seeking orbs',bolt:'Fast magic bolts',arrow:'Arrows',tri:'Three seeking bolts',boomer:'Returning axes that pierce'}[WK[it.kind].style])+(WK[it.kind].wave?', plus a crescent wave':'')+(WK[it.kind].stun?', 20% chance to stun':'')+(WK[it.kind].critB?', +10% crit chance':'')+(WK[it.kind].arc?', wide arc':'')]);
  if(it.arm)L.push(['Armor',Math.round(it.arm*pm)]);if(it.hp)L.push(['Max health',Math.round(it.hp*pm)]);if(it.block)L.push(['Block chance',(it.block*pm).toFixed(1)+'%']);
@@ -1084,11 +1085,11 @@ function portrait(cls){const c=mkCanvas(24,32);withCtx(c.getContext('2d'),()=>{d
 /* ===================== STATS ===================== */
 let RUN=null,ST=null;
 function calcStats(){const H=hero(),C=CLASSES[H.cls];const s={hp:C.hp+H.lvl*8,hpP:0,arm:C.arm,armP:0,dmgFlat:C.dmg,dmgP:0,spd:0,crit:5,cdm:50,move:0,cdr:0,ls:0,gold:0,skill:0,proj:0,block:0,dodge:0,dr:0,regen:0,burn:0,poison:0,slowHit:0,shatter:0,execute:0,reflect:0,petP:0,trapP:0,deflect:0,deflDmg:0,flags:new Set(),fx:new Set(),powers:new Set(),sets:{},uniq:new Set(),kind:C.wk[0]};
- if(H.cls==='monk'){s.ls+=2;s.dodge+=10;s.armP+=25}
+ if(H.cls==='monk'){s.ls+=.5;s.dodge+=10;s.armP+=25}
  const a=H.attr;s.dmgP+=3*a.mig;s.spd+=2*a.fin;s.crit+=.5*a.fin;s.hp+=12*a.vit;s.arm+=1.5*a.vit;s.skill+=3*a.wis;s.cdr+=1*a.wis;
  const para=Math.max(0,H.lvl-30);{const A=H.asc||0;s.dmgP+=8*A;s.hpP+=8*A;s.gold+=5*A}if(S.pet&&PETS[S.pet.kind]){const PT=PETS[S.pet.kind];s[PT.stat]+=PT.per*S.pet.lvl}if(RUN&&RUN.mods&&RUN.mods.glass)s.dmgP+=50;s.dmgP+=para;s.hpP+=para;
  for(const k of SLOTS){const it=H.eq[k];if(!it)continue;const pm=plusM(it);if(it.dmg){s.dmgFlat=it.dmg*pm;s.kind=it.kind}if(it.arm)s.arm+=it.arm*pm;if(it.hp)s.hp+=it.hp*pm;if(it.block)s.block+=it.block*pm;if(it.skill)s.skill+=it.skill*pm;if(it.cdr)s.cdr+=it.cdr*pm;if(it.spd)s.spd+=it.spd*pm;if(it.crit)s.crit+=it.crit*pm;if(it.dmgp)s.dmgP+=it.dmgp*pm;for(const bk of['ls','cdm','gold','move'])if(it[bk])s[bk]+=it[bk]*pm;
-  for(const[ak,v]of it.aff){if(ak==='dmg')s.dmgP+=v;else if(ak==='hp')s.hp+=v;else s[ak]+=v}for(const f of it.fx){s.fx.add(f);if(f==='vamp')s.ls+=3;if(f==='titan'){s.hpP+=25;s.dmgP+=25}}if(it.power&&POWERS[it.power]&&(!POWERS[it.power].cls||POWERS[it.power].cls===H.cls))s.powers.add(it.power);if(it.set)s.sets[it.set]=(s.sets[it.set]||0)+1;if(it.uniq&&UNIQ[it.uniq]&&(!UNIQ[it.uniq].cls||UNIQ[it.uniq].cls===H.cls))s.uniq.add(it.uniq);if(it.relic&&RELICS[it.relic]&&(!RELICS[it.relic].cls||RELICS[it.relic].cls===H.cls)){const Rl=RELICS[it.relic];s.dmgP+=20;s.hpP+=10;Rl.u.forEach(u=>s.uniq.add(u));Rl.p.forEach(q=>s.powers.add(q));if(k==='weapon'||!s.relicCol)s.relicCol=Rl.col}}
+  for(const[ak,v]of it.aff){if(ak==='dmg')s.dmgP+=v;else if(ak==='hp')s.hp+=v;else s[ak]+=v}for(const f of it.fx){s.fx.add(f);if(f==='vamp')s.ls+=.75;if(f==='titan'){s.hpP+=25;s.dmgP+=25}}if(it.power&&POWERS[it.power]&&(!POWERS[it.power].cls||POWERS[it.power].cls===H.cls))s.powers.add(it.power);if(it.set)s.sets[it.set]=(s.sets[it.set]||0)+1;if(it.uniq&&UNIQ[it.uniq]&&(!UNIQ[it.uniq].cls||UNIQ[it.uniq].cls===H.cls))s.uniq.add(it.uniq);if(it.relic&&RELICS[it.relic]&&(!RELICS[it.relic].cls||RELICS[it.relic].cls===H.cls)){const Rl=RELICS[it.relic];s.dmgP+=20;s.hpP+=10;Rl.u.forEach(u=>s.uniq.add(u));Rl.p.forEach(q=>s.powers.add(q));if(k==='weapon'||!s.relicCol)s.relicCol=Rl.col}}
  if(s.uniq.has('crown')){s.dmgP+=15;s.hpP+=15}
  for(const[k,n]of Object.entries(s.sets)){const st=SETS[k];if(n>=2)st.f2(s);if(n>=st.full)s.flags.add('set_'+k)}if(s.flags.has('set_ancient')){s.hpP+=12;s.gold+=10}
  for(const it of SLOTS.map(k=>H.eq[k]))if(it&&it.sock)for(const g of it.sock){if(!g)continue;const[gk,gt]=g.split(':');const G=GEMS[gk];if(G)s[G.k]+=G.v[+gt]||0}
@@ -2032,7 +2033,7 @@ function cleanItem(it){if(!it||typeof it!=='object'||!SLOTS.includes(it.slot))re
  const c={id:Math.floor(n(it.id)),slot:it.slot,rar:clamp(migRar(it,Math.floor(n(it.rar))),0,6),ilvl:Math.max(1,Math.floor(n(it.ilvl))),plus:clamp(Math.floor(n(it.plus)),0,FORGE_MAX),aff:[],fx:[],name:String(it.name||'Item').slice(0,60)};
  if(it.slot==='weapon'){if(!WK[it.kind])return null;c.kind=it.kind;c.cls=WK[it.kind].cls}else if(it.slot==='offhand'){if(!OFF[it.kind])return null;c.kind=it.kind;c.cls=OFF[it.kind].cls}else if(it.slot==='armor'){if(LEGACY_CLS[it.cls]){c.lcls=it.cls;c.cls=LEGACY_CLS[it.cls]}else if(CLASSES[it.cls])c.cls=it.cls;else return null;if(LEGACY_CLS[it.lcls])c.lcls=it.lcls}
  for(const k of['dmg','arm','hp','block','skill','cdr','spd','crit','dmgp','cdm','ls','gold','move'])if(it[k]!=null)c[k]=n(it[k]);if(JT[it.jt]&&JT[it.jt].slot===it.slot){c.jt=it.jt;if(typeof it.pre==='string')c.pre=it.pre.slice(0,40)}
- if(Array.isArray(it.aff))for(const a of it.aff.slice(0,8))if(Array.isArray(a)&&AFF[a[0]])c.aff.push([a[0],n(a[1])]);
+ if(Array.isArray(it.aff))for(const a of it.aff.slice(0,8))if(Array.isArray(a)&&AFF[a[0]])c.aff.push([a[0],n(a[1])]);if(!it.l4){if(c.ls)c.ls/=4;for(const a of c.aff)if(a[0]==='ls')a[1]=+(a[1]/4).toFixed(2)}
  if(Array.isArray(it.fx))for(const f of it.fx)if(FX[f]&&!c.fx.includes(f))c.fx.push(f);
  if(it.nw)c.nw=1;if(it.lock)c.lock=1;if(UNIQ[it.uniq])c.uniq=it.uniq;if(RELICS[it.relic]){c.relic=it.relic;c.name=RELICS[it.relic].n;c.rar=6}if(POWERS[it.power])c.power=it.power;if(SETS[it.set])c.set=it.set;if(Array.isArray(it.sock))c.sock=it.sock.slice(0,3).map(g=>{if(typeof g!=='string')return null;const[gk,gt]=g.split(':');return GEMS[gk]&&+gt>=0&&+gt<=5&&Number.isInteger(+gt)?gk+':'+(+gt):null});return ensureStats(c)}
 function cleanSave(o){MIGR=!!o&&typeof o==='object'&&(+o.rv||1)<2;try{const r=cleanSave0(o);if(r){if(MIGR&&o.lootMin==3)r.lootMin=4;r.rv=2}return r}finally{MIGR=0}}
