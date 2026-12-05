@@ -193,6 +193,24 @@ h3{font:700 16px "Pixelify Sans";margin:14px 0 6px;color:var(--mu)}
 .skn{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font:700 11px "Pixelify Sans";color:var(--gc,#e8b04a);white-space:nowrap;text-shadow:0 1px 0 #000,0 0 3px #000,0 0 3px #000;pointer-events:none}
 @media(max-width:820px){.skn{font-size:10px;top:-14px}}
 #skills.named{row-gap:20px}
+.node .ic{position:relative;transition:border-color .2s,box-shadow .2s}
+.node .ic.t0 canvas{filter:grayscale(1) brightness(.55)}
+.node .ic.t1{border-color:#b87333;box-shadow:0 0 0 1px #5a3410}
+.node .ic.t2{border-color:#cbdbfc;box-shadow:0 0 6px #cbdbfc55}
+.node .ic.t3{border-color:#ffd84a;box-shadow:0 0 10px #ffd84aaa,inset 0 0 6px #ffd84a66}
+.node .ic.t3 canvas{filter:drop-shadow(0 0 2px #ffd84a)}
+.pips{position:absolute;left:0;right:0;bottom:-7px;display:flex;justify-content:center;gap:2px;pointer-events:none}
+.pips i{width:6px;height:5px;background:#120d0b;border:1px solid #6b5a4a}
+.pips i.on{background:var(--pc,#e8b04a);border-color:#120d0b}
+.node{transition:background .3s}
+.node.up{animation:nodeUp .6s ease-out}
+.node.up .ic{animation:icUp .6s ease-out}
+@keyframes nodeUp{0%{background:#5a4a1a}100%{background:#241d1a}}
+@keyframes icUp{0%{transform:scale(1.35)}60%{transform:scale(.95)}100%{transform:scale(1)}}
+.eqs .pips{bottom:3px}
+.sk .pips{bottom:2px}
+.sk .pips i{width:4px;height:3px}
+.node small.rki{display:block;color:#e8d04a;margin-top:2px}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud" class="hide">
@@ -253,8 +271,9 @@ function sfx(k){if(muted)return;try{if(!AC)AC=new(window.AudioContext||window.we
 
 /* ===================== UPDATE NOTES ===================== */
 // Bump GAME_VERSION and add a CHANGELOG entry with every update so players see what changed.
-const GAME_VERSION='1.37';
+const GAME_VERSION='1.38';
 const CHANGELOG=[
+ ['1.38','Dec 5',['Talents now change as you rank them up: rank pips fill in under each icon, and the frame turns bronze, then silver, then glowing gold when a talent is maxed. Unlearned talents show greyed out.','Ranking up a talent flashes the icon, and your skill buttons show their rank too.','The talent screen also shows what each talent does at your current rank and what the next rank gives.','Every spell rank now counts: Battle Roar and Primal Roar weaken enemies longer, Smoke Bomb hides you longer and Blink goes farther with each rank.']],
  ['1.37','Dec 5',['Life steal is now a quarter as strong everywhere: gear, affixes, talents, the Vampirism blessing, the Vampiric enchantment and the Monk\'s built-in bonus. Gear you already own has been adjusted to match.']],
  ['1.36','Dec 4',['Every weapon and offhand now has its own icon that matches its name: a Morning Star looks spiked, a Warhammer is a hammer, Grimoires look sinister and Tower Shields are tall.','Eagle Signet, Quicksilver Band, Onyx Ring and Shadow Cloak got icons that fit their names too.','The Endless Rift now has a finish line: reach 10 floors deeper to conquer it and earn a Legendary. You can conquer it once per day.','The Daily Trial stays locked after your one attempt for the day, even if you reload.']],
  ['1.35','Dec 4',['Softer item icons: lighter shading and a gentler rarity outline.']],
@@ -1351,13 +1370,13 @@ function doSkill(id,A,r,mult){const R=RUN,p=R.p,pw=ST.power*ST.skillM*mult*(1+.1
   strikeAt(t[0],t[1],A.r,pw,A.delay,['soul','hammer','earth'].includes(A.fx)?A.fx:'meteor');if(A.fx==='hammer'&&ST.powers.has('verdict'))strikeAt(t[0],t[1],A.r,pw*.6,A.delay+.4,'hammer');return true}
  case'proj':{const a=aimAngle(230);if(a==null)return false;const comet=id==='fireball'&&ST.powers.has('comet'),n=(A.n||1)*(id==='fireball'&&inf?3:1)*(id==='power'&&ST.powers.has('hunter')?3:1),spread=A.spread||(n>1?.35:0);for(let i=0;i<n;i++){const an=a+(n>1?(i-(n-1)/2)*spread/(n-1)*2:0);
    R.pb.push({x:p.x,y:p.y-7,vx:Math.cos(an)*A.spd,vy:Math.sin(an)*A.spd,dmg:pw*(comet?1.25:1),life:comet?2.6:1.8,r:A.spr==='fire'?(comet?5:4):3,pierce:A.pierce||0,hit:new Set(),home:(A.home||comet)?nearestEnemy(p.x,p.y,240):null,spr:A.spr,boom:A.boom?A.boom*(inf?1.5:1)*(comet?1.6:1):0,freeze:A.freeze,poison:A.poison,skill:1})}return true}
- case'buff':{if(A.k==='roar'){for(const e of inR(p.x,p.y,A.r)){e.weak=A.dur;if(!e.boss){const a=Math.atan2(e.y-p.y,e.x-p.x);e.kx=Math.cos(a)*200;e.ky=Math.sin(a)*200}}R.fx.push({k:'ring',x:p.x,y:p.y-6,r:A.r,t:0,dur:.5,col:'#ac3232'});R.shake=.4;return true}
+ case'buff':{if(A.k==='roar'){for(const e of inR(p.x,p.y,A.r)){e.weak=A.dur+(r-1)*.5;if(!e.boss){const a=Math.atan2(e.y-p.y,e.x-p.x);e.kx=Math.cos(a)*200;e.ky=Math.sin(a)*200}}R.fx.push({k:'ring',x:p.x,y:p.y-6,r:A.r,t:0,dur:.5,col:'#ac3232'});R.shake=.4;return true}
   if(A.k==='rage'){p.rageT=A.dur+(r-1)*.5;R.fx.push({k:'ring',x:p.x,y:p.y-6,r:30,t:0,dur:.4,col:'#d04a3a'});burst(p.x,p.y-8,'#d04a3a',20,90);sfx('boom');return true}
   if(A.k==='rapid'){p.rapidT=A.dur+(r-1)*.5;R.fx.push({k:'ring',x:p.x,y:p.y-6,r:22,t:0,dur:.35,col:'#d9a066'});return true}
   if(A.k==='calm'){p.healT=Math.max(p.healT,A.dur*(1+.17*(r-1)));burst(p.x,p.y-8,'#5fcde4',18,60);return true}
   if(A.k==='warp'){R.warp=A.dur+(r-1)*.5;R.fx.push({k:'ring',x:p.x,y:p.y-6,r:200,t:0,dur:.7,col:'#a26cff'});return true}
-  if(A.k==='smoke'){p.invis=A.dur;for(const e of inR(p.x,p.y,A.r))e.stun=Math.max(e.stun,2*(e.boss?.3:1));for(let i=0;i<30;i++)R.parts.push({x:p.x+rnd(-20,20),y:p.y-rnd(0,20),vx:rnd(-20,20),vy:rnd(-20,5),t:0,dur:rnd(.6,1.2),col:'#847e87',s:3});return true}return false}
- case'blink':{const a=(p.mx||p.my)?Math.atan2(p.my,p.mx):(aimAngle(200)??p.face);let bx=p.x,by=p.y;for(let d=A.dist;d>0;d-=4){const tx=p.x+Math.cos(a)*d,ty=p.y+Math.sin(a)*d;if(!tileSolidAt(tx,ty)&&!tileSolidAt(tx+4,ty)&&!tileSolidAt(tx-4,ty)){bx=tx;by=ty;break}}burst(p.x,p.y-6,'#a26cff',14,60);p.x=bx;p.y=by;p.inv=Math.max(p.inv,.35);burst(p.x,p.y-6,'#a26cff',14,60);return true}
+  if(A.k==='smoke'){p.invis=A.dur+(r-1)*.25;for(const e of inR(p.x,p.y,A.r))e.stun=Math.max(e.stun,2*(e.boss?.3:1));for(let i=0;i<30;i++)R.parts.push({x:p.x+rnd(-20,20),y:p.y-rnd(0,20),vx:rnd(-20,20),vy:rnd(-20,5),t:0,dur:rnd(.6,1.2),col:'#847e87',s:3});return true}return false}
+ case'blink':{const a=(p.mx||p.my)?Math.atan2(p.my,p.mx):(aimAngle(200)??p.face);let bx=p.x,by=p.y;for(let d=A.dist*(1+.1*(r-1));d>0;d-=4){const tx=p.x+Math.cos(a)*d,ty=p.y+Math.sin(a)*d;if(!tileSolidAt(tx,ty)&&!tileSolidAt(tx+4,ty)&&!tileSolidAt(tx-4,ty)){bx=tx;by=ty;break}}burst(p.x,p.y-6,'#a26cff',14,60);p.x=bx;p.y=by;p.inv=Math.max(p.inv,.35);burst(p.x,p.y-6,'#a26cff',14,60);return true}
  case'step':{const e=nearestEnemy(p.x,p.y,150);if(!e)return false;const a=Math.atan2(e.y-p.y,e.x-p.x),bx=e.x+Math.cos(a)*(e.r+8),by=e.y+Math.sin(a)*(e.r+8);burst(p.x,p.y-6,'#45283c',10,50);if(!tileSolidAt(bx,by)){p.x=bx;p.y=by}p.face=a+Math.PI;const[dm,c]=rollD(pw);hurt(e,dm,true);p.inv=.3;R.fx.push({k:'slash',x:e.x,y:e.y-e.r,a:a+Math.PI,t:0,dur:.18,r:12,col:'#d77bba'});return true}
  case'summon':return summon(A.k,r,false,mult);
  case'leap':{const e=nearestEnemy(p.x,p.y,170);if(!e)return false;const a=Math.atan2(e.y-p.y,e.x-p.x),bx=e.x-Math.cos(a)*(e.r+6),by=e.y-Math.sin(a)*(e.r+6);burst(p.x,p.y-4,'#9badb7',10,60);if(!tileSolidAt(bx,by)){p.x=bx;p.y=by}p.face=a;p.inv=Math.max(p.inv,.3);for(const o of inR(p.x,p.y,A.r)){const[dm,c]=rollD(pw);hurt(o,dm,c);o.stun=Math.max(o.stun,A.stun*(o.boss?.3:1))}R.fx.push({k:'cleave',x:p.x,y:p.y-6,r:A.r,t:0,dur:.35});R.shake=Math.max(R.shake,.45);sfx('boom');return true}
@@ -1703,7 +1722,7 @@ let campT=0,campParts=[];function drawCamp(c,dt){campT+=dt;const vw=200,vh=120;i
  const k=Math.max(CW/vw,CH/vh);c.drawImage(lo,0,0,vw,vh,(CW-vw*k)/2*DPR,(CH-vh*k)/2*DPR,vw*k*DPR,vh*k*DPR)}
 
 /* ===================== HUD ===================== */
-function updHudStatic(){const H=hero();$('skills').classList.toggle('named',SET.sknames!==false);for(let i=0;i<4;i++){const b=$('sk'+i),id=H.eqs[i];b.querySelectorAll('canvas,.skn').forEach(s=>s.remove());b.classList.toggle('empty',!id);if(id&&H.tree[id]){b.prepend(skillIcon(id));b.style.setProperty('--gc',NODE[id].col);b.setAttribute('aria-label',NODE[id].n);b.title=NODE[id].n;if(SET.sknames!==false){const t=document.createElement('span');t.className='skn';t.textContent=skShort(id);b.appendChild(t)}}}
+function updHudStatic(){const H=hero();$('skills').classList.toggle('named',SET.sknames!==false);for(let i=0;i<4;i++){const b=$('sk'+i),id=H.eqs[i];b.querySelectorAll('canvas,.skn,.pips').forEach(s=>s.remove());b.classList.toggle('empty',!id);if(id&&H.tree[id]){b.prepend(skillIcon(id));b.appendChild(rankPips(H.tree[id],NODE[id].max));b.style.setProperty('--gc',NODE[id].col);b.setAttribute('aria-label',NODE[id].n);b.title=NODE[id].n;if(SET.sknames!==false){const t=document.createElement('span');t.className='skn';t.textContent=skShort(id);b.appendChild(t)}}}
  if(!$('dashB').querySelector('canvas'))$('dashB').prepend(dodgeIcon());if(!$('flaskB').querySelector('canvas'))$('flaskB').prepend(iconCanvas('flask',()=>{P(6,1,4,2,'#8f563b');P(6,3,4,2,'#cbdbfc');P(4,5,8,9,'#cbdbfc');P(5,7,6,6,'#d04a3a');P(5,7,2,2,'#e98b80');P(4,13,8,1,'#847e87')}));document.querySelectorAll('.sk kbd').forEach(k=>k.style.display=usingTouch?'none':'')}
 function buffList(){const R=RUN,p=R.p,L0=[];if(p.sh>0)L0.push(['Shield '+fmt(p.sh),'#fbf236']);if(p.healT>0)L0.push(['Healing','#6abe30']);if(p.slowT>0)L0.push(['Chilled','#5fcde4']);if(p.invis>0)L0.push(['Hidden','#b0a0c0']);if(p.frenzy>0)L0.push(['Frenzy','#df7126']);
  if(p.bul>0)L0.push(['Unbroken x'+p.bul,'#9badb7']);if(p.kb>0)L0.push(['Kingsblood x'+p.kb,'#e8b04a']);if(p.nCrit>0)L0.push(['Sure crit x'+p.nCrit,'#fbf236']);if(R.warp>0)L0.push(['Time Warp','#a26cff']);
@@ -1820,13 +1839,25 @@ function hubHero(b){const H=S.cur?hero():null;b.appendChild(el('h2',null,'Heroes
  if(s.powers.size){Rc.appendChild(el('h3',null,'Mythic powers'));for(const k of s.powers){const x=el('div');x.style.color=RAR[5].c;x.textContent=POWERS[k].n+': '+POWERS[k].d;Rc.appendChild(x)}}
  {const ss=Object.entries(s.sets).filter(([,n])=>n>=2);if(ss.length){Rc.appendChild(el('h3',null,'Set bonuses'));for(const[k,n]of ss){const st=SETS[k],x=el('div','up');x.textContent=st.n+' ('+n+'/'+st.full+'): '+st.b2+(n>=st.full?'. '+st.bf:'');Rc.appendChild(x)}}}
  gg.append(Lc,Rc);b.appendChild(gg);ascendCard(b,H)}
+// What a talent does at a given rank, so the talent screen can show "Now" and "Next" as you upgrade.
+const fmtN=v=>String(+(+v).toFixed(2));
+function rankText(n,r){if(r<1)return'';const A=n.act;if(!A){const nums=Object.entries(n.pas||{}).filter(([k,v])=>k!=='flag'&&typeof v==='number');if(!nums.length||n.max<2)return'';let t=n.d;for(const v of new Set(nums.map(x=>x[1])))t=t.replace(new RegExp('(^|[^\\d.])'+fmtN(v).replace('.','\\.')+'(?![\\d.])','g'),(m,a)=>a+fmtN(v*r));return t.replace(/,? per rank/,'')}
+ const L=[],s1=x=>String(+(+x).toFixed(1))+' s';const POW=['burst','cone','dash','spin','zone','strike','proj','step','leap','vines','summon'];
+ if(POW.includes(A.t))L.push((100+15*(r-1))+'% power');
+ if(A.t==='shield')L.push('shield '+Math.round((A.pct+.05*(r-1))*100)+'% of max health');
+ if(A.t==='buff'){if(A.k==='calm')L.push('lasts '+s1(A.dur*(1+.17*(r-1))));else if(A.k==='smoke')L.push('hidden '+s1(A.dur+(r-1)*.25));else if(A.k==='roar')L.push('weakens '+s1(A.dur+(r-1)*.5));else L.push('lasts '+s1(A.dur+(r-1)*.5))}
+ if(A.t==='deflect'||A.t==='curse')L.push('lasts '+s1(A.dur+(r-1)*.5));if(A.t==='form'||A.t==='mark')L.push('lasts '+s1(A.dur+(r-1)));if(A.t==='vines')L.push('roots '+s1(A.dur+(r-1)*.3));if(A.t==='blink')L.push(Math.round(100+10*(r-1))+'% distance');
+ L.push(s1(A.cd*(1-.04*(r-1)))+' cooldown');return L.join(', ')}
+const rankTier=(r,m)=>!r?0:r>=m?3:r/m<.5?1:2,TIERC=['#6b5a4a','#d08a4a','#cbdbfc','#ffd84a'];
+function rankPips(r,m){const d=document.createElement('div');d.className='pips';d.style.setProperty('--pc',TIERC[rankTier(r,m)]);for(let i=0;i<m;i++){const p=document.createElement('i');if(i<r)p.className='on';d.appendChild(p)}return d}
+let justRanked=null;
 function hubTalents(b){const H=hero(),trees=TREES[H.cls];b.appendChild(el('h2',null,CLASSES[H.cls].n+' talents'));b.appendChild(el('p','mu',`${H.tp} talent point${H.tp===1?'':'s'}. One per level. Each node needs the one above it. Spells marked SPELL can go in your 4 skill slots.`));
- const bar=el('div','eqbar');bar.appendChild(el('span','mu','Skill slots:'));for(let i=0;i<4;i++){const id=H.eqs[i],s=el('button','eqs'+(eqPick===i?' pick':''));if(id&&H.tree[id])s.prepend(skillIcon(id));s.appendChild(el('span',null,String(i+1)));s.setAttribute('aria-label','Skill slot '+(i+1)+(id?': '+NODE[id].n:''));s.title=id?NODE[id].n:'Empty slot';s.onclick=()=>{eqPick=eqPick===i?null:i;renderHub()};bar.appendChild(s)}
+ const bar=el('div','eqbar');bar.appendChild(el('span','mu','Skill slots:'));for(let i=0;i<4;i++){const id=H.eqs[i],s=el('button','eqs'+(eqPick===i?' pick':''));if(id&&H.tree[id]){s.prepend(skillIcon(id));s.appendChild(rankPips(H.tree[id],NODE[id].max));s.style.borderColor=TIERC[rankTier(H.tree[id],NODE[id].max)]}s.appendChild(el('span',null,String(i+1)));s.setAttribute('aria-label','Skill slot '+(i+1)+(id?': '+NODE[id].n:''));s.title=id?NODE[id].n:'Empty slot';s.onclick=()=>{eqPick=eqPick===i?null:i;renderHub()};bar.appendChild(s)}
  bar.appendChild(el('span','mu',eqPick!=null?'Now tap a learned spell to put it in slot '+(eqPick+1)+'.':'Tap a slot, then a spell.'));b.appendChild(bar);
  const tr=el('div','tree');trees.forEach(br=>{const col=el('div','br');col.style.setProperty('--bc',br.col);col.appendChild(el('h3',null,br.n));br.nodes.forEach((n,i)=>{const r=H.tree[n.id]||0,prev=i?H.tree[br.nodes[i-1].id]||0:1,lvOk=H.lvl>=LVLREQ[i],can=H.tp>0&&r<n.max&&prev>0&&lvOk;
-   const nd=el('div','node'+(r?' lit':'')+(!r&&(!prev||!lvOk)?' lock':''));const ic=el('div','ic');ic.appendChild(SKM[n.id]?talentIcon(n.id):n.act?skillIcon(n.id):iconCanvas('p'+n.id,()=>{P(4,4,8,8,br.col);P(6,6,4,4,'#120d0b');P(7,7,2,2,br.col)}));
-   const inn=el('div','in');const t=el('b');t.textContent=n.n;if(n.act)t.appendChild(el('span','act','SPELL'));inn.appendChild(t);const d=el('small');d.textContent=n.d+(n.act?` · ${n.act.cd}s cooldown`:'')+(!lvOk?` · needs level ${LVLREQ[i]}`:'');inn.appendChild(d);const rk=el('span','rk');rk.textContent=r+' / '+n.max;inn.appendChild(rk);
-   const pb=el('div','pb');const up=el('button',null,'+');up.disabled=!can;up.setAttribute('aria-label','Rank up '+n.n);up.onclick=()=>{H.tree[n.id]=r+1;H.tp--;if(n.act&&!r){const free=H.eqs.indexOf(null);if(free>=0&&!H.eqs.includes(n.id))H.eqs[free]=n.id}renderHub()};pb.appendChild(up);
+   const nd=el('div','node'+(r?' lit':'')+(!r&&(!prev||!lvOk)?' lock':'')+(justRanked===n.id?' up':''));const ic=el('div','ic t'+rankTier(r,n.max));ic.appendChild(SKM[n.id]?talentIcon(n.id):n.act?skillIcon(n.id):iconCanvas('p'+n.id,()=>{P(4,4,8,8,br.col);P(6,6,4,4,'#120d0b');P(7,7,2,2,br.col)}));
+   const inn=el('div','in');const t=el('b');t.textContent=n.n;if(n.act)t.appendChild(el('span','act','SPELL'));inn.appendChild(t);const d=el('small');d.textContent=n.d+(!lvOk?` · needs level ${LVLREQ[i]}`:'');inn.appendChild(d);{const now=rankText(n,r),nx=r<n.max&&(r||n.act)?rankText(n,r+1):'';if(now||nx){const q=el('small','rki');q.textContent=(now?'Now: '+now:'')+(now&&nx?'  ·  ':'')+(nx?(r?'Next: ':'Rank 1: ')+nx:'')+(now&&!nx?'  ·  Maxed':'');inn.appendChild(q)}}const rk=el('span','rk');rk.textContent=r+' / '+n.max;inn.appendChild(rk);ic.appendChild(rankPips(r,n.max));
+   const pb=el('div','pb');const up=el('button',null,'+');up.disabled=!can;up.setAttribute('aria-label','Rank up '+n.n);up.onclick=()=>{H.tree[n.id]=r+1;H.tp--;justRanked=n.id;sfx('lvl');setTimeout(()=>{if(justRanked===n.id)justRanked=null},700);if(n.act&&!r){const free=H.eqs.indexOf(null);if(free>=0&&!H.eqs.includes(n.id))H.eqs[free]=n.id}renderHub()};pb.appendChild(up);
    nd.append(ic,inn,pb);if(n.act&&r){nd.style.cursor='pointer';nd.onclick=e=>{if(e.target.closest('button'))return;if(eqPick!=null){const j=H.eqs.indexOf(n.id);if(j>=0)H.eqs[j]=H.eqs[eqPick];H.eqs[eqPick]=n.id;eqPick=null;renderHub()}}}col.appendChild(nd)});tr.appendChild(col)});b.appendChild(tr);
  const rs=el('button','btn alt','Reset talents ('+fmt(500*H.lvl)+' gold)');rs.style.marginTop='12px';rs.disabled=S.gold<500*H.lvl;rs.onclick=()=>{S.gold-=500*H.lvl;let n=0;for(const v of Object.values(H.tree))n+=v;H.tree={};H.tp+=n;H.eqs=[null,null,null,null];renderHub()};b.appendChild(rs)}
 // Gear loadouts: up to 3 saved setups (gear + spell slots) per hero, swapped with one tap at camp.
@@ -2119,7 +2150,7 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone&&!/claude\.ai|claud
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window&&!/claude\.ai|claudeusercontent/.test(location.host))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 cloudInit();setTimeout(()=>{try{whatsNewOnStart()}catch(e){}},900);setTimeout(checkUpdate,8000);setInterval(checkUpdate,10*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 requestAnimationFrame(frame);
-window.__GD={itemIcon,itemIcon2,itemVar,nextFloor,finishRaid,get RIFT_GOAL(){return RIFT_GOAL},RAR,RELICS,ensureStats,needStats,makeUnique,skillIcon,convertLegacy,legacyPrompt,reflectShot,get CLASSES(){return CLASSES},rollRar,combine,combGroups,makeRelic,dropRelic,cleanSave,cleanItem,doSkill,summon,killE,hurt,calcStats,dailyCalc,scoreCode,readScore,compareScores,startRaid,guide,loSave,loUse,loMatch,dropItem,fadeM,xpBoost,deathRecap,hurtP,endRun,buffList,spawnEnemy,whatsNew,whatsNewOnStart,checkUpdate,GAME_VERSION,statsMenu,runSnap,getSnap,resumeRun,bankSnap,offerResume,navMove,tabStep,navBack,navCur,get tab(){return tab},makeUnique,get UNIQ(){return UNIQ},useKey,looksLikeKey,pollPad,pad,equipBest,audioUnlock,musicTick,get MUS(){return MUS},render,updHud,drawMini,enterRoom,loadFloor,fadeNow(){if(fadeCb){const f=fadeCb;fadeCb=null;fading=0;f()}},get S(){return S},set S(v){S=v},get RUN(){return RUN},blankSave,newHero,newRun,update,startDescent,startRaid,showHub,calcStats,makeItem,keys,joy,cast,dash,get ST(){return ST},setPaused(v){paused=v},renderHub,save,xpNeed,TREES,NODE,hero,doSkill,drink,POWERS,SETS,genFloor,cleanSave,encodeSave,decodeSave,CL,cloudPull,cloudPush,ghConnect,ghDisconnect,get GH(){return GH}};
+window.__GD={rankText,itemIcon,itemIcon2,itemVar,nextFloor,finishRaid,get RIFT_GOAL(){return RIFT_GOAL},RAR,RELICS,ensureStats,needStats,makeUnique,skillIcon,convertLegacy,legacyPrompt,reflectShot,get CLASSES(){return CLASSES},rollRar,combine,combGroups,makeRelic,dropRelic,cleanSave,cleanItem,doSkill,summon,killE,hurt,calcStats,dailyCalc,scoreCode,readScore,compareScores,startRaid,guide,loSave,loUse,loMatch,dropItem,fadeM,xpBoost,deathRecap,hurtP,endRun,buffList,spawnEnemy,whatsNew,whatsNewOnStart,checkUpdate,GAME_VERSION,statsMenu,runSnap,getSnap,resumeRun,bankSnap,offerResume,navMove,tabStep,navBack,navCur,get tab(){return tab},makeUnique,get UNIQ(){return UNIQ},useKey,looksLikeKey,pollPad,pad,equipBest,audioUnlock,musicTick,get MUS(){return MUS},render,updHud,drawMini,enterRoom,loadFloor,fadeNow(){if(fadeCb){const f=fadeCb;fadeCb=null;fading=0;f()}},get S(){return S},set S(v){S=v},get RUN(){return RUN},blankSave,newHero,newRun,update,startDescent,startRaid,showHub,calcStats,makeItem,keys,joy,cast,dash,get ST(){return ST},setPaused(v){paused=v},renderHub,save,xpNeed,TREES,NODE,hero,doSkill,drink,POWERS,SETS,genFloor,cleanSave,encodeSave,decodeSave,CL,cloudPull,cloudPush,ghConnect,ghDisconnect,get GH(){return GH}};
 }
 </script>
 </body></html>
