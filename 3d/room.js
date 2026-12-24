@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from './lib/GLTFLoader.js';
 import {clone as cloneSkin} from './lib/SkeletonUtils.js';
 import {mergeGeometries} from './lib/BufferGeometryUtils.js';
-import {masonry,ironGate,chain} from './stone.js?v=3';
+import {masonry,ironGate,chain} from './stone.js?v=5';
 const $=id=>document.getElementById(id),TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const pref={get(k){try{return localStorage.getItem('gd3d_'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('gd3d_'+k,v)}catch(e){}}};
 // Room size in world units. Floor tiles are 4x4.

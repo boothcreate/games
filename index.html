@@ -7,6 +7,7 @@
 <title>Gloomdelve</title><link rel="artifact-thumbnail" href="thumb.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Jacquard+12&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"./3d/lib/three.module.js"}}</script>
 <style>
 /* VOICE: an old dungeon by torchlight; stone, iron, gold and old blood
    IDEA: the hub is an adventurer's camp ledger; the dungeon is a chunky pixel crawl
@@ -20,6 +21,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:400 17p
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible,.navf{outline:3px solid var(--gd)!important;outline-offset:2px}
 canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+#c3{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;image-rendering:auto}
+#g3l{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sab));z-index:3;font-size:14px;color:var(--mu);background:#120d0bcc;padding:4px 12px;border-radius:5px;pointer-events:none}
+.doll{display:block;width:210px;height:250px;margin:0 auto 4px;image-rendering:auto;border:3px solid var(--ed);border-radius:6px;background:#0a0709}
+@media(max-height:480px){.doll{float:left;width:118px;height:140px;margin:0 12px 6px 0}}
+.who img.p3{width:72px;height:92px;object-fit:contain;background:#120d0b;border:2px solid #45382f}
+.cls img.p3{width:66px;height:84px;object-fit:contain;display:block;margin:0 auto}
 #c{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block}
 .hide{display:none!important}
 .pn{background:linear-gradient(180deg,#3a302b,#2a2320);border:3px solid #6b5a4a;box-shadow:inset 0 0 0 2px #1a1412,0 6px 0 #0b0807,0 10px 30px rgba(0,0,0,.6);border-radius:6px}
@@ -212,7 +219,7 @@ h3{font:700 16px "Pixelify Sans";margin:14px 0 6px;color:var(--mu)}
 .sk .pips i{width:4px;height:3px}
 .node small.rki{display:block;color:#e8d04a;margin-top:2px}
 </style></head><body>
-<canvas id="c"></canvas>
+<canvas id="c3" class="hide" aria-hidden="true"></canvas><canvas id="c"></canvas><div id="g3l" class="hide">Loading 3D…</div>
 <div id="hud" class="hide">
  <div id="hudTL" class="pn"><div class="bar" id="hpBar"><i></i><b></b><span id="hpT"></span></div><div class="bar" id="xpBar"><i></i></div><div id="lvlT">LV 1</div><div id="buffs" aria-live="off"></div></div>
  <div id="hudTC"><div id="floorT">FLOOR 1</div><div id="subT"></div></div>
@@ -231,7 +238,7 @@ h3{font:700 16px "Pixelify Sans";margin:14px 0 6px;color:var(--mu)}
 
 <div class="ov" id="title"><div class="pn">
  <div class="logo">Gloomdelve</div>
- <p>Choose from eight heroes, from Berserker to Druid, and descend into an endless pixel dungeon. Grow three talent trees, hoard enchanted gear, slay a boss every five floors, and raid for treasure.</p>
+ <p>Choose from eight heroes, from Berserker to Druid, and descend into an endless 3D dungeon. Grow three talent trees, hoard enchanted gear, slay a boss every five floors, and raid for treasure.</p>
  <div class="row" style="justify-content:center"><button class="btn" id="tContinue">Continue</button><button class="btn alt" id="tNew">New game</button></div>
  <div class="cloud cloudT mu" style="justify-content:center;margin-top:12px;font-size:14px"><i></i><span></span></div>
  <button class="btn alt hide" id="tSync" style="margin:10px 6px 0 0;min-height:40px;font-size:15px">Sync now</button><button class="btn alt" id="tImport" style="margin-top:10px;min-height:40px;font-size:15px">Paste a save code</button>
@@ -271,8 +278,9 @@ function sfx(k){if(muted)return;try{if(!AC)AC=new(window.AudioContext||window.we
 
 /* ===================== UPDATE NOTES ===================== */
 // Bump GAME_VERSION and add a CHANGELOG entry with every update so players see what changed.
-const GAME_VERSION='1.38';
+const GAME_VERSION='2.0';
 const CHANGELOG=[
+ ['2.0','Dec 23',['Gloomdelve is now in 3D! Every hero, enemy, boss, pet and spell has a 3D version.','All 10 zones are rebuilt as torch-lit stone dungeons, each with its own look: glowing lava, ice crystals, giant mushrooms, brass gears and more.','Your weapon, offhand and armor show on your hero. Higher rarities add glow, crystals and wings of light.','Iron gates drop when a fight starts and open when the room is clear.','The Gear page shows your hero turning in the gear you are wearing.','The game picks a sharpness that suits your phone. If it still runs slowly, turn on Low-power mode or turn off 3D graphics in Settings to go back to the 2D view.','Your saves, heroes and items are unchanged.']],
  ['1.38','Dec 5',['Talents now change as you rank them up: rank pips fill in under each icon, and the frame turns bronze, then silver, then glowing gold when a talent is maxed. Unlearned talents show greyed out.','Ranking up a talent flashes the icon, and your skill buttons show their rank too.','The talent screen also shows what each talent does at your current rank and what the next rank gives.','Every spell rank now counts: Battle Roar and Primal Roar weaken enemies longer, Smoke Bomb hides you longer and Blink goes farther with each rank.']],
  ['1.37','Dec 5',['Life steal is now a quarter as strong everywhere: gear, affixes, talents, the Vampirism blessing, the Vampiric enchantment and the Monk\'s built-in bonus. Gear you already own has been adjusted to match.']],
  ['1.36','Dec 4',['Every weapon and offhand now has its own icon that matches its name: a Morning Star looks spiked, a Warhammer is a hammer, Grimoires look sinister and Tower Shields are tall.','Eagle Signet, Quicksilver Band, Onyx Ring and Shadow Cloak got icons that fit their names too.','The Endless Rift now has a finish line: reach 10 floors deeper to conquer it and earn a Legendary. You can conquer it once per day.','The Daily Trial stays locked after your one attempt for the day, even if you reload.']],
@@ -1201,7 +1209,7 @@ function enterRoom(room,from){const R=RUN,p=R.p;collectAll();R.vacuum=false;R.ro
  R.ents=[];R.eb=[];R.pb=[];R.zones=[];R.ezones=[];R.allies=R.allies.filter(a=>a.perm);R.shopLock=R.altLock=false;R.fx=[];R.spin=null;p.stand=false;p.phx=false;
  const mx=RPW/2,my=RPH/2;if(from==='w'){p.x=RPW-TS*1.6;p.y=my}else if(from==='e'){p.x=TS*1.6;p.y=my}else if(from==='n'){p.x=mx;p.y=RPH-TS*1.4}else if(from==='s'){p.x=mx;p.y=TS*1.8}else{p.x=mx;p.y=my+TS*2}
  for(const a of R.allies){a.x=p.x;a.y=p.y}
- if(!room.canvas)room.canvas=renderRoom(room,R.floor);room.locked=false;R.wave=0;
+ if(!room.canvas&&!g3On())room.canvas=renderRoom(room,R.floor);room.locked=false;R.wave=0;
  if(S.pet&&PETS[S.pet.kind]&&!R.allies.some(a=>a.k==='pet'))R.allies.push({k:'pet',kind:S.pet.kind,x:p.x-10,y:p.y,r:4,t:1e9,perm:1,cd:0,face:0,walk:0});
  if(ST.flags.has('alpha')&&hero().tree.wolf&&!R.allies.some(a=>a.k==='wolf'&&a.perm))summon('wolf',hero().tree.wolf,true);
  if(ST.flags.has('set_wild')&&!R.allies.some(a=>a.k==='hawk'&&a.perm))R.allies.push({k:'hawk',x:p.x,y:p.y-20,t:1e9,perm:1,dmg:ST.power*ST.skillM*ST.petM*.8,cd:0,tx:p.x,ty:p.y,face:0});
@@ -1597,10 +1605,26 @@ let fading=0,fadeCb=null;function fade(cb){fading=.001;fadeCb=cb}
 let CW=0,CH=0,DPR=1,time=0,lo=mkCanvas(2,2),lctx=lo.getContext('2d'),lite=mkCanvas(2,2),litx=lite.getContext('2d'),K=3,camX=0,camY=0,cam={x:RPW/2,y:RPH/2};
 const lightSpr=(()=>{const c=mkCanvas(64,64),g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.55,'rgba(0,0,0,.7)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return c})();
 const glowCache=new Map();function glowSpr(col){let c=glowCache.get(col);if(c)return c;c=mkCanvas(32,32);const g=c.getContext('2d'),gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,`rgba(${col},.55)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(0,0,32,32);glowCache.set(col,c);return c}
-function resize(){DPR=SET.lowfx?1:Math.min(2,devicePixelRatio||1);CW=innerWidth;CH=innerHeight;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR)}
-function render(dt){const c=ctx;c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.fillStyle='#000';c.fillRect(0,0,cv.width,cv.height);
+// 3D view. It loads on its own after the game starts; until then, or if the device can't run it, the 2D view is used.
+let G3=null,g3Load=0;const g3Can=()=>typeof WebGL2RenderingContext!=='undefined'&&!!$('c3'),g3On=()=>!!G3&&SET.g3!==false&&!G3.lost;
+function g3Start(){if(G3||g3Load||SET.g3===false||!g3Can())return;g3Load=1;$('g3l').classList.remove('hide');
+ import('./3d/game3d.js?v='+GAME_VERSION).then(m=>m.create($('c3'),{RAR,RELICS,WK,MATS,GEMS,biome,itemIcon,SET,S:()=>S,ST:()=>ST,hero:()=>hero()})).then(g=>{G3=g;resize();if(!RUN&&!$('hub').classList.contains('hide'))renderHub()}).catch(e=>{console.warn('3D view unavailable',e);g3Load=2}).then(()=>$('g3l').classList.add('hide'))}
+function resize(){DPR=SET.lowfx?1:Math.min(2,devicePixelRatio||1);CW=innerWidth;CH=innerHeight;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);if(G3)G3.size(CW,CH,SET.lowfx)}
+let hubSkip=0;function dollEl(){const d=$('doll');return d&&d.isConnected&&!$('hub').classList.contains('hide')?d:null}
+// Text, bars and screen effects drawn over the 3D view.
+function render3(c,dt){const R=RUN,p=R.p;G3.play(R,time,dt,paused);G3.tune(dt);c.setTransform(DPR,0,0,DPR,0,0);
+ {const vg=c.createRadialGradient(CW/2,CH*.5,Math.min(CW,CH)*.38,CW/2,CH*.5,Math.max(CW,CH)*.72);vg.addColorStop(0,'rgba(5,2,4,0)');vg.addColorStop(1,`rgba(5,2,4,${R.mods&&R.mods.dark?.92:.6})`);c.fillStyle=vg;c.fillRect(0,0,CW,CH)}
+ const big=CW>900?1.2:1;c.textAlign='center';c.lineWidth=3;c.strokeStyle='#000';
+ for(const e of R.ents){if(e.spawn>0||e.hp<=0||e.boss)continue;const tall={orc:28,archer:24,cultist:25,acolyte:26,naga:22,idol:17,garg:22,sentinel:23,gearT:17,eye:21,myconid:17}[e.type]||e.d.r*2.6,[x,y]=G3.at(e.x,e.y,tall*(e.r/e.d.r)+3);
+  if(e.hp<e.max||e.shield>0){const w=Math.max(26,e.r*4.6)*big,h=5;c.fillStyle='#120d0b';c.fillRect(x-w/2-1.5,y-1.5,w+3,h+3);c.fillStyle=e.elite?'#e8d04a':'#d04a3a';c.fillRect(x-w/2,y,Math.max(1,w*e.hp/e.max),h);if(e.shield>0){c.fillStyle='#5bb0f5';c.fillRect(x-w/2,y-4,w*Math.min(1,e.shield/(e.max*.5)),3)}}
+  if(e.elite&&e.aff){const lab={shielded:'Shielded',swift:'Swift',vampiric:'Vampiric',volatile:'Volatile',frostbound:'Frostbound',warper:'Warper'}[e.aff];if(lab){c.font='600 '+Math.round(12*big)+'px "Pixelify Sans",monospace';c.fillStyle='#e8d04a';c.strokeText(lab,x,y-8);c.fillText(lab,x,y-8)}}}
+ for(const t of R.texts){if(!SET.nums&&!t.s)continue;const a=1-t.t/.8;c.globalAlpha=Math.max(0,a);const pop=1+Math.max(0,.12-t.t)*4;c.font='700 '+Math.round(16*big*(t.c?1.45:1)*pop)+'px "Pixelify Sans",monospace';const[x,y]=G3.at(t.x,t.y+8,16+t.t*16),s=t.s||fmt(t.v)+(t.c?'!':'');c.fillStyle=t.col||(t.c?'#fbf236':'#f1e4c6');c.strokeText(s,x,y);c.fillText(s,x,y)}c.globalAlpha=1;
+ screenFx(c,R,p)}
+function render(dt){const c=ctx;c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;{const on=g3On();if(on!==render.on){render.on=on;$('c3').classList.toggle('hide',!on)}
+  if(on){c.clearRect(0,0,cv.width,cv.height);if(RUN){render3(c,dt);return}hubSkip+=dt;if(hubSkip<.03)return;try{G3.hub(S&&S.cur&&S.heroes[S.cur]?hero():null,time,hubSkip,dollEl())}finally{hubSkip=0}return}}
+ c.fillStyle='#000';c.fillRect(0,0,cv.width,cv.height);
  if(!RUN){drawCamp(c,dt);return}
- const R=RUN,p=R.p,b=biome(R.floor);
+ const R=RUN,p=R.p,b=biome(R.floor);if(!R.room.canvas)R.room.canvas=renderRoom(R.room,R.floor);
  const fit=Math.min(CW/(RPW+20),CH/(RPH+20));K=Math.max(2,Math.floor(fit));if(fit<2)K=2;
  const vw=Math.ceil(CW/K),vh=Math.ceil(CH/K);if(lo.width!==vw||lo.height!==vh){lo.width=lite.width=vw;lo.height=lite.height=vh}
  const tx=vw>=RPW?RPW/2:clamp(p.x,vw/2-6,RPW-vw/2+6),ty=vh>=RPH?RPH/2:clamp(p.y-8,vh/2-6,RPH-vh/2+6);cam.x=lerp(cam.x,tx,Math.min(1,dt*8));cam.y=lerp(cam.y,ty,Math.min(1,dt*8));
@@ -1676,6 +1700,8 @@ function render(dt){const c=ctx;c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnab
  c.setTransform(DPR,0,0,DPR,0,0);c.textAlign='center';c.font='700 '+(K>=3?16:13)+'px "Pixelify Sans",monospace';c.lineWidth=3;c.strokeStyle='#000';
  const fs=K>=3?16:13;for(const t of R.texts){if(!SET.nums&&!t.s)continue;const a=1-t.t/.8;c.globalAlpha=Math.max(0,a);const pop=1+Math.max(0,.12-t.t)*4;c.font='700 '+Math.round(fs*(t.c?1.45:1)*pop)+'px "Pixelify Sans",monospace';const sx2=(t.x-camX)*K,sy2=(t.y-camY-t.t*14)*K,s=t.s||fmt(t.v)+(t.c?'!':'');c.fillStyle=t.col||(t.c?'#fbf236':'#f1e4c6');c.strokeText(s,sx2,sy2);c.fillText(s,sx2,sy2)}c.globalAlpha=1;
  c.font='600 '+(K>=3?12:10)+'px "Pixelify Sans",monospace';for(const e of R.ents)if(e.elite&&e.aff&&e.spawn<=0&&e.hp>0){const lab={shielded:'Shielded',swift:'Swift',vampiric:'Vampiric',volatile:'Volatile',frostbound:'Frostbound',warper:'Warper'}[e.aff];if(!lab)continue;const lx=(e.x-camX)*K,ly=(e.y-e.r*2-8-camY)*K;c.fillStyle='#e8d04a';c.strokeText(lab,lx,ly);c.fillText(lab,lx,ly)}
+ screenFx(c,R,p)}
+function screenFx(c,R,p){
  if(R.hurtFlash>0){const g=c.createRadialGradient(CW/2,CH/2,Math.min(CW,CH)*.3,CW/2,CH/2,Math.max(CW,CH)*.75);g.addColorStop(0,'rgba(200,20,20,0)');g.addColorStop(1,`rgba(200,20,20,${R.hurtFlash*1.4})`);c.fillStyle=g;c.fillRect(0,0,CW,CH)}
  if(R.flash>0){c.fillStyle=`rgba(${R.flashCol||'255,255,255'},${R.flash*.6})`;c.fillRect(0,0,CW,CH)}
  if(p.hp<ST.maxHp*.3){c.fillStyle=`rgba(160,20,20,${.12+.08*Math.sin(time*6)})`;c.fillRect(0,0,CW,CH)}
@@ -1756,7 +1782,7 @@ function settingsMenu(back){const wasPaused=paused;paused=true;
  const toggle=(label,get,set)=>{const r=document.createElement('div');r.className='setrow';const t=document.createElement('span');t.textContent=label;const b=document.createElement('button');b.className='btn alt';const upd=()=>{b.textContent=get()?'On':'Off';b.classList.toggle('alt',!get())};upd();b.onclick=()=>{set(!get());upd();sfx('pick')};r.append(t,b);g.appendChild(r)};
  toggle('Sound',()=>!muted,v=>{muted=!v});slider('Music volume',()=>MUS.vol,v=>{MUS.vol=v});slider('Sound effects',()=>SET.sfx,v=>{SET.sfx=v});
  toggle('Screen shake',()=>SET.shake,v=>{SET.shake=v});toggle('Damage numbers',()=>SET.nums,v=>{SET.nums=v});{const r=document.createElement('div');r.className='setrow';const t=document.createElement('span');t.textContent="What's new (v"+GAME_VERSION+')';const b=document.createElement('button');b.className='btn alt';b.textContent='Show';b.onclick=()=>{store.set('gd-set',SET);whatsNew(null)};r.append(t,b);g.appendChild(r)}{const r=document.createElement('div');r.className='setrow';const t=document.createElement('span');t.textContent='How to play';const b=document.createElement('button');b.className='btn alt';b.textContent='Show';b.onclick=()=>{store.set('gd-set',SET);guide(0)};r.append(t,b);g.appendChild(r)}
- toggle('Low-power mode (smoother on older phones)',()=>SET.lowfx,v=>{SET.lowfx=v;SET.lowAsked=true;resize()});toggle('Tips for new players',()=>SET.tips,v=>{SET.tips=v;if(v)TIPS={}});toggle('Spell names on buttons',()=>SET.sknames!==false,v=>{SET.sknames=v;if(RUN&&hero())updHudStatic()});{const cr=document.createElement('p');cr.className='mu';cr.style.cssText='font-size:12px;margin:12px 0 0;text-align:left';cr.innerHTML='Spell, talent and item icons by <a href="https://game-icons.net" target="_blank" rel="noopener" style="color:var(--gd)">game-icons.net</a> (Lorc, Delapouite, Skoll, Sbed, Carl Olsen, Cathelineau, DarkZaitzev, Willdabeast, Lucas, Zeromancer), used under CC BY 3.0.';g.appendChild(cr)}}
+ if(g3Can())toggle('3D graphics',()=>SET.g3!==false,v=>{SET.g3=v;SET.g3Asked=true;if(v){if(g3Load===2)g3Load=0;g3Start()}});toggle('Low-power mode (smoother on older phones)',()=>SET.lowfx,v=>{SET.lowfx=v;SET.lowAsked=true;resize()});toggle('Tips for new players',()=>SET.tips,v=>{SET.tips=v;if(v)TIPS={}});toggle('Spell names on buttons',()=>SET.sknames!==false,v=>{SET.sknames=v;if(RUN&&hero())updHudStatic()});{const cr=document.createElement('p');cr.className='mu';cr.style.cssText='font-size:12px;margin:12px 0 0;text-align:left';cr.innerHTML='Spell, talent and item icons by <a href="https://game-icons.net" target="_blank" rel="noopener" style="color:var(--gd)">game-icons.net</a> (Lorc, Delapouite, Skoll, Sbed, Carl Olsen, Cathelineau, DarkZaitzev, Willdabeast, Lucas, Zeromancer), used under CC BY 3.0.';g.appendChild(cr)}}
 // Mid-run character sheet: live stats, active effects, gear powers and this run's progress.
 function statsMenu(fromPause){if(!RUN||RUN.over)return;if(!fromPause&&!$('modal').classList.contains('hide'))return;paused=true;const R=RUN,s0=ST,H=hero();
  modal(CLASSES[H.cls].n+' · LV '+H.lvl,'<div class="stats" id="sxS" style="text-align:left"></div><div id="sxB" style="text-align:left;margin-top:8px"></div>',[['Resume',()=>{paused=false}],['Pause menu',()=>{paused=false;pauseMenu()},'alt']],true);
@@ -1774,7 +1800,7 @@ function coinIco(){return iconCanvas('rpgold',()=>{P(4,3,8,10,'#f2c14e');P(3,5,1
 function soulIco(){return iconCanvas('rpsoul',()=>{P(7,1,2,2,'#e0c0ff');P(5,3,6,3,'#a26cff');P(4,6,8,4,'#a26cff');P(5,10,6,3,'#7a3fd0');P(7,13,2,2,'#7a3fd0');P(6,4,2,3,'#e0c0ff')})}
 function runProfile(atEnd){const R=RUN,H=hero(),C=CLASSES[H.cls],w=el('div','rp');if(!R)return w;
  // hero + equipment
- {const box=el('div','who');const cv=mkCanvas(24,32);withCtx(cv.getContext('2d'),()=>drawHero(H.cls,12,29,0,0,0,(H.eq.weapon&&H.eq.weapon.kind)||C.wk[0]));box.appendChild(cv);
+ {const box=el('div','who');const cv=mkCanvas(24,32);withCtx(cv.getContext('2d'),()=>drawHero(H.cls,12,29,0,0,0,(H.eq.weapon&&H.eq.weapon.kind)||C.wk[0]));if(g3On()){const im=new Image();im.className='p3';im.alt='';im.src='3d/models/heroes/p_'+H.cls+'.png?v=4';im.onerror=()=>im.replaceWith(cv);box.appendChild(im)}else box.appendChild(cv);
   const r=el('div');const n=el('div','nm');n.textContent=C.n;n.style.color=C.col;const lv=el('div','lv');lv.textContent='Level '+H.lvl+((H.asc||0)?' · Rank '+H.asc:'');r.append(n,lv);
   const eq=el('div','eq');for(const sl of SLOTS){const it=H.eq[sl];if(it)eq.appendChild(rpTile(itemIcon(it),RAR[it.rar].c,0,it.name));else{const e=el('div','it empty');e.title='Empty '+sl;eq.appendChild(e)}}r.appendChild(eq);box.appendChild(r);w.appendChild(box)}
  // changes this run
@@ -1829,7 +1855,7 @@ function hubRecords(b){const r=recBag();b.appendChild(el('h2',null,'Records'));c
  const tp=el('p','mu');tp.textContent='Tap an earned achievement to wear it as your title at camp.';b.appendChild(tp);
  for(const[id,n,d,rw]of ACH){const done=S.ach.includes(id),c=el(done?'button':'div','raid');if(done){c.style.textAlign='left';if(S.title===id)c.style.borderColor='#e8b04a';c.onclick=()=>{S.title=S.title===id?null:id;toast(S.title?'Title: '+n:'Title removed','#e8b04a');renderHub()}}c.style.setProperty('--rcl',done?'#e8b04a':'#a8957c');if(!done)c.style.opacity='.6';const t=el('b');t.textContent=(done?'✓ ':'')+n;const p0=el('p');p0.textContent=d;const p1=el('p','rw');p1.textContent=done?'Earned':'Reward: '+rw+' soul gems';if(S.title===id)p1.textContent='Worn as your title';c.append(t,p0,p1);g.appendChild(c)}b.appendChild(g)}
 function hubHero(b){const H=S.cur?hero():null;b.appendChild(el('h2',null,'Heroes'));b.appendChild(el('p','mu','Each hero levels separately. Gold, soul gems, scraps and the stash are shared.'));
- const g=el('div','classes');for(const[k,C]of Object.entries(CLASSES)){const h=S.heroes[k],c=el('button','cls'+(S.cur===k?' on':''));c.appendChild(portrait(k));const n=el('b');n.textContent=C.n;n.style.color=C.col;c.appendChild(n);c.appendChild(el('small',null,h?'Level '+h.lvl+' · deepest floor '+h.deepest:C.d));
+ const g=el('div','classes');for(const[k,C]of Object.entries(CLASSES)){const h=S.heroes[k],c=el('button','cls'+(S.cur===k?' on':''));{if(g3Can()&&SET.g3!==false){const im=new Image();im.className='p3';im.alt='';im.src='3d/models/heroes/p_'+k+'.png?v=4';im.onerror=()=>im.replaceWith(portrait(k));c.appendChild(im)}else c.appendChild(portrait(k))}const n=el('b');n.textContent=C.n;n.style.color=C.col;c.appendChild(n);c.appendChild(el('small',null,h?'Level '+h.lvl+' · deepest floor '+h.deepest:C.d));
   c.onclick=()=>{const first=!Object.keys(S.heroes).length;if(!S.heroes[k])S.heroes[k]=newHero(k);S.cur=k;selItem=null;startFloor=hero().ckpt;renderHub();if(first&&!store.get('gd-guide',0))modal('New here?','Want a quick guide to how Gloomdelve works? It takes about a minute. You can open it any time from Settings.',[['Show me',()=>guide(0)],['Skip',()=>store.set('gd-guide',1),'alt']])};g.appendChild(c)}b.appendChild(g);if(!H)return;
  const gg=el('div','grid2');gg.style.marginTop='14px';const Lc=el('div');Lc.appendChild(el('h2',null,'Attributes'));Lc.appendChild(el('p','mu',H.ap?`${H.ap} point${H.ap>1?'s':''} to spend. You get 3 per level.`:'You get 3 points per level.'+(H.lvl>30?' Past level 30 every level is a Paragon level: +1% damage and health.':'')));
  for(const[k,n,d]of[['mig','Might','+3% damage'],['fin','Finesse','+2% attack speed, +0.5% crit chance'],['vit','Vitality','+12 health, +1.5 armor'],['wis','Wisdom','+3% skill damage, +1% cooldown reduction']]){const r=el('div','card attr');r.innerHTML=`<div><b>${n}</b><small>${d}</small></div><span class="v">${H.attr[k]}</span>`;const pb=el('button','plus','+');pb.disabled=!H.ap;pb.setAttribute('aria-label','Add '+n);pb.onclick=()=>{H.attr[k]++;H.ap--;renderHub()};r.appendChild(pb);Lc.appendChild(r)}
@@ -1880,7 +1906,7 @@ function itemDetail(it,host,actions){const R=RAR[it.rar],d=el('div','det');d.sty
    for(const[lab,k,pc]of[['Damage','power'],['Max health','maxHp'],['Armor','arm'],['Attacks / s','rate'],['Crit chance','critC',1],['Block','block',1],['Skill damage','skillM',1]]){const a0=before[k],a1=after[k];if(Math.abs(a1-a0)<(pc?.001:.05))continue;any=true;const f=v=>pc?(k==='skillM'?Math.round((v-1)*100)+'%':Math.round(v*100)+'%'):k==='rate'?v.toFixed(2):fmt(v);const r0=el('div',a1>a0?'up':'dn');r0.textContent=lab+': '+f(a0)+' → '+f(a1);box.appendChild(r0)}
    if(!any){const r0=el('div','mu');r0.textContent='No change to your main stats.';box.appendChild(r0)}d.appendChild(box)}}
  const row=el('div','row');row.style.marginTop='8px';for(const[l,fn,cls]of actions){const bt=el('button','btn'+(cls?' '+cls:''));bt.textContent=l;bt.onclick=fn;row.appendChild(bt)}d.appendChild(row);host.appendChild(d)}
-function hubGear(b){const H=hero();b.appendChild(el('h2',null,'Equipped'));const sl=el('div','slots');for(const s of SLOTS){const w=el('div','slot');w.appendChild(itemTile(H.eq[s],()=>{selItem=H.eq[s];renderHub()}));w.appendChild(el('small',null,s==='offhand'?OFF[CLASSES[H.cls].off].n[0].split(' ').pop():s));sl.appendChild(w)}b.appendChild(sl);
+function hubGear(b){const H=hero();if(g3On()){const d=document.createElement('canvas');d.id='doll';d.className='doll';d.width=420;d.height=500;d.setAttribute('aria-label','Your hero wearing this gear');b.appendChild(d)}b.appendChild(el('h2',null,'Equipped'));const sl=el('div','slots');for(const s of SLOTS){const w=el('div','slot');w.appendChild(itemTile(H.eq[s],()=>{selItem=H.eq[s];renderHub()}));w.appendChild(el('small',null,s==='offhand'?OFF[CLASSES[H.cls].off].n[0].split(' ').pop():s));sl.appendChild(w)}b.appendChild(sl);
  {if(!Array.isArray(H.lo))H.lo=[null,null,null];const lr=el('div','row');lr.style.cssText='margin:8px 0 0;gap:6px;flex-wrap:wrap;align-items:center';lr.appendChild(el('span','mu','Setups:'));
   for(let i=0;i<3;i++){const l=H.lo[i],g=el('div','ck');const u=el('button',loMatch(H,l)?'on':'');u.textContent=l?'Setup '+(i+1):'Empty '+(i+1);u.disabled=!l;u.title='Wear this saved gear and spell setup';u.onclick=()=>loUse(i);const sv=el('button');sv.textContent='Save';sv.title='Save what you are wearing now (gear and spell slots) as setup '+(i+1);sv.onclick=()=>l?modal('Replace setup '+(i+1)+'?','Save what you are wearing now over this setup.',[['Save',()=>loSave(i)],['Cancel',()=>{},'alt']]):loSave(i);g.append(u,sv);lr.appendChild(g)}
   b.appendChild(lr);const hint=el('p','mu');hint.style.cssText='margin:4px 0 0;font-size:.85em';hint.textContent='Save your gear and spell slots as a setup, like one for bosses and one for farming. Items in a setup are skipped by "Salvage all".';b.appendChild(hint)}
@@ -2134,15 +2160,16 @@ function hubSave(b){b.appendChild(el('h2',null,'Save and sync'));const st=el('di
 let last=performance.now();
 const perf={n:0,sum:0};
 function frame(now){requestAnimationFrame(frame);const rawDt=(now-last)/1000,dt=Math.min(.05,rawDt);last=now;time+=dt;
+ if(RUN&&!paused&&!document.hidden&&SET.lowfx&&g3On()&&!SET.g3Asked&&rawDt<.5){perf.n++;perf.sum+=rawDt;if(perf.n>=300){const fps=perf.n/perf.sum;perf.n=perf.sum=0;if(fps<24){SET.g3Asked=true;SET.g3=false;store.set('gd-set',SET);toast('Switched to the 2D view for smoother play (change it in Settings)','#e8b04a')}}}
  if(RUN&&!paused&&!document.hidden&&!SET.lowfx&&!SET.lowAsked&&rawDt<.5){perf.n++;perf.sum+=rawDt;if(perf.n>=240){const fps=perf.n/perf.sum;perf.n=perf.sum=0;if(fps<40){SET.lowfx=true;SET.lowAsked=true;store.set('gd-set',SET);resize();toast('Low-power mode on for smoother play (change it in Settings)','#e8b04a')}}}
- if(RUN){mouse.wx=mouse.x/K+camX;mouse.wy=mouse.y/K+camY;
+ if(RUN){if(g3On())[mouse.wx,mouse.wy]=G3.pick(mouse.x,mouse.y);else{mouse.wx=mouse.x/K+camX;mouse.wy=mouse.y/K+camY}
   if(fading>0){fading+=dt*3;if(fading>=1&&fadeCb){const f=fadeCb;fadeCb=null;f()}if(fading>=2)fading=0}
   try{pollPad()}catch(e){}
   if(!paused&&fading===0){const n=Math.ceil(dt/(1/120));for(let i=0;i<n&&RUN&&!RUN.over;i++)update(dt/n)}
   if(RUN){for(const f of RUN.fx)f.t+=dt;RUN.fx=RUN.fx.filter(f=>f.t<f.dur);for(const q of RUN.parts){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.g)q.vy+=120*dt;q.vx*=.95}RUN.parts=RUN.parts.filter(q=>q.t<q.dur);for(const t of RUN.texts)t.t+=dt;RUN.texts=RUN.texts.filter(t=>t.t<.8);updHud()}}
  if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').style.opacity=0}if(hintT>0){hintT-=dt;if(hintT<=0)$('hint').classList.add('hide')}
  render(dt);try{musicTick()}catch(e){}}
-addEventListener('resize',resize);resize();
+addEventListener('resize',resize);resize();setTimeout(g3Start,50);
 if(S){try{S=cleanSave(S)}catch(e){console.error('save cleanup failed',e)}}
 if(!S||!S.heroes){S=null;$('tContinue').classList.add('hide');$('tNew').textContent='Begin';$('tNew').className='btn'}
 const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
@@ -2150,7 +2177,7 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone&&!/claude\.ai|claud
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window&&!/claude\.ai|claudeusercontent/.test(location.host))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 cloudInit();setTimeout(()=>{try{whatsNewOnStart()}catch(e){}},900);setTimeout(checkUpdate,8000);setInterval(checkUpdate,10*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 requestAnimationFrame(frame);
-window.__GD={rankText,itemIcon,itemIcon2,itemVar,nextFloor,finishRaid,get RIFT_GOAL(){return RIFT_GOAL},RAR,RELICS,ensureStats,needStats,makeUnique,skillIcon,convertLegacy,legacyPrompt,reflectShot,get CLASSES(){return CLASSES},rollRar,combine,combGroups,makeRelic,dropRelic,cleanSave,cleanItem,doSkill,summon,killE,hurt,calcStats,dailyCalc,scoreCode,readScore,compareScores,startRaid,guide,loSave,loUse,loMatch,dropItem,fadeM,xpBoost,deathRecap,hurtP,endRun,buffList,spawnEnemy,whatsNew,whatsNewOnStart,checkUpdate,GAME_VERSION,statsMenu,runSnap,getSnap,resumeRun,bankSnap,offerResume,navMove,tabStep,navBack,navCur,get tab(){return tab},makeUnique,get UNIQ(){return UNIQ},useKey,looksLikeKey,pollPad,pad,equipBest,audioUnlock,musicTick,get MUS(){return MUS},render,updHud,drawMini,enterRoom,loadFloor,fadeNow(){if(fadeCb){const f=fadeCb;fadeCb=null;fading=0;f()}},get S(){return S},set S(v){S=v},get RUN(){return RUN},blankSave,newHero,newRun,update,startDescent,startRaid,showHub,calcStats,makeItem,keys,joy,cast,dash,get ST(){return ST},setPaused(v){paused=v},renderHub,save,xpNeed,TREES,NODE,hero,doSkill,drink,POWERS,SETS,genFloor,cleanSave,encodeSave,decodeSave,CL,cloudPull,cloudPush,ghConnect,ghDisconnect,get GH(){return GH}};
+window.__GD={get G3(){return G3},EN,BOSS,SET,enterRoom,spawnEnemy,spawnBoss,get S(){return S},set S(v){S=v},rankText,itemIcon,itemIcon2,itemVar,nextFloor,finishRaid,get RIFT_GOAL(){return RIFT_GOAL},RAR,RELICS,ensureStats,needStats,makeUnique,skillIcon,convertLegacy,legacyPrompt,reflectShot,get CLASSES(){return CLASSES},rollRar,combine,combGroups,makeRelic,dropRelic,cleanSave,cleanItem,doSkill,summon,killE,hurt,calcStats,dailyCalc,scoreCode,readScore,compareScores,startRaid,guide,loSave,loUse,loMatch,dropItem,fadeM,xpBoost,deathRecap,hurtP,endRun,buffList,spawnEnemy,whatsNew,whatsNewOnStart,checkUpdate,GAME_VERSION,statsMenu,runSnap,getSnap,resumeRun,bankSnap,offerResume,navMove,tabStep,navBack,navCur,get tab(){return tab},makeUnique,get UNIQ(){return UNIQ},useKey,looksLikeKey,pollPad,pad,equipBest,audioUnlock,musicTick,get MUS(){return MUS},render,updHud,drawMini,enterRoom,loadFloor,fadeNow(){if(fadeCb){const f=fadeCb;fadeCb=null;fading=0;f()}},get S(){return S},set S(v){S=v},get RUN(){return RUN},blankSave,newHero,newRun,update,startDescent,startRaid,showHub,calcStats,makeItem,keys,joy,cast,dash,get ST(){return ST},setPaused(v){paused=v},renderHub,save,xpNeed,TREES,NODE,hero,doSkill,drink,POWERS,SETS,genFloor,cleanSave,encodeSave,decodeSave,CL,cloudPull,cloudPush,ghConnect,ghDisconnect,get GH(){return GH}};
 }
 </script>
 </body></html>
