@@ -92,23 +92,41 @@ void main(){vec3 n=normalize(vN),b;
  const F1=new THREE.InstancedMesh(flameG,flameM(),MF),F2=new THREE.InstancedMesh(flameG,flameM(1),MF),F3=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),haloM(2.3,.42),MF);for(const m of[F1,F2,F3]){m.frustumCulled=false;m.matrixAutoUpdate=false;hold.add(m)}
  function scatter(rr,Z,free,acc){const spot=()=>{for(let i=0;i<40;i++){const e=rr(),x=e<.65?(rr()<.5?-1:1)*(W2-.4-rr()*rr()*3.4):(rr()*2-1)*W2,z=(rr()*2-1)*(H2-.3);if(free(x,z))return[x,z]}return[-W2+.6,-H2+.6]},kind=Z.x;
   if(kind==='bones')for(let i=0;i<7*(Z.n||1);i++){const[x,z]=spot();add('ball',x,.13,z,.30,.27,.32,'#e8dcc0');for(const s of[-1,1])add('ball',x+s*.06,.15,z+.14,.07,.08,.05,'#1a1410');for(let k=0;k<3;k++)add('cyl',x+rr()-.5,.06,z+rr()-.5,.07,.42,.07,'#d8c8a4',{rx:1.57,rz:rr()*3})}
-  if(kind==='puddle')for(let i=0;i<7;i++){let[x,z]=spot();x=Math.round(x/T)*T;z=Math.round(z/T)*T;for(let k=0;k<3;k++){if(free(x,z)){add('box',x,.012,z,T,.03,T,Z.pc);add('box',x-.35,.03,z-.4,.55,.012,.11,'#8fb8b0');add('box',x+.3,.03,z+.35,.33,.012,.11,'#6f9a94')}rr()<.5?x+=T:z+=T}}
-  if(kind==='lava')for(let i=0;i<9;i++){let[x,z]=spot(),a=rr()*6;for(let k=0;k<5;k++){add('box',x,.03,z,.5,.04,.12+rr()*.1,k%2?'#ffb040':'#ff6a1a',{glow:1,ry:-a});add('box',x,.022,z,.62,.04,.34,'#7a2208',{glow:1,ry:-a});x+=Math.cos(a)*.45;z+=Math.sin(a)*.45;a+=(rr()-.5)*1.4}}
-  if(kind==='ice'){for(let i=0;i<10;i++){const[x,z]=spot();for(let k=0;k<4;k++)add('cone',x+(rr()-.5)*.6,0,z+(rr()-.5)*.5,.26,.4+rr()*1.0,.26,k%2?'#c8f4ff':'#7ad4f4',{rx:(rr()-.5)*.6,rz:(rr()-.5)*.6})}for(let i=0;i<12;i++){let[x,z]=spot();x=Math.round(x/T)*T;z=Math.round(z/T)*T;for(let k=0;k<2;k++){if(free(x,z))add('box',x,.03,z,T,.12,T,'#dcecf4');rr()<.5?x+=T:z+=T}}}
+  if(kind==='ice'){for(let i=0;i<10;i++){const[x,z]=spot();for(let k=0;k<4;k++)add('cone',x+(rr()-.5)*.6,0,z+(rr()-.5)*.5,.26,.4+rr()*1.0,.26,k%2?'#c8f4ff':'#7ad4f4',{rx:(rr()-.5)*.6,rz:(rr()-.5)*.6})}}
   if(kind==='shroom')for(let i=0;i<15;i++){const[x,z]=spot(),s=.5+rr()*.9,c=['#ff8ad0','#5fe0f4','#ffa050'][i%3];add('cyl',x,s*.28,z,s*.22,s*.56,s*.22,'#f0dcc4');add('ball',x,s*.6,z,s*.95,s*.5,s*.95,c,i%3===1?{glow:1}:{});for(const k of[0,2,4])add('ball',x+Math.sin(k)*s*.28,s*.76,z+Math.cos(k)*s*.28,s*.16,s*.1,s*.16,'#fff8f0')}
   if(kind==='void')for(let i=0;i<14;i++){const[x,z]=spot(),h=.5+rr()*1.3;add('cone',x,0,z,.3,h,.3,'#4a3a90',{rz:(rr()-.5)*.5});add('cone',x+.2,0,z+.1,.16,h*.6,.16,'#c08aff',{glow:1,rz:-.3});if(i%2)add('box',x+.3,1.2+rr(),z,.12,.12,.12,'#d8b0ff',{glow:1,rx:rr()*3,ry:rr()*3})}
   if(kind==='gear')for(let i=0;i<11;i++){const[x,z]=spot(),s=.8+rr()*1.1,c=i%2?'#c89a48':'#8a6a34';add('tor',x,.08,z,s,s,s*.7,c,{rx:1.57});for(let k=0;k<8;k++)add('box',x+Math.sin(k*.785)*s*.62,.08,z+Math.cos(k*.785)*s*.62,s*.17,.13,s*.17,c,{ry:k*.785})}
   if(kind==='altar')for(let i=0;i<12;i++){const[x,z]=spot();for(let k=0;k<3;k++){const h=.2+rr()*.35,a=x+(rr()-.5)*.5,b=z+(rr()-.5)*.5;add('cyl',a,h/2,b,.13,h,.13,'#e8dcc8');add('ball',a,h+.09,b,.08,.17,.08,'#ffb040',{glow:1})}}
  }
+ // ---- pools: sunken liquid with moving pixels, drawn as one batch. aE says which sides touch the stone rim.
+ const LQ={sludge:['#1d3010','#33561a','#5a8a22','#a4d844'],lava:['#3a120a','#b8340c','#ff7a1a','#ffd45a'],ice:['#7fb2d0','#9ccbe2','#bfe4f4','#ffffff'],water:['#0f3f4e','#1a6273','#2c8a98','#9fe6e0']},pg=new THREE.PlaneGeometry(T,T);pg.rotateX(-Math.PI/2);
+ const pe=new THREE.InstancedBufferAttribute(new Float32Array(28*4),4);pg.setAttribute('aE',pe);const pu={uTime:uni.uTime,uHero:uni.uHero,uHeroC:uni.uHeroC,uC:{value:[0,1,2,3].map(()=>new THREE.Vector3())},uK:{value:0}};
+ const poolM=new THREE.InstancedMesh(pg,new THREE.ShaderMaterial({uniforms:pu,vertexShader:`attribute vec4 aE;varying vec4 vE;varying vec3 vP;varying vec2 vQ;void main(){vE=aE;vQ=uv;vec4 p=modelMatrix*instanceMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+  fragmentShader:`uniform float uTime,uK;uniform vec3 uC[4];uniform vec4 uHero;uniform vec3 uHeroC;varying vec4 vE;varying vec3 vP;varying vec2 vQ;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.55);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+void main(){vec2 px=floor(vP.xz*${(16/T).toFixed(4)}+.01),q=floor(vQ*16.);float t=floor(uTime*8.)/8.,v;
+ if(uK<.5){v=n(px*vec2(.13,.24)+vec2(t*.35,t*.12))*.62+n(px*vec2(.3,.5)-vec2(t*.5,0.))*.38;v=v<.30?0.:v<.50?1.:v<.66?2.:3.;}
+ else if(uK<1.5){v=n(px*.2+vec2(t*.16,-t*.1))*.65+n(px*.42-vec2(t*.2,t*.13))*.35;v=v<.40?0.:v<.52?1.:v<.66?2.:3.;}
+ else if(uK<2.5){v=n(px*.16)*.7+h(px)*.12;float s=mod(px.x+px.y*2.+floor(n(px*.08)*9.),23.);v=v<.30?0.:v<.55?1.:2.;if(s<1.5)v=3.;}
+ else{v=n(px*.17+vec2(t*.12,t*.07))*.7+n(px*.4)*.3;v=v<.32?0.:v<.52?1.:v<.68?2.:3.;}
+ float e=max(max(step(q.x,1.)*vE.x,step(14.,q.x)*vE.y),max(step(14.,q.y)*vE.z,step(q.y,1.)*vE.w));
+ if(e>.5)v=uK>.5&&uK<1.5?1.:uK>1.5&&uK<2.5?3.:max(v,2.);
+ vec3 c=v<.5?uC[0]:v<1.5?uC[1]:v<2.5?uC[2]:uC[3];vec3 d=uHero.xyz-vP;float a=clamp(1.-dot(d,d)/(uHero.w*uHero.w),0.,1.);
+ if(uK<.5||uK>1.5)c*=.95+.35*a+uHeroC*a*a*.12;else c*=1.15;gl_FragColor=vec4(c,1.);
+ #include <colorspace_fragment>
+}`}),28);poolM.frustumCulled=false;poolM.count=0;hold.add(poolM);
+ function setPools(room){const L=room.pools||[],k=room.poolKind;poolM.count=Math.min(28,L.length);if(!L.length||!k){poolM.count=0;return}const has=(x,y)=>L.some(q=>q[0]===x&&q[1]===y)?0:1;pu.uK.value=['water','lava','ice','sludge'].indexOf(k);LQ[k].forEach((c,i)=>{cT.set(c);pu.uC.value[i].set(cT.r,cT.g,cT.b)});
+  L.slice(0,28).forEach(([x,y],i)=>{o3.position.set((x-9)*T,k==='ice'?.02:-.20,(y-6)*T);o3.rotation.set(0,0,0);o3.scale.setScalar(1);o3.updateMatrix();poolM.setMatrixAt(i,o3.matrix);pe.setXYZW(i,has(x-1,y),has(x+1,y),has(x,y-1),has(x,y+1))});poolM.instanceMatrix.needsUpdate=true;pe.needsUpdate=true}
  let cur=null,gy=-3.6,sh=.1;
  function enter(room,f,b){cur=room;const z0=zoneOf(f),Z=ZONE[z0],D=room.doors,Tl=room.tiles,at=(x,y)=>x<0||y<0||x>=RW||y>=RH?1:Tl[y*RW+x],rr=rng((room.gx*73+room.gy*191+f*7919)%100000+7);for(let i=0;i<5;i++)rr();
-  for(const k of['n','w','e','s'])gates[k].visible=!!D[k];
+  const wet=new Set((room.pools||[]).map(q=>q[0]+q[1]*32)),sunk=room.poolKind==='ice'?new Set():wet;setPools(room);for(const k of['n','w','e','s'])gates[k].visible=!!D[k];
   uni.uTone.value.copy(lift(b.wall,.62,.40));uni.uM1.value.set(Z.m[0]);uni.uM2.value.set(Z.m[1]);uni.uTorch.value.set('rgb('+b.light+')').lerp(cT.set('#ffb060'),.45);
   for(const k in PR)PR[k].count=0;const extra=[];grid.fill(0);qn=0;
   const n1=(x,z)=>{const v=Math.sin(x*12.9+z*78.2+room.gx*3.1+room.gy*5.7+f)*43758.5;return v-Math.floor(v)},soft=(x,z)=>Math.sin(x*.62+room.gx*2.1)*Math.cos(z*.71+room.gy*1.7+f);
   const lane=(x,z)=>(Math.abs(x-9)<=1&&(z<6&&D.n||z>6&&D.s||Math.abs(z-6)<=1))||(Math.abs(z-6)<=1&&(x<9&&D.w||x>9&&D.e));
   // floor: tidy tiles along the paths between doors, cobble elsewhere, moss in the damp corners
-  for(let z=-3;z<GZ-3;z++)for(let x=-3;x<GX-3;x++){const inn=x>0&&z>0&&x<RW-1&&z<RH-1,door=Math.abs(x-9)<=1&&(z<=0&&D.n||z>=RH-1&&D.s)||Math.abs(z-6)<=1&&(x<=0&&D.w||x>=RW-1&&D.e);if(!inn&&!door)continue;const q=n1(x,z),w=soft(x,z);setB(x,-1,z,x===9&&z===6?5:lane(x,z)?(w>.55?11:q<.22?10:9):w>.5?1:w<-.66?7:q<.10?6:q<.15?1:0)}
+  for(let z=-3;z<GZ-3;z++)for(let x=-3;x<GX-3;x++){if(sunk.has(x+z*32))continue;const inn=x>0&&z>0&&x<RW-1&&z<RH-1,door=Math.abs(x-9)<=1&&(z<=0&&D.n||z>=RH-1&&D.s)||Math.abs(z-6)<=1&&(x<=0&&D.w||x>=RW-1&&D.e);if(!inn&&!door)continue;const q=n1(x,z),w=soft(x,z);setB(x,-1,z,x===9&&z===6?5:lane(x,z)?(w>.55?11:q<.22?10:9):w>.5?1:w<-.66?7:q<.10?6:q<.15?1:0)}
   // walls: stepped rows of bricks, taller toward the back
   const wt=(x,y,z)=>{const q=n1(x*3+y,z*5+y*7);return y===0&&q<.34||q<.10?4:q<.24?3:q<.29?6:2};
   const col=(x,z,h)=>{for(let y=-1;y<h;y++)setB(x,y,z,y===h-1&&n1(x,z+9)<.4?(n1(x+4,z)<.5?1:0):wt(x,y,z))};
@@ -125,15 +143,15 @@ void main(){vec3 n=normalize(vN),b;
   for(const x of[-W2*.62,W2*.62]){box(x,0,-H2+.18,1.15,T*2,.5,2,.7);box(x,T*2,-H2+.12,1.4,.28,.8,8)}for(const s of[-1,1])for(const z of[-H2*.55,H2*.55]){box(s*(W2-.18),0,z,.5,T*1.7,1.15,2,.7);box(s*(W2-.12),T*1.7,z,.8,.28,1.4,8)}
   // vines on the walls, sprouts on the floor
   for(let i=0;i<26;i++){const k=i%3,y=Math.floor(rr()*2)+(rr()<.5?0:1);if(k===0){const x=1+Math.floor(rr()*17);if(D.n&&Math.abs(x-9)<=1||!solid(x,y,0))continue;const a=(x-9.5)*T,c=y*T,z=-H2+.03;plane([[a,c,z],[a+T,c,z],[a+T,c+T,z],[a,c+T,z]],[0,0,1],12,.86,rr())}else{const s=k===1?-1:1,z=1+Math.floor(rr()*11);if(D[s<0?'w':'e']&&Math.abs(z-6)<=1||!solid(s<0?0:RW-1,y,z))continue;const x=s*(W2-.03),a=(z-6.5)*T,c=y*T;s<0?plane([[x,c,a+T],[x,c,a],[x,c+T,a],[x,c+T,a+T]].reverse().map((p,j,A)=>A[[3,2,1,0][j]]),[1,0,0],12,.74,rr()):plane([[x,c,a],[x,c,a+T],[x,c+T,a+T],[x,c+T,a]],[-1,0,0],12,.74,rr())}}
-  for(let i=0;i<46;i++){const e=rr()<.75,x=e?(rr()<.5?-1:1)*(W2-.4-rr()*rr()*4):(rr()*2-1)*(W2-.5),z=e?(rr()*2-1)*(H2-.5):-H2+.5+rr()*2;if(at(Math.floor(x/T+9.5),Math.floor(z/T+6.5))!==0||lane(Math.floor(x/T+9.5),Math.floor(z/T+6.5)))continue;const h=.45+rr()*.5,w=h*.5,t=rr()<.5?13:14,v=rr();for(const[a,b]of[[1,1],[1,-1]])plane([[x-w*a,0,z-w*b],[x+w*a,0,z+w*b],[x+w*a,h,z+w*b],[x-w*a,h,z-w*b]],[0,1,0],t,1,v)}
+  for(let i=0;i<46;i++){const e=rr()<.75,x=e?(rr()<.5?-1:1)*(W2-.4-rr()*rr()*4):(rr()*2-1)*(W2-.5),z=e?(rr()*2-1)*(H2-.5):-H2+.5+rr()*2;if(at(Math.floor(x/T+9.5),Math.floor(z/T+6.5))!==0||wet.has(Math.floor(x/T+9.5)+32*Math.floor(z/T+6.5))||lane(Math.floor(x/T+9.5),Math.floor(z/T+6.5)))continue;const h=.45+rr()*.5,w=h*.5,t=rr()<.5?13:14,v=rr();for(const[a,b]of[[1,1],[1,-1]])plane([[x-w*a,0,z-w*b],[x+w*a,0,z+w*b],[x+w*a,h,z+w*b],[x-w*a,h,z-w*b]],[0,1,0],t,1,v)}
   const cnt=qn*4;vg.setDrawRange(0,qn*6);for(const k in vb){const A=vg.attributes[k];A.clearUpdateRanges();A.addUpdateRange(0,cnt*A.itemSize);A.needsUpdate=true}
   for(const s of[-1,1]){add('cyl',s*(W2-.7),.42,H2-.4,.22,.84,.22,'#3a3640');add('cyl',s*(W2-.7),.95,H2-.4,1.0,.34,1.0,'#3a3640')}
   if(z0===9||room.type==='boss')for(const x of NX){add('box',x+1.0,2.1,-H2+.05,.95,2.1,.06,b.acc);add('box',x+1.0,2.2,-H2+.09,.45,.45,.05,'#c89a48',{rz:.785});add('box',x+1.0,3.2,-H2+.08,1.15,.12,.12,'#6a4a30')}
-  const free=(x,z)=>at(Math.floor(x/T+9.5),Math.floor(z/T+6.5))===0&&Math.hypot(x,z)>3.2;scatter(rr,Z,free,b.acc);for(const s of statues)s.visible=room.type==='start'||room.type==='boss';
+  const free=(x,z)=>at(Math.floor(x/T+9.5),Math.floor(z/T+6.5))===0&&!wet.has(Math.floor(x/T+9.5)+32*Math.floor(z/T+6.5))&&Math.hypot(x,z)>3.2;scatter(rr,Z,free,b.acc);for(const s of statues)s.visible=room.type==='start'||room.type==='boss';
   for(const k in PR){const m=PR[k];m.visible=m.count>0;if(m.count){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}}
   const nF=Math.min(MF,torch.length);for(let i=0;i<nF;i++){const t=torch[i];o3.position.set(t.x,t.y,t.z);o3.rotation.set(0,0,0);o3.scale.setScalar(t.s);o3.updateMatrix();for(const m of[F1,F2,F3])m.setMatrixAt(i,o3.matrix)}for(const m of[F1,F2,F3]){m.count=nF;m.instanceMatrix.needsUpdate=true}
   const sp=room.spikes||[];plate.count=Math.min(8,sp.length);spk.count=plate.count*5;plate.visible=spk.visible=sp.length>0;sp.slice(0,8).forEach(([tx,ty],i)=>{o3.position.set((tx-9)*T,.02,(ty-6)*T);o3.rotation.set(0,0,0);o3.scale.set(T*.8,.06,T*.8);o3.updateMatrix();plate.setMatrixAt(i,o3.matrix)});plate.instanceMatrix.needsUpdate=true;sh=-1;gy=room.locked?.05:-3.6;return torch}
  const setSpikes=(room,h)=>{if(Math.abs(h-sh)<.004)return;sh=h;room.spikes.slice(0,8).forEach(([tx,ty],i)=>{[[0,0],[-.4,-.4],[.4,-.4],[-.4,.4],[.4,.4]].forEach(([a,b],k)=>{o3.position.set((tx-9)*T+a,0,(ty-6)*T+b);o3.rotation.set(0,0,0);o3.scale.set(.3,1.15*h,.3);o3.updateMatrix();spk.setMatrixAt(i*5+k,o3.matrix)})});spk.instanceMatrix.needsUpdate=true};
  return{uni,hold,enter,setSpikes,get spikeH(){return sh},frame(dt,room){const to=room.locked?.05:-3.6;if(Math.abs(gy-to)>.002){gy+=(to-gy)*Math.min(1,dt*9);for(const k in gates)gates[k].position.y=gy}},snapGates(){for(const k in gates)gates[k].position.y=gy},
   // show everything for one hidden frame while loading, so no graphics code is prepared mid-game
-  showAll(on){for(const k in PR){PR[k].visible=on;PR[k].count=on?1:0}for(const s of statues)s.visible=on;plate.visible=spk.visible=on;plate.count=spk.count=on?1:0;F1.count=F2.count=F3.count=on?1:0}}}
+  showAll(on){for(const k in PR){PR[k].visible=on;PR[k].count=on?1:0}for(const s of statues)s.visible=on;plate.visible=spk.visible=on;plate.count=spk.count=on?1:0;F1.count=F2.count=F3.count=poolM.count=on?1:0}}}
