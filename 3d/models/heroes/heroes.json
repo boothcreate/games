@@ -1,1 +1,155 @@
-{"berserker":{"file":"berserker.glb","scale":1,"anims":{"idle":"2H_Melee_Idle","run":"Running_A","walk":"Walking_A","attack":["2H_Melee_Attack_Chop","2H_Melee_Attack_Slice"],"cast":"2H_Melee_Attack_Spin","hit":"Hit_A","dodge":"Dodge_Forward","death":"Death_A","cheer":"Cheer"}},"paladin":{"file":"paladin.glb","scale":1,"anims":{"idle":"Idle","run":"Running_A","walk":"Walking_A","attack":["1H_Melee_Attack_Chop","1H_Melee_Attack_Slice_Diagonal"],"cast":"Spellcast_Raise","hit":"Hit_A","dodge":"Dodge_Forward","death":"Death_A","cheer":"Cheer"}},"assassin":{"file":"assassin.glb","scale":1,"anims":{"idle":"Idle","run":"Running_A","walk":"Walking_A","attack":["Dualwield_Melee_Attack_Slice","Dualwield_Melee_Attack_Stab"],"cast":"Dualwield_Melee_Attack_Chop","hit":"Hit_A","dodge":"Dodge_Forward","death":"Death_A","cheer":"Cheer"}},"archer":{"file":"archer.glb","scale":1,"anims":{"idle":"Idle","run":"Running_A","walk":"Walking_A","attack":["2H_Ranged_Shoot"],"cast":"2H_Ranged_Shoot","hit":"Hit_A","dodge":"Dodge_Forward","death":"Death_A","cheer":"Cheer"}},"mage":{"file":"mage.glb","scale":1,"anims":{"idle":"2H_Melee_Idle","run":"Running_A","walk":"Walking_A","attack":["Spellcast_Shoot"],"cast":"Spellcast_Raise","hit":"Hit_A","dodge":"Dodge_Forward","death":"Death_A","cheer":"Cheer"}}}
+{
+ "berserker": {
+  "file": "berserker.glb",
+  "scale": 1,
+  "color": "#d04a3a",
+  "anims": {
+   "idle": "2H_Melee_Idle",
+   "run": "Running_B",
+   "walk": "Walking_A",
+   "cast": "2H_Melee_Attack_Spinning",
+   "hit": "Hit_A",
+   "dodge": "Dodge_Forward",
+   "death": "Death_B",
+   "cheer": "Cheer",
+   "attack": [
+    "2H_Melee_Attack_Chop",
+    "2H_Melee_Attack_Slice",
+    "2H_Melee_Attack_Spin"
+   ]
+  }
+ },
+ "paladin": {
+  "file": "paladin.glb",
+  "scale": 1,
+  "color": "#f2c14e",
+  "anims": {
+   "idle": "Idle",
+   "run": "Running_B",
+   "walk": "Walking_A",
+   "cast": "Spellcast_Raise",
+   "hit": "Hit_A",
+   "dodge": "Dodge_Forward",
+   "death": "Death_A",
+   "cheer": "Cheer",
+   "attack": [
+    "1H_Melee_Attack_Slice_Diagonal",
+    "1H_Melee_Attack_Chop",
+    "1H_Melee_Attack_Slice_Horizontal"
+   ],
+   "block": "Blocking"
+  }
+ },
+ "assassin": {
+  "file": "assassin.glb",
+  "scale": 1,
+  "color": "#c43a8a",
+  "anims": {
+   "idle": "Idle",
+   "run": "Running_B",
+   "walk": "Walking_A",
+   "cast": "Spellcast_Shoot",
+   "hit": "Hit_B",
+   "dodge": "Dodge_Forward",
+   "death": "Death_A",
+   "cheer": "Cheer",
+   "attack": [
+    "Dualwield_Melee_Attack_Slice",
+    "Dualwield_Melee_Attack_Stab",
+    "Dualwield_Melee_Attack_Chop"
+   ]
+  }
+ },
+ "archer": {
+  "file": "archer.glb",
+  "scale": 1,
+  "color": "#6abe30",
+  "anims": {
+   "idle": "Idle",
+   "run": "Running_B",
+   "walk": "Walking_A",
+   "cast": "1H_Ranged_Shoot",
+   "hit": "Hit_A",
+   "dodge": "Dodge_Backward",
+   "death": "Death_A",
+   "cheer": "Cheer",
+   "attack": [
+    "Bow_Shoot"
+   ]
+  }
+ },
+ "mage": {
+  "file": "mage.glb",
+  "scale": 1,
+  "color": "#5b6ee1",
+  "anims": {
+   "idle": "Idle",
+   "run": "Running_B",
+   "walk": "Walking_A",
+   "cast": "Spellcast_Raise",
+   "hit": "Hit_A",
+   "dodge": "Dodge_Backward",
+   "death": "Death_A",
+   "cheer": "Cheer",
+   "attack": [
+    "Spellcast_Shoot"
+   ]
+  }
+ },
+ "necro": {
+  "file": "necro.glb",
+  "scale": 1,
+  "color": "#99e550",
+  "anims": {
+   "idle": "Idle",
+   "run": "Running_B",
+   "walk": "Walking_A",
+   "cast": "Spellcast_Long",
+   "hit": "Hit_A",
+   "dodge": "Dodge_Backward",
+   "death": "Death_A",
+   "cheer": "Cheer",
+   "attack": [
+    "Spellcast_Shoot"
+   ]
+  }
+ },
+ "monk": {
+  "file": "monk.glb",
+  "scale": 1,
+  "color": "#df7126",
+  "anims": {
+   "idle": "Unarmed_Idle",
+   "run": "Running_B",
+   "walk": "Walking_A",
+   "cast": "Spellcast_Raise",
+   "hit": "Hit_B",
+   "dodge": "Dodge_Forward",
+   "death": "Death_A",
+   "cheer": "Cheer",
+   "attack": [
+    "Unarmed_Melee_Attack_Punch_A",
+    "Unarmed_Melee_Attack_Punch_B",
+    "Unarmed_Melee_Attack_Kick"
+   ]
+  }
+ },
+ "druid": {
+  "file": "druid.glb",
+  "scale": 1,
+  "color": "#59c135",
+  "anims": {
+   "idle": "Idle",
+   "run": "Running_B",
+   "walk": "Walking_A",
+   "cast": "Spellcast_Raise",
+   "hit": "Hit_A",
+   "dodge": "Dodge_Forward",
+   "death": "Death_A",
+   "cheer": "Cheer",
+   "attack": [
+    "Spellcast_Shoot"
+   ]
+  }
+ }
+}
