@@ -8,11 +8,11 @@ const PXU=11; // stone pixels per world unit
 export function masonry(rr,opt={}){
  const tone=opt.tone||[.62,.585,.54],mossTint=opt.mossTint||[.30,.36,.17];let FR=null; // FR: where the next blocks are placed (used for arches on any wall)
  const pos=[],nor=[],uv=[],col=[],cubes=[],V=THREE.Vector3,a=new V(),b=new V(),n=new V(),q=new THREE.Color();
- const ctr=new V();const tri=(A,B,C,c,ou,ov)=>{a.subVectors(B,A);b.subVectors(C,A);n.crossVectors(a,b).normalize();if(n.x*(A.x+B.x+C.x-3*ctr.x)+n.y*(A.y+B.y+C.y-3*ctr.y)+n.z*(A.z+B.z+C.z-3*ctr.z)<0){[B,C]=[C,B];n.negate()}const ax=Math.abs(n.x),ay=Math.abs(n.y),az=Math.abs(n.z);for(const p of[A,B,C]){pos.push(p.x,p.y,p.z);nor.push(n.x,n.y,n.z);const[u,v]=ax>ay&&ax>az?[p.z,p.y]:ay>az?[p.x,p.z]:[p.x,p.y];uv.push(u*PXU/64+ou,v*PXU/64+ov);const k=.8+.2*Math.min(1,Math.max(0,p.y/2.6));col.push(c.r*k,c.g*k,c.b*k)}};
+ const ctr=new V(),kit=opt.kit;const tri=(A,B,C,c,ou,ov)=>{a.subVectors(B,A);b.subVectors(C,A);n.crossVectors(a,b).normalize();if(n.x*(A.x+B.x+C.x-3*ctr.x)+n.y*(A.y+B.y+C.y-3*ctr.y)+n.z*(A.z+B.z+C.z-3*ctr.z)<0){[B,C]=[C,B];n.negate()}if(kit&&(n.y<-.4||opt.cull&&n.x*opt.cull[0]+n.z*opt.cull[1]<-.35))return;const ax=Math.abs(n.x),ay=Math.abs(n.y),az=Math.abs(n.z);for(const p of[A,B,C]){pos.push(p.x,p.y,p.z);nor.push(n.x,n.y,n.z);const[u,v]=ax>ay&&ax>az?[p.z,p.y]:ay>az?[p.x,p.z]:[p.x,p.y];uv.push(u*PXU/64+ou,v*PXU/64+ov);const k=.8+.2*Math.min(1,Math.max(0,p.y/2.6));kit?col.push(c.r*k,c.g,c.b):col.push(c.r*k,c.g*k,c.b*k)}};
  // one hewn block: chamfered, slightly crooked, its own shade of stone
  function block(x,y,z,w,h,d,o={}){ctr.set(x,y,z);if(FR)ctr.applyMatrix4(FR);const ch=Math.min(.11,w*.16,h*.2,d*.2)*(o.ch??1),j=(o.j??.045),P={},m=new THREE.Matrix4().makeRotationY(o.ry||0);if(o.rz)m.multiply(new THREE.Matrix4().makeRotationZ(o.rz));m.setPosition(x,y,z);if(FR)m.premultiply(FR);
   for(const X of[-1,1])for(const Y of[-1,1])for(const Z of[-1,1]){const jx=(rr()-.5)*j*2,jy=(rr()-.5)*j*2,jz=(rr()-.5)*j*2,cx=X*w/2+jx,cy=Y*h/2+jy,cz=Z*d/2+jz;P[[X,Y,Z]]=[new V(cx,cy-Y*ch,cz-Z*ch),new V(cx-X*ch,cy,cz-Z*ch),new V(cx-X*ch,cy-Y*ch,cz)].map(p=>p.applyMatrix4(m))}
-  const t=.72+rr()*.5,warm=rr();q.setRGB(tone[0]*t+.05*warm,tone[1]*t+.02*warm,tone[2]*t);if(o.c)q.set(o.c).multiplyScalar(t);if(!o.c&&rr()<(o.moss??.16))q.lerp(new THREE.Color(...mossTint),.35+rr()*.35);const c=q.clone(),e=c.clone().multiplyScalar(.6),ou=rr(),ov=rr();
+  const t=.72+rr()*.5,warm=rr();q.setRGB(tone[0]*t+.05*warm,tone[1]*t+.02*warm,tone[2]*t);if(o.c)q.set(o.c).multiplyScalar(t);if(!o.c&&rr()<(o.moss??.16))q.lerp(new THREE.Color(...mossTint),.35+rr()*.35);if(kit)q.setRGB(o.dark?t*.25:t*.98,rr()<(o.moss??.16)?.35+rr()*.4:0,warm);const c=q.clone(),e=c.clone();if(kit)e.r*=.58;else e.multiplyScalar(.6);const ou=rr(),ov=rr();
   const quad=(A,B,C,D,k)=>{tri(A,B,C,k,ou,ov);tri(A,C,D,k,ou,ov)},g=(X,Y,Z,i)=>P[[X,Y,Z]][i];
   quad(g(1,-1,1,0),g(1,-1,-1,0),g(1,1,-1,0),g(1,1,1,0),c);quad(g(-1,-1,-1,0),g(-1,-1,1,0),g(-1,1,1,0),g(-1,1,-1,0),c);
   quad(g(-1,1,1,1),g(1,1,1,1),g(1,1,-1,1),g(-1,1,-1,1),c);
@@ -22,7 +22,9 @@ export function masonry(rr,opt={}){
   for(const X of[-1,1])for(const Y of[-1,1]){const Q=[g(X,Y,-1,0),g(X,Y,1,0),g(X,Y,1,1),g(X,Y,-1,1)];if(X*Y<0)Q.reverse();quad(...Q,e)}
   for(const X of[-1,1])for(const Y of[-1,1])for(const Z of[-1,1]){const T=[g(X,Y,Z,0),g(X,Y,Z,1),g(X,Y,Z,2)];if(X*Y*Z<0)T.reverse();tri(...T,e,ou,ov)}
  }
- const fv=new V(),cube=(x,y,z,s,c,sy)=>{if(FR){fv.set(x,y,z).applyMatrix4(FR);x=fv.x;y=fv.y;z=fv.z}cubes.push([x,y,z,s,c,sy||s])};
+ // a clump of growth: a tiny cube, drawn straight into the wall's mesh
+ const leafy=(x,y,z,s,h)=>{const v=.55+rr()*.7,m=1.2+rr()*.8,a=s/2,b=h/2,F=[[[-a,b,a],[a,b,a],[a,b,-a],[-a,b,-a],0,1,0,1.25],[[-a,-b,a],[a,-b,a],[a,b,a],[-a,b,a],0,0,1,.9],[[a,-b,a],[a,-b,-a],[a,b,-a],[a,b,a],1,0,0,.75],[[-a,-b,-a],[-a,-b,a],[-a,b,a],[-a,b,-a],-1,0,0,.75]];for(const f of F)for(const i of[0,1,2,0,2,3]){pos.push(x+f[i][0],y+f[i][1],z+f[i][2]);nor.push(f[4],f[5],f[6]);uv.push(0,0);col.push(v*f[7],m,0)}};
+ const fv=new V(),cube=(x,y,z,s,c,sy)=>{if(FR){fv.set(x,y,z).applyMatrix4(FR);x=fv.x;y=fv.y;z=fv.z}if(kit){leafy(x,y,z,s,sy||s);return}cubes.push([x,y,z,s,c,sy||s])};
  const GREEN=opt.green||['#56702c','#6f8a34','#3f5a26','#87983e'];
  // creeping moss: little clumps along a horizontal edge, trailing down. (fx,fz) points out of the wall
  function moss(x,y,z,w,fx,fz,n){n=Math.round(n*2.1);for(let i=0;i<n;i++){const u=(rr()-.5)*w,s=.05+rr()*.11,dn=rr()**2*.75;cube(x+(fx?0:u)+fx*.03,y-dn,z+(fx?u:0)+fz*.03,s,GREEN[Math.floor(rr()*4)],s*(.7+rr()))}}
@@ -44,6 +46,7 @@ export function masonry(rr,opt={}){
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapLinearFilter;stoneT.t=t}const t=stoneT.t;
   const m=new THREE.Mesh(g,opt.fast?new THREE.MeshLambertMaterial({map:t,vertexColors:true}):new THREE.MeshStandardMaterial({map:t,vertexColors:true,roughness:.92}));m.castShadow=m.receiveShadow=true;if(opt.fast)lean(g);scene.add(m);
   const I=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({roughness:1}),cubes.length),o=new THREE.Object3D();cubes.forEach((k,i)=>{o.position.set(k[0],k[1],k[2]);o.rotation.set(0,(i%5)*.3,(i%3)*.15);o.scale.set(k[3],k[5],k[3]);o.updateMatrix();I.setMatrixAt(i,o.matrix);I.setColorAt(i,q.set(k[4]))});I.receiveShadow=true;I.frustumCulled=false;I.userData.own=1;scene.add(I);return m}
- return{block,wall,pillar,moss,vine,cube,build,arch,frame,GREEN}}
+ const take=()=>{const r={pos:new Float32Array(pos),nor:new Float32Array(nor),uv:new Float32Array(uv),col:new Float32Array(col)};for(const a of[pos,nor,uv,col])a.length=0;return r};
+ return{take,block,wall,pillar,moss,vine,cube,build,arch,frame,GREEN}}
 export function ironGate(w,h){const g=[],bar=(x,y,W,H,D)=>{const b=new THREE.BoxGeometry(W,H,D);b.translate(x,y,0);g.push(b)};for(let i=0;i<6;i++){const x=-w/2+w*(i+.5)/6;bar(x,h/2+.1,.11,h,.11);const s=new THREE.ConeGeometry(.09,.3,4);s.rotateX(Math.PI);s.translate(x,.0,0);g.push(s)}for(let y=.55;y<h;y+=.72)bar(0,y,w,.12,.15);return mergeGeometries(g.map(x=>x.toNonIndexed()))}
 export function chain(n){const g=[];for(let i=0;i<n;i++){const t=new THREE.TorusGeometry(.09,.026,4,8);t.scale(.75,1.25,1);if(i%2)t.rotateY(Math.PI/2);t.translate(0,-i*.17,0);g.push(t)}return mergeGeometries(g)}
