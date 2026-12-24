@@ -1,5 +1,5 @@
 // Offline cache for Gloomdelve
-const VERSION = 'gloomdelve-v50';
+const VERSION = 'gloomdelve-v51';
 // 3D models and code keep their own cache, so a game update doesn't download them all again. Bump when the models change.
 const CACHE3D = 'gloomdelve-3d-6';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
