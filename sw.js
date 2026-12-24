@@ -1,5 +1,5 @@
 // Offline cache for Gloomdelve
-const VERSION = 'gloomdelve-v38';
+const VERSION = 'gloomdelve-v39';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -15,6 +15,8 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin && !isFont) return;
   // Update checks always go to the network and are never cached.
   if (url.searchParams.has('fresh')) return;
+  // The 3D test room is a separate page: leave it alone so it never replaces the saved copy of the game.
+  if (url.pathname.includes('/3d/')) return;
   // Game page: try the network first so updates arrive, fall back to the cache offline.
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('index.html', copy)); return res; })

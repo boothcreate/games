@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Gloomdelve 3D test room</title>
+<link rel="icon" href="../icon-192.png">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<style>
+@font-face{font-family:x;src:local("x")}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0a0c;color:#f3e6d0;font:600 16px/1.35 "Trebuchet MS",Verdana,sans-serif;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+#hud button{pointer-events:auto}
+#top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+#bars{width:min(46vw,260px)}
+.bar{height:18px;background:#1c1315;border:2px solid #6b5a4a;border-radius:5px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:#c0392b;width:100%;transition:width .15s}
+.bar span{position:absolute;inset:0;text-align:center;font-size:12px;line-height:14px;text-shadow:0 1px 2px #000}
+#cls{font-size:15px;margin:0 0 4px;text-shadow:0 1px 3px #000}
+#right{display:flex;gap:8px;align-items:center}
+#fps{font-size:13px;background:#0008;padding:6px 8px;border-radius:5px;font-variant-numeric:tabular-nums;min-width:62px;text-align:center}
+.b{background:#3a2c26;border:2px solid #8a7258;border-radius:6px;min-height:44px;padding:6px 12px}
+.b.gold{background:#d99c36;border-color:#f3cf7a;color:#2a1606}
+#msg{position:absolute;left:0;right:0;top:19%;text-align:center;font-size:clamp(22px,5vw,38px);text-shadow:0 2px 0 #000,0 0 14px #000;opacity:0;transition:opacity .3s}
+#acts{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));display:flex;gap:14px;align-items:flex-end}
+.act{width:78px;height:78px;border-radius:50%;background:#2a1f1ce0;border:3px solid var(--c,#d99c36);position:relative;overflow:hidden;font-size:13px;line-height:1.1;padding:4px}
+.act i{position:absolute;left:0;right:0;bottom:0;background:#000b;height:0}
+#joy{position:fixed;width:116px;height:116px;margin:-58px;border-radius:50%;border:3px solid #ffffff40;background:#ffffff12;display:none;pointer-events:none}
+#joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#ffffff70}
+#num{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#num b{position:absolute;left:0;top:0;font-size:17px;text-shadow:0 1px 0 #000,0 0 4px #000;will-change:transform}
+.panel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0d0a0ce0;padding:14px;overflow:auto;z-index:5}
+.box{background:#2a201d;border:3px solid #6b5a4a;border-radius:9px;padding:18px;width:min(640px,100%);max-height:100%;overflow:auto}
+.box h1{margin:0 0 6px;font-size:24px;color:#efb84d}.box p{margin:0 0 12px;font-weight:400}
+#picks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+#picks button{background:#1a1312;border:2px solid #5a4a3e;border-bottom:5px solid var(--c);border-radius:6px;min-height:52px;padding:4px;font-size:14px}
+#picks button[aria-pressed=true]{background:#4a3628;border-color:var(--c)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hide{display:none!important}
+@media(max-width:480px){#picks{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<canvas id="c" aria-label="3D dungeon room"></canvas><div id="num"></div>
+<div id="hud" class="hide"><div id="top"><div id="bars"><div id="cls"></div><div class="bar"><i id="hp"></i><span id="hpt"></span></div></div>
+<div id="right"><div id="fps">- fps</div><button class="b" id="menuB">Menu</button></div></div>
+<div id="msg" role="status"></div>
+<div id="acts"><button class="act" id="dashB" style="--c:#8fb8d8">Dodge<i></i></button><button class="act" id="spB"><span></span><i></i></button></div></div>
+<div id="joy"><i></i></div>
+<div class="panel" id="menu"><div class="box"><h1>Gloomdelve 3D test room</h1>
+<p id="info">Loading models…</p>
+<div id="picks"></div>
+<div class="row"><button class="b gold" id="go" disabled>Enter the room</button><button class="b" id="gfx">Graphics: High</button><a href="../" class="b" style="color:inherit;text-decoration:none;line-height:28px">Back to the game</a></div>
+<p style="margin:14px 0 0;font-size:14px;color:#c4ae92">Phone: drag on the left to move, use the buttons to dodge and cast. Keyboard: WASD or arrows, Space to dodge, 1 to cast. You attack by yourself when an enemy is close.</p>
+<p style="margin:8px 0 0;font-size:12px;color:#9c8a75">Base models by Kay Lousberg (KayKit), CC0. Your real saves are not touched here.</p></div></div>
+<script type="module" src="room.js"></script></body></html>
