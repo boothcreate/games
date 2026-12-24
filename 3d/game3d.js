@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from './lib/GLTFLoader.js';
 import {clone as cloneSkin} from './lib/SkeletonUtils.js';
 import {makeRooms} from './rooms3d.js?v=7';
-const U=.11,TS=16,RW=19,RH=13,PW=RW*TS,PH=RH*TS,TAU=Math.PI*2,MV='?v=4',LIFT=7;
+const U=.11,TS=16,RW=19,RH=13,PW=RW*TS,PH=RH*TS,TAU=Math.PI*2,MV='?v=4',FV='?v=5',LIFT=7;
 const X=x=>(x-PW/2)*U,Z=y=>(y-PH/2)*U,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const T=U*TS,W2=PW/2*U-T,H2=PH/2*U-T,DW=T*1.5;
 const H1=['1H_Melee_Attack_Slice_Diagonal','1H_Melee_Attack_Chop','1H_Melee_Attack_Slice_Horizontal'],HH=['2H_Melee_Attack_Chop','2H_Melee_Attack_Slice','2H_Melee_Attack_Spin'],CS=['Spellcast_Shoot'],DU=['Dualwield_Melee_Attack_Chop','Dualwield_Melee_Attack_Slice'];
@@ -31,12 +31,15 @@ let want=0,STEPS=[2.5,2,1.6,1.25];function size(w,h,lo){vw=w;vh=h;low=!!lo;ratio
 let fN=0,fS=0;function tune(dt){if(dt>.1)return;fN++;fS+=dt}function settle(){if(fN>200&&!low){if(fS/fN>.0215&&want<STEPS.length-1&&STEPS[want+1]<(devicePixelRatio||1)+.01){want++;size(vw,vh,low)}}if(fN>200)fN=fS=0}
 
 /* ---------- models ---------- */
-const L=new GLTFLoader(),load=u=>L.loadAsync(new URL('./models/'+u+MV,import.meta.url).href),TX=new THREE.TextureLoader(),named=a=>Object.fromEntries(a.map(c=>[c.name,c])),J=u=>fetch(new URL('./models/'+u+MV,import.meta.url)).then(r=>r.json());
+const L=new GLTFLoader(),load=u=>L.loadAsync(new URL('./models/'+u+(u.startsWith('foes/')?FV:MV),import.meta.url).href),TX=new THREE.TextureLoader(),named=a=>Object.fromEntries(a.map(c=>[c.name,c])),J=u=>fetch(new URL('./models/'+u+MV,import.meta.url)).then(r=>r.json());
 const [dg,cr,an,hj,gj,ti,sk]=await Promise.all([load('dungeon.glb'),load('foes/creatures.glb'),load('heroes/anims.glb'),J('heroes/heroes.json'),J('gear/gear.json'),load('gear/tiers.glb'),load('foes/skel.glb')]);
+// Pixel texture for monsters: each little square of the model gets its own slightly lighter or darker shade, like the walls.
+const pix=(m,k=8.5)=>{m.onBeforeCompile=s=>{s.vertexShader='varying vec3 vPx;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPx=(position-normal*.012)*'+k.toFixed(1)+';');s.fragmentShader='varying vec3 vPx;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{vec3 q=floor(vPx);float h=fract(sin(dot(q,vec3(12.99,78.23,37.72)))*43758.55),g=fract(h*57.3);diffuseColor.rgb*=.90+.20*h+(g>.90?.13:g<.09?-.15:0.);}')};m.customProgramCacheKey=()=>'pix'+k;return m};
+const pixAll=r=>(r.traverse(o=>{if(o.isMesh&&!o.userData.px){o.userData.px=1;pix(o.material)}}),r);pixAll(sk.scene);
 const clips=named(an.animations),dung={},parts={};for(const o of[...dg.scene.children])dung[o.name]=o;let creMat;for(const o of cr.scene.children){const[a,b]=o.userData.name.split('|');(parts[a]=parts[a]||{})[b]=o;creMat=o.material}
-creMat=new THREE.MeshLambertMaterial({map:creMat.map,emissiveMap:creMat.emissiveMap,emissive:creMat.emissive,side:THREE.DoubleSide});for(const a in parts)for(const b in parts[a])parts[a][b].material=creMat;
-const mkFlash=()=>new THREE.MeshLambertMaterial({color:'#ffffff',emissive:'#ffb8a0',emissiveIntensity:.5}),mkIce=()=>new THREE.MeshLambertMaterial({color:'#9fe4ff',emissive:'#2a7ab0',emissiveIntensity:.6}),flashM=mkFlash(),iceM=mkIce(),flashS=mkFlash(),iceS=mkIce(),ghostM=creMat.clone();ghostM.transparent=true;ghostM.opacity=.62;ghostM.depthWrite=false;const ghostS=ghostM.clone();
-const rigSrc={skel:sk.scene},rigWait={};const rig=n=>{if(rigSrc[n])return rigSrc[n];if(!rigWait[n])rigWait[n]=load('foes/'+n+'.glb').then(g=>{rigSrc[n]=g.scene}).catch(()=>{rigWait[n]=null});return null};
+creMat=new THREE.MeshLambertMaterial({map:creMat.map,emissiveMap:creMat.emissiveMap,emissive:creMat.emissive,side:THREE.DoubleSide});pix(creMat);for(const a in parts)for(const b in parts[a])parts[a][b].material=creMat;
+const mkFlash=()=>new THREE.MeshLambertMaterial({color:'#ffffff',emissive:'#ffb8a0',emissiveIntensity:.5}),mkIce=()=>new THREE.MeshLambertMaterial({color:'#9fe4ff',emissive:'#2a7ab0',emissiveIntensity:.6}),flashM=mkFlash(),iceM=mkIce(),flashS=mkFlash(),iceS=mkIce(),ghostM=pix(creMat.clone());ghostM.transparent=true;ghostM.opacity=.62;ghostM.depthWrite=false;const ghostS=pix(ghostM.clone());
+const rigSrc={skel:sk.scene},rigWait={};const rig=n=>{if(rigSrc[n])return rigSrc[n];if(!rigWait[n])rigWait[n]=load('foes/'+n+'.glb').then(g=>{rigSrc[n]=pixAll(g.scene)}).catch(()=>{rigWait[n]=null});return null};
 const heroSrc={},gearSrc={},pals={};const loadHero=async id=>heroSrc[id]||(heroSrc[id]=(await load('heroes/'+hj[id].file)).scene),loadGear=async id=>gearSrc[id]||(gearSrc[id]=(await load('gear/'+id+'.glb')).scene);
 const loadPal=u=>pals[u]||(pals[u]=TX.loadAsync(new URL('./models/gear/'+u+'.png'+MV,import.meta.url).href).then(t=>{t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;return t}));
 
