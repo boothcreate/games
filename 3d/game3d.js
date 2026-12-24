@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from './lib/GLTFLoader.js';
 import {clone as cloneSkin} from './lib/SkeletonUtils.js';
 import {makeRooms} from './rooms3d.js?v=10';
-const U=.11,TS=16,RW=19,RH=13,PW=RW*TS,PH=RH*TS,TAU=Math.PI*2,MV='?v=4',FV='?v=6',GV='?v=6',LIFT=7;
+const U=.11,TS=16,RW=19,RH=13,PW=RW*TS,PH=RH*TS,TAU=Math.PI*2,MV='?v=4',FV='?v=6',GV='?v=7',LIFT=7;
 const X=x=>(x-PW/2)*U,Z=y=>(y-PH/2)*U,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const T=U*TS,W2=PW/2*U-T,H2=PH/2*U-T,DW=T*1.5;
 const H1=['1H_Melee_Attack_Slice_Diagonal','1H_Melee_Attack_Chop','1H_Melee_Attack_Slice_Horizontal'],HH=['2H_Melee_Attack_Chop','2H_Melee_Attack_Slice','2H_Melee_Attack_Spin'],CS=['Spellcast_Shoot'],DU=['Dualwield_Melee_Attack_Chop','Dualwield_Melee_Attack_Slice'];
