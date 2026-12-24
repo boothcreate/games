@@ -98,29 +98,40 @@ void main(){vec3 n=normalize(vN),b;
   if(kind==='gear')for(let i=0;i<11;i++){const[x,z]=spot(),s=.8+rr()*1.1,c=i%2?'#c89a48':'#8a6a34';add('tor',x,.08,z,s,s,s*.7,c,{rx:1.57});for(let k=0;k<8;k++)add('box',x+Math.sin(k*.785)*s*.62,.08,z+Math.cos(k*.785)*s*.62,s*.17,.13,s*.17,c,{ry:k*.785})}
   if(kind==='altar')for(let i=0;i<12;i++){const[x,z]=spot();for(let k=0;k<3;k++){const h=.2+rr()*.35,a=x+(rr()-.5)*.5,b=z+(rr()-.5)*.5;add('cyl',a,h/2,b,.13,h,.13,'#e8dcc8');add('ball',a,h+.09,b,.08,.17,.08,'#ffb040',{glow:1})}}
  }
- // ---- pools: sunken liquid with moving pixels, drawn as one batch. aE says which sides touch the stone rim.
- const LQ={sludge:['#1d3010','#33561a','#5a8a22','#a4d844'],lava:['#3a120a','#b8340c','#ff7a1a','#ffd45a'],ice:['#7fb2d0','#9ccbe2','#bfe4f4','#ffffff'],water:['#0f3f4e','#1a6273','#2c8a98','#9fe6e0']},pg=new THREE.PlaneGeometry(T,T);pg.rotateX(-Math.PI/2);
- const pe=new THREE.InstancedBufferAttribute(new Float32Array(28*4),4);pg.setAttribute('aE',pe);const pu={uTime:uni.uTime,uHero:uni.uHero,uHeroC:uni.uHeroC,uC:{value:[0,1,2,3].map(()=>new THREE.Vector3())},uK:{value:0}};
- const poolM=new THREE.InstancedMesh(pg,new THREE.ShaderMaterial({uniforms:pu,vertexShader:`attribute vec4 aE;varying vec4 vE;varying vec3 vP;varying vec2 vQ;void main(){vE=aE;vQ=uv;vec4 p=modelMatrix*instanceMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-  fragmentShader:`uniform float uTime,uK;uniform vec3 uC[4];uniform vec4 uHero;uniform vec3 uHeroC;varying vec4 vE;varying vec3 vP;varying vec2 vQ;
+ // ---- floor tiles that do something: sunken pools and the tiles bosses change, all drawn as one batch.
+ // aE says which sides touch a different tile, aK is the kind (see PC in index.html; 12 = warning flash).
+ const LQ=[['#000','#000','#000','#000'],['#1d3010','#33561a','#5a8a22','#a4d844'],['#3a120a','#b8340c','#ff7a1a','#ffd45a'],['#7fb2d0','#9ccbe2','#bfe4f4','#ffffff'],['#0f3f4e','#1a6273','#2c8a98','#9fe6e0'],['#5a1c06','#d8480c','#ff9a22','#fff0a0'],['#1c1a1e','#2c282c','#3c383c','#54504e'],['#3c3a44','#5c5866','#b4aec0','#ffffff'],['#2a231a','#4a3c2a','#a8946e','#fff4dc'],['#05030c','#120a26','#2c1a5c','#b07aff'],['#4a1e10','#9a3414','#ff6a1e','#ffcc80'],['#2a060c','#5c0e18','#9a1c28','#ff6a5a'],['#ff2a1a','#ff2a1a','#ff4a3a','#ffd040']],MAXP=420,pg=new THREE.PlaneGeometry(T,T);pg.rotateX(-Math.PI/2);
+ const pe=new THREE.InstancedBufferAttribute(new Float32Array(MAXP*4),4),pk=new THREE.InstancedBufferAttribute(new Float32Array(MAXP),1);pg.setAttribute('aE',pe);pg.setAttribute('aK',pk);const pu={uTime:uni.uTime,uHero:uni.uHero,uHeroC:uni.uHeroC,uC:{value:LQ.flat().map(c=>{cT.set(c);return new THREE.Vector3(cT.r,cT.g,cT.b)})}};
+ const poolM=new THREE.InstancedMesh(pg,new THREE.ShaderMaterial({transparent:true,uniforms:pu,vertexShader:`attribute vec4 aE;attribute float aK;uniform vec3 uC[52];varying vec4 vE;varying vec3 vP;varying vec2 vQ;varying vec3 a0,a1,a2,a3;varying float vK;void main(){vE=aE;vK=aK;vQ=uv;int k=int(aK+.5)*4;a0=uC[k];a1=uC[k+1];a2=uC[k+2];a3=uC[k+3];vec4 p=modelMatrix*instanceMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+  fragmentShader:`uniform float uTime;uniform vec4 uHero;uniform vec3 uHeroC;varying vec4 vE;varying vec3 vP;varying vec2 vQ;varying vec3 a0,a1,a2,a3;varying float vK;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.55);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-void main(){vec2 px=floor(vP.xz*${(16/T).toFixed(4)}+.01),q=floor(vQ*16.);float t=floor(uTime*8.)/8.,v;
- if(uK<.5){v=n(px*vec2(.13,.24)+vec2(t*.35,t*.12))*.62+n(px*vec2(.3,.5)-vec2(t*.5,0.))*.38;v=v<.30?0.:v<.50?1.:v<.66?2.:3.;}
- else if(uK<1.5){v=n(px*.2+vec2(t*.16,-t*.1))*.65+n(px*.42-vec2(t*.2,t*.13))*.35;v=v<.40?0.:v<.52?1.:v<.66?2.:3.;}
- else if(uK<2.5){v=n(px*.16)*.7+h(px)*.12;float s=mod(px.x+px.y*2.+floor(n(px*.08)*9.),23.);v=v<.30?0.:v<.55?1.:2.;if(s<1.5)v=3.;}
- else{v=n(px*.17+vec2(t*.12,t*.07))*.7+n(px*.4)*.3;v=v<.32?0.:v<.52?1.:v<.68?2.:3.;}
+float st(float v,float a,float b,float c){return v<a?0.:v<b?1.:v<c?2.:3.;}
+void main(){vec2 px=floor(vP.xz*${(16/T).toFixed(4)}+.01),q=floor(vQ*16.);float t=floor(uTime*8.)/8.,v,K=floor(vK+.5),al=1.;bool lit=false;
  float e=max(max(step(q.x,1.)*vE.x,step(14.,q.x)*vE.y),max(step(14.,q.y)*vE.z,step(q.y,1.)*vE.w));
- if(e>.5)v=uK>.5&&uK<1.5?1.:uK>1.5&&uK<2.5?3.:max(v,2.);
- vec3 c=v<.5?uC[0]:v<1.5?uC[1]:v<2.5?uC[2]:uC[3];vec3 d=uHero.xyz-vP;float a=clamp(1.-dot(d,d)/(uHero.w*uHero.w),0.,1.);
- if(uK<.5||uK>1.5)c*=.95+.35*a+uHeroC*a*a*.12;else c*=1.15;gl_FragColor=vec4(c,1.);
+ if(K==4.)v=st(n(px*vec2(.13,.24)+vec2(t*.35,t*.12))*.62+n(px*vec2(.3,.5)-vec2(t*.5,0.))*.38,.30,.50,.66);
+ else if(K==2.){v=st(n(px*.2+vec2(t*.16,-t*.1))*.65+n(px*.42-vec2(t*.2,t*.13))*.35,.40,.52,.66);lit=true;}
+ else if(K==5.){v=st(n(px*vec2(.25,.2)+vec2(0.,t*1.6))*.7+n(px*.5+vec2(t,t*2.))*.3,.28,.46,.64);lit=true;}
+ else if(K==3.){v=n(px*.16)*.7+h(px)*.12;v=v<.30?0.:v<.55?1.:2.;if(mod(px.x+px.y*2.+floor(n(px*.08)*9.),23.)<1.5)v=3.;}
+ else if(K==6.)v=st(n(px*.3)*.6+h(floor(px*.5))*.4,.35,.6,.8);
+ else if(K==7.){vec2 c=q-7.5;float a=abs(abs(c.x)-abs(c.y)),r=max(abs(c.x),abs(c.y));bool w=a<.6||min(abs(c.x),abs(c.y))<.6||mod(floor(r),4.)==2.;v=w?(h(px)<.5?3.:2.):0.;al=w?.95:.42;}
+ else if(K==8.){vec2 c=mod(q,8.)-3.5;float r=abs(c.x)+abs(c.y);v=r<1.5?3.:r<3.2?2.:h(floor(px*.5))<.5?0.:1.;}
+ else if(K==9.){v=n(px*.12+vec2(t*.1,-t*.2));v=v<.45?0.:v<.7?1.:2.;if(h(px+floor(t*2.))>.985)v=3.;lit=true;}
+ else if(K==10.){vec2 c=abs(q-7.5);v=max(c.x,c.y)>6.6?0.:mod(q.y,4.)<1.?1.:st(n(px*.25+t*.3),.0,.35,.7);lit=true;}
+ else if(K==12.){float f=step(.5,fract(uTime*4.));vec2 c=abs(q-7.5);v=max(c.x,c.y)>6.?2.:0.;al=max(c.x,c.y)>6.?.95:.18+.32*f;lit=true;}
+ else v=st(n(px*.17+vec2(t*.12,t*.07))*.7+n(px*.4)*.3,.32,.52,.68);
+ if(e>.5&&K!=7.&&K!=12.&&K!=10.&&K!=8.)v=K==2.||K==5.?1.:K==3.||K==9.?3.:max(v,2.);
+ vec3 c=v<.5?a0:v<1.5?a1:v<2.5?a2:a3;vec3 d=uHero.xyz-vP;float a=clamp(1.-dot(d,d)/(uHero.w*uHero.w),0.,1.);
+ if(!lit)c*=.95+.35*a+uHeroC*a*a*.12;else c*=1.15;gl_FragColor=vec4(c,al);
  #include <colorspace_fragment>
-}`}),28);poolM.frustumCulled=false;poolM.count=0;hold.add(poolM);
- function setPools(room){const L=room.pools||[],k=room.poolKind;poolM.count=Math.min(28,L.length);if(!L.length||!k){poolM.count=0;return}const has=(x,y)=>L.some(q=>q[0]===x&&q[1]===y)?0:1;pu.uK.value=['water','lava','ice','sludge'].indexOf(k);LQ[k].forEach((c,i)=>{cT.set(c);pu.uC.value[i].set(cT.r,cT.g,cT.b)});
-  L.slice(0,28).forEach(([x,y],i)=>{o3.position.set((x-9)*T,k==='ice'?.02:-.20,(y-6)*T);o3.rotation.set(0,0,0);o3.scale.setScalar(1);o3.updateMatrix();poolM.setMatrixAt(i,o3.matrix);pe.setXYZW(i,has(x-1,y),has(x+1,y),has(x,y-1),has(x,y+1))});poolM.instanceMatrix.needsUpdate=true;pe.needsUpdate=true}
+}`}),MAXP);poolM.frustumCulled=false;poolM.count=0;poolM.renderOrder=-1;hold.add(poolM);
+ // pm: kind per floor tile, base: the room's own pools (those are sunken), warn: tiles about to change
+ function tiles(pm,base,warn,flat){let c=0;const at=(x,y)=>x<0||y<0||x>=RW||y>=RH?0:pm[y*RW+x],put=(x,y,h,k,E)=>{if(c>=MAXP)return;o3.position.set((x-9)*T,h,(y-6)*T);o3.rotation.set(0,0,0);o3.scale.setScalar(1);o3.updateMatrix();poolM.setMatrixAt(c,o3.matrix);pe.setXYZW(c,...E);pk.setX(c++,k)};
+  for(let y=1;y<RH-1;y++)for(let x=1;x<RW-1;x++){const k=at(x,y);if(k)put(x,y,base[y*RW+x]&&!flat?-.20:.022,k,[at(x-1,y)===k?0:1,at(x+1,y)===k?0:1,at(x,y-1)===k?0:1,at(x,y+1)===k?0:1])}
+  for(const w of warn||[])put(w.x,w.y,.034,12,[0,0,0,0]);poolM.count=c;poolM.instanceMatrix.needsUpdate=pe.needsUpdate=pk.needsUpdate=true}
  let cur=null,gy=-3.6,sh=.1;
  function enter(room,f,b){cur=room;const z0=zoneOf(f),Z=ZONE[z0],D=room.doors,Tl=room.tiles,at=(x,y)=>x<0||y<0||x>=RW||y>=RH?1:Tl[y*RW+x],rr=rng((room.gx*73+room.gy*191+f*7919)%100000+7);for(let i=0;i<5;i++)rr();
-  const wet=new Set((room.pools||[]).map(q=>q[0]+q[1]*32)),sunk=room.poolKind==='ice'?new Set():wet;setPools(room);for(const k of['n','w','e','s'])gates[k].visible=!!D[k];
+  const wet=new Set((room.pools||[]).map(q=>q[0]+q[1]*32)),sunk=room.poolKind==='ice'?new Set():wet;poolM.count=0;for(const k of['n','w','e','s'])gates[k].visible=!!D[k];
   uni.uTone.value.copy(lift(b.wall,.62,.40));uni.uM1.value.set(Z.m[0]);uni.uM2.value.set(Z.m[1]);uni.uTorch.value.set('rgb('+b.light+')').lerp(cT.set('#ffb060'),.45);
   for(const k in PR)PR[k].count=0;const extra=[];grid.fill(0);qn=0;
   const n1=(x,z)=>{const v=Math.sin(x*12.9+z*78.2+room.gx*3.1+room.gy*5.7+f)*43758.5;return v-Math.floor(v)},soft=(x,z)=>Math.sin(x*.62+room.gx*2.1)*Math.cos(z*.71+room.gy*1.7+f);
@@ -146,12 +157,16 @@ void main(){vec2 px=floor(vP.xz*${(16/T).toFixed(4)}+.01),q=floor(vQ*16.);float 
   for(let i=0;i<46;i++){const e=rr()<.75,x=e?(rr()<.5?-1:1)*(W2-.4-rr()*rr()*4):(rr()*2-1)*(W2-.5),z=e?(rr()*2-1)*(H2-.5):-H2+.5+rr()*2;if(at(Math.floor(x/T+9.5),Math.floor(z/T+6.5))!==0||wet.has(Math.floor(x/T+9.5)+32*Math.floor(z/T+6.5))||lane(Math.floor(x/T+9.5),Math.floor(z/T+6.5)))continue;const h=.45+rr()*.5,w=h*.5,t=rr()<.5?13:14,v=rr();for(const[a,b]of[[1,1],[1,-1]])plane([[x-w*a,0,z-w*b],[x+w*a,0,z+w*b],[x+w*a,h,z+w*b],[x-w*a,h,z-w*b]],[0,1,0],t,1,v)}
   const cnt=qn*4;vg.setDrawRange(0,qn*6);for(const k in vb){const A=vg.attributes[k];A.clearUpdateRanges();A.addUpdateRange(0,cnt*A.itemSize);A.needsUpdate=true}
   for(const s of[-1,1]){add('cyl',s*(W2-.7),.42,H2-.4,.22,.84,.22,'#3a3640');add('cyl',s*(W2-.7),.95,H2-.4,1.0,.34,1.0,'#3a3640')}
+  // a cracked wall hides a secret room: dark jagged gaps with a little light behind, and rubble on the floor
+  if(room.crack){const k=room.crack,put=(u,y,w,h,c,g,o=.03)=>k==='n'?add('box',u,y,-H2+o,w,h,.05,c,g?{glow:1}:{}):add('box',(k==='w'?-1:1)*(W2-o),y,u,.05,h,w,c,g?{glow:1}:{});let u=-.55,y=.12;for(let i=0;i<13;i++){const w=.26+rr()*.22;put(u,y+.12,w,.28,'#070506');if(i%3===1){put(u+.05,y+.12,w*.4,.13,'#ffd890',1,.05);put(u+(rr()<.5?-.42:.42),y+.16,.44,.11,'#070506');put(u+(rr()<.5?-.66:.66),y+.34,.12,.34,'#070506')}u+=(rr()-.42)*.42;y+=.235}
+   for(let i=0;i<9;i++){const a=(rr()-.5)*3,b=.35+rr()*1.1,q=.14+rr()*.26;k==='n'?add('box',a,q/2,-H2+b,q,q,q,'#8a8490',{ry:rr()*3}):add('box',(k==='w'?-1:1)*(W2-b),q/2,a,q,q,q,'#8a8490',{ry:rr()*3})}}
+  if(room.type==='secret')for(const[x,z]of[[-3.4,-1.6],[3.4,-1.6],[-3.4,1.9],[3.4,1.9],[-5.2,.2],[5.2,.2]]){for(let i=0;i<7;i++)add('box',x+(rr()-.5)*1.1,.07+(i>4?.13:0),z+(rr()-.5)*.8,.24,.13,.24,i%3?'#ffd040':'#e8a020',{ry:rr()*3});add('cyl',x+.7,.3,z-.4,.15,.6,.15,'#e8dcc8');add('ball',x+.7,.70,z-.4,.1,.2,.1,'#ffb040',{glow:1})}
   if(z0===9||room.type==='boss')for(const x of NX){add('box',x+1.0,2.1,-H2+.05,.95,2.1,.06,b.acc);add('box',x+1.0,2.2,-H2+.09,.45,.45,.05,'#c89a48',{rz:.785});add('box',x+1.0,3.2,-H2+.08,1.15,.12,.12,'#6a4a30')}
   const free=(x,z)=>at(Math.floor(x/T+9.5),Math.floor(z/T+6.5))===0&&!wet.has(Math.floor(x/T+9.5)+32*Math.floor(z/T+6.5))&&Math.hypot(x,z)>3.2;scatter(rr,Z,free,b.acc);for(const s of statues)s.visible=room.type==='start'||room.type==='boss';
   for(const k in PR){const m=PR[k];m.visible=m.count>0;if(m.count){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}}
   const nF=Math.min(MF,torch.length);for(let i=0;i<nF;i++){const t=torch[i];o3.position.set(t.x,t.y,t.z);o3.rotation.set(0,0,0);o3.scale.setScalar(t.s);o3.updateMatrix();for(const m of[F1,F2,F3])m.setMatrixAt(i,o3.matrix)}for(const m of[F1,F2,F3]){m.count=nF;m.instanceMatrix.needsUpdate=true}
   const sp=room.spikes||[];plate.count=Math.min(8,sp.length);spk.count=plate.count*5;plate.visible=spk.visible=sp.length>0;sp.slice(0,8).forEach(([tx,ty],i)=>{o3.position.set((tx-9)*T,.02,(ty-6)*T);o3.rotation.set(0,0,0);o3.scale.set(T*.8,.06,T*.8);o3.updateMatrix();plate.setMatrixAt(i,o3.matrix)});plate.instanceMatrix.needsUpdate=true;sh=-1;gy=room.locked?.05:-3.6;return torch}
  const setSpikes=(room,h)=>{if(Math.abs(h-sh)<.004)return;sh=h;room.spikes.slice(0,8).forEach(([tx,ty],i)=>{[[0,0],[-.4,-.4],[.4,-.4],[-.4,.4],[.4,.4]].forEach(([a,b],k)=>{o3.position.set((tx-9)*T+a,0,(ty-6)*T+b);o3.rotation.set(0,0,0);o3.scale.set(.3,1.15*h,.3);o3.updateMatrix();spk.setMatrixAt(i*5+k,o3.matrix)})});spk.instanceMatrix.needsUpdate=true};
- return{uni,hold,enter,setSpikes,get spikeH(){return sh},frame(dt,room){const to=room.locked?.05:-3.6;if(Math.abs(gy-to)>.002){gy+=(to-gy)*Math.min(1,dt*9);for(const k in gates)gates[k].position.y=gy}},snapGates(){for(const k in gates)gates[k].position.y=gy},
+ return{uni,hold,enter,tiles,setSpikes,get spikeH(){return sh},frame(dt,room){const to=room.locked?.05:-3.6;if(Math.abs(gy-to)>.002){gy+=(to-gy)*Math.min(1,dt*9);for(const k in gates)gates[k].position.y=gy}},snapGates(){for(const k in gates)gates[k].position.y=gy},
   // show everything for one hidden frame while loading, so no graphics code is prepared mid-game
   showAll(on){for(const k in PR){PR[k].visible=on;PR[k].count=on?1:0}for(const s of statues)s.visible=on;plate.visible=spk.visible=on;plate.count=spk.count=on?1:0;F1.count=F2.count=F3.count=poolM.count=on?1:0}}}
