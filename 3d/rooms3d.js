@@ -27,7 +27,10 @@ function atlas(){const W=128,H=64,d=new Uint8Array(W*H*4);let s=1337;const r=()=
  tile(12,(x,y)=>{const k=[1,4,7,10,13].findIndex(c=>Math.abs(x-c-Math.round(Math.sin(y*.7+c)))<=((y*3+c)%5<2?1:0)),len=[14,9,16,11,13];return k>=0&&y<len[k]&&r()<.92?[.3+r()*.7,1]:[0,0,0]});
  tile(13,(x,y)=>{const h=15-y,o=Math.abs(x-7.5);return(o<1&&h<9)||(Math.abs(x-4-h*.0)<1&&h<6&&h>1)||(Math.abs(x-11)<1&&h<7&&h>1)||(h===1&&o<4)?[.35+h*.06+r()*.15,1]:[0,0,0]});
  tile(14,(x,y)=>{const h=15-y,a=[[2,-.9,9],[5,-.4,12],[8,.1,14],[10,.5,11],[13,.9,8]];return a.some(([b,m,t])=>h<t&&Math.abs(x-(7.5+(b-7.5)*.5+m*h*.55))<.8)?[.3+h*.05+r()*.2,1]:[0,0,0]});tile(15,(x,y)=>[(y%4===3?.30:.44)+grain()]);
- for(let t=16;t<32;t++)tile(t,()=>[.5]);const t=new THREE.DataTexture(d,W,H,THREE.RGBAFormat);t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t}
+ for(let t=16;t<32;t++)tile(t,()=>[.5]);
+ // open floor: 16 soft ground, 17 soft ground with stones, 18 raw rock, 19 (top of rock, drawn as 16 or 17)
+ const dot=()=>.42+Math.floor(r()*4)*.12;tile(16,(x,y)=>[dot(),1]);tile(17,(x,y)=>{const q=blot(x,y,2.9);return q>.95?[.80+grain(),0]:q>.7?[.55+grain(),0]:[dot(),1]});tile(18,(x,y)=>{const q=(y+Math.round(Math.sin(x*.8)*1.3+Math.sin(x*.33+1)*1.2)+16)%16,s=q%5;return[(s===0?.46:s===1?.86:.70)+((x*7+q*3)%11<1?-.16:0)+grain()*1.4]});
+ const t=new THREE.DataTexture(d,W,H,THREE.RGBAFormat);t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t}
 export function makeRooms({world,dung,flameG,glowT,clips,loadHero,cloneSkin,low}){
  const uni={uTime:{value:0},uAmb:{value:new THREE.Color('#5a5f80')},uSun:{value:new THREE.Color('#6f6c86')},uTorch:{value:new THREE.Color('#ffa050')},uTone:{value:new THREE.Vector3(.6,.6,.6)},uM1:{value:new THREE.Color()},uM2:{value:new THREE.Color()},uHero:{value:new THREE.Vector4(0,2,0,8)},uHeroC:{value:new THREE.Color('#ffc890')},uL:{value:[0,1,2,3].map(()=>new THREE.Vector4(0,-50,0,1))},uLC:{value:[0,1,2,3].map(()=>new THREE.Color(0,0,0))},uFog:{value:new THREE.Vector2(40,80)},uFogC:{value:new THREE.Color('#0a0709')}};
  // one small shader for everything that stands still. Torch light is baked per corner (aL); the hero and a few spells light it live.
@@ -49,6 +52,9 @@ void main(){vec3 n=normalize(vN),b;
 #else
  vec4 t=texture2D(map,vU);if(t.a<.5)discard;b=mix(uTone*(.93+.14*vC.g),mix(uM1,uM2,t.r),t.g)*(t.g>.5?.55+.6*t.r:t.r)*vC.r;
 #endif
+#ifdef CUT
+ {vec3 ca=uHero.xyz-vec3(0.,1.5,0.)-cameraPosition,cb=vP-cameraPosition;float ck=dot(cb,ca)/dot(ca,ca);if(ck<.965&&vP.y>.3){float cr=length(cb-ca*ck);if(cr<1.35||cr<2.3&&mod(floor(gl_FragCoord.x*.5)+floor(gl_FragCoord.y*.5),2.)<1.)discard;}}
+#endif
  float fl=.94+.06*sin(uTime*9.+vP.x*1.7)*sin(uTime*5.3+vP.z*1.3);
  vec3 L=uAmb*(.62+.38*n.y)+uSun*max(0.,dot(n,vec3(-.32,.82,.47)))+uTorch*vL*fl*1.25+lamp(uHero,uHeroC,n);
  for(int i=0;i<4;i++)L+=lamp(uL[i],uLC[i],n);
@@ -56,7 +62,7 @@ void main(){vec3 n=normalize(vN),b;
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
- const mat=(map,o={})=>new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{...uni,map:{value:map}},vertexShader:VS,fragmentShader:FS,...o}),stoneM=mat(atlas()),propM=mat(null,{defines:{TRUE_COL:1}});
+ const mat=(map,o={})=>new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{...uni,map:{value:map}},vertexShader:VS,fragmentShader:FS,...o}),atlasT=atlas(),stoneM=mat(atlasT),propM=mat(null,{defines:{TRUE_COL:1}});
 
  const hold=new THREE.Group();hold.matrixAutoUpdate=false;world.add(hold);const fix=o=>{o.matrixAutoUpdate=false;o.updateMatrix();return o};
  const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
@@ -92,7 +98,7 @@ void main(){vec3 n=normalize(vN),b;
  const flameM=side=>new THREE.ShaderMaterial({uniforms:{uTime:uni.uTime,uK:{value:side?1:0}},vertexShader:'uniform float uK;varying float vH;'+FV+`vec3 p=position;vH=clamp(p.y/.42,0.,1.);if(uK>.5){p*=.52;p.x+=.13*sin(t*3.);p.z+=.12*cos(t*2.3);p.y+=.12+.22*fract(t*1.3);vH=.55+.45*fract(t*1.3);}else{p.xz*=1.-.45*vH*vH;p.y*=a*1.15;p.x+=sin(t*7.)*.08*vH;}gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(o.xyz+p*s,1.);}`,fragmentShader:'varying float vH;void main(){gl_FragColor=vec4(mix(vec3(1.,.90,.48),vec3(1.,.34,.05),smoothstep(.15,1.,vH)),1.);\n#include <colorspace_fragment>\n}'});
  const haloM=(k,op,flat)=>new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,uniforms:{uTime:uni.uTime,uC:uni.uTorch,map:{value:glowT}},vertexShader:FV+`vec4 v=viewMatrix*modelMatrix*vec4(o.xyz+vec3(0.,.25,0.),1.);v.xy+=position.xy*${k.toFixed(1)}*pow(s,.4)*(.92+a*.1);gl_Position=projectionMatrix*v;}`,fragmentShader:`uniform vec3 uC;uniform sampler2D map;varying vec2 vU;void main(){float a=texture2D(map,vU).a;gl_FragColor=vec4(uC*a*${op.toFixed(2)},a);\n#include <colorspace_fragment>\n}`});
  const F1=new THREE.InstancedMesh(flameG,flameM(),MF),F2=new THREE.InstancedMesh(flameG,flameM(1),MF),F3=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),haloM(2.3,.42),MF);for(const m of[F1,F2,F3]){m.frustumCulled=false;m.matrixAutoUpdate=false;hold.add(m)}
- function scatter(rr,Z,free,acc){const spot=()=>{for(let i=0;i<40;i++){const e=rr(),x=e<.65?(rr()<.5?-1:1)*(W2-.4-rr()*rr()*3.4):(rr()*2-1)*W2,z=(rr()*2-1)*(H2-.3);if(free(x,z))return[x,z]}return[-W2+.6,-H2+.6]},kind=Z.x;
+ const add0=add;function scatter(rr,Z,free,acc,spotAt,add=add0){const spot=spotAt||(()=>{for(let i=0;i<40;i++){const e=rr(),x=e<.65?(rr()<.5?-1:1)*(W2-.4-rr()*rr()*3.4):(rr()*2-1)*W2,z=(rr()*2-1)*(H2-.3);if(free(x,z))return[x,z]}return[-W2+.6,-H2+.6]}),kind=Z.x;
   if(kind==='bones')for(let i=0;i<7*(Z.n||1);i++){const[x,z]=spot();add('ball',x,.13,z,.30,.27,.32,'#e8dcc0');for(const s of[-1,1])add('ball',x+s*.06,.15,z+.14,.07,.08,.05,'#1a1410');for(let k=0;k<3;k++)add('cyl',x+rr()-.5,.06,z+rr()-.5,.07,.42,.07,'#d8c8a4',{rx:1.57,rz:rr()*3})}
   if(kind==='ice'){for(let i=0;i<10;i++){const[x,z]=spot();for(let k=0;k<4;k++)add('cone',x+(rr()-.5)*.6,0,z+(rr()-.5)*.5,.26,.4+rr()*1.0,.26,k%2?'#c8f4ff':'#7ad4f4',{rx:(rr()-.5)*.6,rz:(rr()-.5)*.6})}}
   if(kind==='shroom')for(let i=0;i<15;i++){const[x,z]=spot(),s=.5+rr()*.9,c=['#ff8ad0','#5fe0f4','#ffa050'][i%3];add('cyl',x,s*.28,z,s*.22,s*.56,s*.22,'#f0dcc4');add('ball',x,s*.6,z,s*.95,s*.5,s*.95,c,i%3===1?{glow:1}:{});for(const k of[0,2,4])add('ball',x+Math.sin(k)*s*.28,s*.76,z+Math.cos(k)*s*.28,s*.16,s*.1,s*.16,'#fff8f0')}
@@ -112,7 +118,7 @@ void main(){vec3 n=normalize(vN),b;
  }
  // ---- floor tiles that do something: sunken pools and the tiles bosses change, all drawn as one batch.
  // aE says which sides touch a different tile, aK is the kind (see PC in index.html; 14 = warning flash).
- const LQ=[['#000','#000','#000','#000'],['#1d3010','#33561a','#5a8a22','#a4d844'],['#3a120a','#b8340c','#ff7a1a','#ffd45a'],['#7fb2d0','#9ccbe2','#bfe4f4','#ffffff'],['#0f3f4e','#1a6273','#2c8a98','#9fe6e0'],['#5a1c06','#d8480c','#ff9a22','#fff0a0'],['#1c1a1e','#2c282c','#3c383c','#54504e'],['#3c3a44','#5c5866','#b4aec0','#ffffff'],['#2a231a','#4a3c2a','#a8946e','#fff4dc'],['#05030c','#120a26','#2c1a5c','#b07aff'],['#4a1e10','#9a3414','#ff6a1e','#ffcc80'],['#2a060c','#5c0e18','#9a1c28','#ff6a5a'],['#5a4020','#8a6830','#c89c50','#f0d088'],['#1a4a8a','#3a90d8','#a0e8ff','#ffffff'],['#ff2a1a','#ff2a1a','#ff4a3a','#ffd040']],MAXP=420,pg=new THREE.PlaneGeometry(T,T);pg.rotateX(-Math.PI/2);
+ const LQ=[['#000','#000','#000','#000'],['#1d3010','#33561a','#5a8a22','#a4d844'],['#3a120a','#b8340c','#ff7a1a','#ffd45a'],['#7fb2d0','#9ccbe2','#bfe4f4','#ffffff'],['#0f3f4e','#1a6273','#2c8a98','#9fe6e0'],['#5a1c06','#d8480c','#ff9a22','#fff0a0'],['#1c1a1e','#2c282c','#3c383c','#54504e'],['#3c3a44','#5c5866','#b4aec0','#ffffff'],['#2a231a','#4a3c2a','#a8946e','#fff4dc'],['#05030c','#120a26','#2c1a5c','#b07aff'],['#4a1e10','#9a3414','#ff6a1e','#ffcc80'],['#2a060c','#5c0e18','#9a1c28','#ff6a5a'],['#5a4020','#8a6830','#c89c50','#f0d088'],['#1a4a8a','#3a90d8','#a0e8ff','#ffffff'],['#ff2a1a','#ff2a1a','#ff4a3a','#ffd040']],MAXP=900,pg=new THREE.PlaneGeometry(T,T);pg.rotateX(-Math.PI/2);
  const pe=new THREE.InstancedBufferAttribute(new Float32Array(MAXP*4),4),pk=new THREE.InstancedBufferAttribute(new Float32Array(MAXP),1);pg.setAttribute('aE',pe);pg.setAttribute('aK',pk);const pu={uTime:uni.uTime,uHero:uni.uHero,uHeroC:uni.uHeroC,uC:{value:LQ.flat().map(c=>{cT.set(c);return new THREE.Vector3(cT.r,cT.g,cT.b)})}};
  const poolM=new THREE.InstancedMesh(pg,new THREE.ShaderMaterial({transparent:true,uniforms:pu,vertexShader:`attribute vec4 aE;attribute float aK;uniform vec3 uC[60];varying vec4 vE;varying vec3 vP;varying vec2 vQ;varying vec3 a0,a1,a2,a3;varying float vK;void main(){vE=aE;vK=aK;vQ=uv;int k=int(aK+.5)*4;a0=uC[k];a1=uC[k+1];a2=uC[k+2];a3=uC[k+3];vec4 p=modelMatrix*instanceMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
   fragmentShader:`uniform float uTime;uniform vec4 uHero;uniform vec3 uHeroC;varying vec4 vE;varying vec3 vP;varying vec2 vQ;varying vec3 a0,a1,a2,a3;varying float vK;
@@ -138,9 +144,9 @@ void main(){vec2 px=floor(vP.xz*${(16/T).toFixed(4)}+.01),q=floor(vQ*16.);float 
  vec3 c=v<.5?a0:v<1.5?a1:v<2.5?a2:a3;vec3 d=uHero.xyz-vP;float a=clamp(1.-dot(d,d)/(uHero.w*uHero.w),0.,1.);
  if(!lit)c*=.95+.35*a+uHeroC*a*a*.12;else c*=1.15;gl_FragColor=vec4(c,al);
  #include <colorspace_fragment>
-}`}),MAXP);poolM.frustumCulled=false;poolM.count=0;poolM.renderOrder=-1;hold.add(poolM);
+}`}),MAXP);poolM.frustumCulled=false;poolM.count=0;poolM.renderOrder=-1;world.add(poolM);
  // pm: kind per floor tile, base: the room's own pools (those are sunken), warn: tiles about to change
- function tiles(pm,base,warn,flat){let c=0;const at=(x,y)=>x<0||y<0||x>=RW||y>=RH?0:pm[y*RW+x],put=(x,y,h,k,E)=>{if(c>=MAXP)return;o3.position.set((x-9)*T,h,(y-6)*T);o3.rotation.set(0,0,0);o3.scale.setScalar(1);o3.updateMatrix();poolM.setMatrixAt(c,o3.matrix);pe.setXYZW(c,...E);pk.setX(c++,k)};
+ function tiles(pm,base,warn,flat,RW=19,RH=13){let c=0;const at=(x,y)=>x<0||y<0||x>=RW||y>=RH?0:pm[y*RW+x],put=(x,y,h,k,E)=>{if(c>=MAXP)return;o3.position.set((x-9)*T,h,(y-6)*T);o3.rotation.set(0,0,0);o3.scale.setScalar(1);o3.updateMatrix();poolM.setMatrixAt(c,o3.matrix);pe.setXYZW(c,...E);pk.setX(c++,k)};
   for(let y=1;y<RH-1;y++)for(let x=1;x<RW-1;x++){const k=at(x,y);if(k)put(x,y,base[y*RW+x]&&!flat?-.20:.022,k,[at(x-1,y)===k?0:1,at(x+1,y)===k?0:1,at(x,y-1)===k?0:1,at(x,y+1)===k?0:1])}
   for(const w of warn||[])put(w.x,w.y,.034,14,[0,0,0,0]);poolM.count=c;poolM.instanceMatrix.needsUpdate=pe.needsUpdate=pk.needsUpdate=true}
  let cur=null,gy=-3.6,sh=.1;
@@ -151,7 +157,7 @@ void main(){vec2 px=floor(vP.xz*${(16/T).toFixed(4)}+.01),q=floor(vQ*16.);float 
   const n1=(x,z)=>{const v=Math.sin(x*12.9+z*78.2+room.gx*3.1+room.gy*5.7+f)*43758.5;return v-Math.floor(v)},soft=(x,z)=>Math.sin(x*.62+room.gx*2.1)*Math.cos(z*.71+room.gy*1.7+f);
   const lane=(x,z)=>(Math.abs(x-9)<=1&&(z<6&&D.n||z>6&&D.s||Math.abs(z-6)<=1))||(Math.abs(z-6)<=1&&(x<9&&D.w||x>9&&D.e));
   // floor: tidy tiles along the paths between doors, cobble elsewhere, moss in the damp corners
-  for(let z=-3;z<GZ-3;z++)for(let x=-3;x<GX-3;x++){if(sunk.has(x+z*32))continue;const inn=x>0&&z>0&&x<RW-1&&z<RH-1,door=Math.abs(x-9)<=1&&(z<=0&&D.n||z>=RH-1&&D.s)||Math.abs(z-6)<=1&&(x<=0&&D.w||x>=RW-1&&D.e);if(!inn&&!door)continue;const q=n1(x,z),w=soft(x,z);setB(x,-1,z,x===9&&z===6?5:lane(x,z)?(w>.55?11:q<.22?10:9):w>.5?1:w<-.66?7:q<.10?6:q<.15?1:0)}
+  for(let z=-3;z<GZ-3;z++)for(let x=-3;x<GX-3;x++){if(sunk.has(x+z*32))continue;const inn=x>0&&z>0&&x<RW-1&&z<RH-1,door=Math.abs(x-9)<=1&&(z<=0&&D.n||z>=RH-1&&D.s)||Math.abs(z-6)<=1&&(x<=0&&D.w||x>=RW-1&&D.e);if(!inn&&!door)continue;const q=n1(x,z),w=soft(x,z);if(at(x,z)===3)continue;setB(x,-1,z,x===9&&z===6?5:lane(x,z)?(w>.55?11:q<.22?10:9):w>.5?1:w<-.66?7:q<.10?6:q<.15?1:0)}
   // walls: stepped rows of bricks, taller toward the back
   const wt=(x,y,z)=>{const q=n1(x*3+y,z*5+y*7);return y===0&&q<.34||q<.10?4:q<.24?3:q<.29?6:2};
   const col=(x,z,h)=>{for(let y=-1;y<h;y++)setB(x,y,z,y===h-1&&n1(x,z+9)<.4?(n1(x+4,z)<.5?1:0):wt(x,y,z))};
@@ -181,6 +187,6 @@ void main(){vec2 px=floor(vP.xz*${(16/T).toFixed(4)}+.01),q=floor(vQ*16.);float 
   const nF=Math.min(MF,torch.length);for(let i=0;i<nF;i++){const t=torch[i];o3.position.set(t.x,t.y,t.z);o3.rotation.set(0,0,0);o3.scale.setScalar(t.s);o3.updateMatrix();for(const m of[F1,F2,F3])m.setMatrixAt(i,o3.matrix)}for(const m of[F1,F2,F3]){m.count=nF;m.instanceMatrix.needsUpdate=true}
   const sp=room.spikes||[];plate.count=Math.min(8,sp.length);spk.count=plate.count*5;plate.visible=spk.visible=sp.length>0;sp.slice(0,8).forEach(([tx,ty],i)=>{o3.position.set((tx-9)*T,.02,(ty-6)*T);o3.rotation.set(0,0,0);o3.scale.set(T*.8,.06,T*.8);o3.updateMatrix();plate.setMatrixAt(i,o3.matrix)});plate.instanceMatrix.needsUpdate=true;sh=-1;gy=room.locked?.05:-3.6;return torch}
  const setSpikes=(room,h)=>{if(Math.abs(h-sh)<.004)return;sh=h;room.spikes.slice(0,8).forEach(([tx,ty],i)=>{[[0,0],[-.4,-.4],[.4,-.4],[-.4,.4],[.4,.4]].forEach(([a,b],k)=>{o3.position.set((tx-9)*T+a,0,(ty-6)*T+b);o3.rotation.set(0,0,0);o3.scale.set(.3,1.15*h,.3);o3.updateMatrix();spk.setMatrixAt(i*5+k,o3.matrix)})});spk.instanceMatrix.needsUpdate=true};
- return{uni,hold,enter,tiles,setSpikes,get spikeH(){return sh},frame(dt,room){const to=room.locked?.05:-3.6;if(Math.abs(gy-to)>.002){gy+=(to-gy)*Math.min(1,dt*9);for(const k in gates)gates[k].position.y=gy}},snapGates(){for(const k in gates)gates[k].position.y=gy},
+ return{uni,hold,enter,tiles,scatter,rng,kit:{mat,atlasT,G1,FACE,UVQ,bright,lift,ZONE,zoneOf,flameM,haloM,T},setSpikes,get spikeH(){return sh},frame(dt,room){const to=room.locked?.05:-3.6;if(Math.abs(gy-to)>.002){gy+=(to-gy)*Math.min(1,dt*9);for(const k in gates)gates[k].position.y=gy}},snapGates(){for(const k in gates)gates[k].position.y=gy},
   // show everything for one hidden frame while loading, so no graphics code is prepared mid-game
   showAll(on){for(const k in PR){PR[k].visible=on;PR[k].count=on?1:0}for(const s of statues)s.visible=on;plate.visible=spk.visible=on;plate.count=spk.count=on?1:0;F1.count=F2.count=F3.count=poolM.count=on?1:0}}}
