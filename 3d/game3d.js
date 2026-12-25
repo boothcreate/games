@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import {GLTFLoader} from './lib/GLTFLoader.js';
 import {clone as cloneSkin} from './lib/SkeletonUtils.js';
-import {makeRooms} from './rooms3d.js?v=12';
-import {makeOpen} from './open3d.js?v=2';
+import {makeRooms} from './rooms3d.js?v=13';
+import {makeOpen} from './open3d.js?v=3';
 import {make36} from './rooms36.js?v=2';
 const U=.11,TS=16,RW=19,RH=13,PW=RW*TS,PH=RH*TS,TAU=Math.PI*2,MV='?v=4',FV='?v=6',GV='?v=7',LIFT=7;
 const X=x=>(x-PW/2)*U,Z=y=>(y-PH/2)*U,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -127,7 +127,14 @@ const turn=(o,a,k)=>{let d=a-o.rotation.y;d=((d+Math.PI)%TAU+TAU)%TAU-Math.PI;o.
 /* ---------- things in the room ---------- */
 const views=new Map(),pickT=new WeakMap(),iconG=new THREE.PlaneGeometry(1,1);let iconPool=[],iconN=0;
 function icon(it,wx,wy,wz,s){let t=pickT.get(it);if(!t){let c=null;try{c=api.itemIcon(it,1)}catch(e){}if(!c)return;t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;pickT.set(it,t)}let m=iconPool[iconN];if(!m){m=new THREE.Mesh(iconG,bas({transparent:true,alphaTest:.1}));world.add(m);iconPool.push(m)}iconN++;m.visible=true;if(m.material.map!==t){m.material.map=t;m.material.needsUpdate=true}m.position.set(wx,wy,wz);m.quaternion.copy(cam.quaternion);m.scale.setScalar(s)}
-const once={};function keep(k,make){let o=once[k];if(!o){o=once[k]=make();world.add(o)}o.visible=true;o.userData.seen=1;return o}
+// Props are written as many plain boxes. Boxes that never move or change on their own are joined into one mesh with coloured corners,
+// so a prop costs one draw call instead of ten or twenty. Whatever userData names (moving parts, changing materials) is left alone.
+const fuseM={};function fuse(root){const held=new Set(),grab=v=>{if(Array.isArray(v))v.forEach(grab);else if(v&&(v.isObject3D||v.isMaterial))held.add(v)},nodes=[];root.traverse(o=>{for(const k in o.userData)grab(o.userData[k]);if(o.children.length>1)nodes.push(o)});
+ for(const n of nodes){const by={};for(const m of n.children)if(m.isMesh&&m.geometry.type==='BoxGeometry'&&!m.children.length&&m.visible&&!m.renderOrder&&!held.has(m)&&!held.has(m.material)&&!m.name){const q=m.material;if(!q.isMeshLambertMaterial||q.transparent||q.map)continue;const k=q.emissive.getHexString()+(m.castShadow?1:0);(by[k]||(by[k]=[])).push(m)}
+  for(const k in by){const L=by[k];if(L.length<2)continue;const P=[],N=[],C=[],I=[];for(const m of L){m.updateMatrix();const g=m.geometry.clone().applyMatrix4(m.matrix),b=P.length/3;P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);for(let i=0;i<g.attributes.position.count;i++)C.push(m.material.color.r,m.material.color.g,m.material.color.b);for(const i of g.index.array)I.push(b+i);n.remove(m)}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);const e=k.slice(0,6),o=new THREE.Mesh(g,fuseM[e]||(fuseM[e]=new THREE.MeshLambertMaterial({vertexColors:true,emissive:'#'+e})));o.castShadow=k[6]==='1';n.add(o)}}
+ return root}
+const once={};function keep(k,make){let o=once[k];if(!o){o=once[k]=fuse(make());world.add(o)}o.visible=true;o.userData.seen=1;return o}
 const boxM=(w,h,d,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.castShadow=true;return m};
 const M36=make36({THREE,keep,put,pools:{pCube,pStick,pLump,pBar},X,Z,U,TS,TAU,ring,disk,glow,halo,cube,line,shade,spot:(...a)=>spot(...a),boxM:(...a)=>boxM(...a),dung,tmpO,api});
 /* ---------- goal rooms: cage and prisoner, circle, crystal, ambush. Built once from boxes, lights are the shared slots ---------- */
@@ -436,7 +443,7 @@ function hub(H,t,dt,doll){campT+=dt;if(nowRoom!==campRoom){nowRoom=campRoom;for(
  const tall=vw<vh;if(v)v.g.rotation.y=Math.sin(campT*.4)*.45;shot(Math.sin(campT*.12)*.7,3.8,tall?17:11.5,tall?2.4:1.9,tall?36:32);R.render(world,cam)}
 const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),ndc=new THREE.Vector2();
 fresh=()=>{nowRoom=null};
-const api3={ready:true,size,tune,play,hub,duel,get lost(){return lost},get info(){return R.info.render},get scale(){return ratio},mem(){return[R.info.memory.geometries,R.info.memory.textures]},get hero(){return hv&&{id:hv.id,vis:hv.g.visible,op:hv.op,sig:hvSig,job:hvJob,par:!!hv.g.parent,pos:hv.g.position.toArray()}},
+const api3={ready:true,get busy(){return open.busy},size,tune,play,hub,duel,get lost(){return lost},get info(){return R.info.render},get scale(){return ratio},mem(){return[R.info.memory.geometries,R.info.memory.textures]},get hero(){return hv&&{id:hv.id,vis:hv.g.visible,op:hv.op,sig:hvSig,job:hvJob,par:!!hv.g.parent,pos:hv.g.position.toArray()}},
  // game position + height in game pixels -> screen
  at(x,y,h=0){V.set(X(x),h*U,Z(y)).project(cam);return[(V.x+1)/2*vw,(1-V.y)/2*vh]},
  pick(sx,sy){ndc.set(sx/vw*2-1,1-sy/vh*2);ray.setFromCamera(ndc,cam);if(!ray.ray.intersectPlane(plane,V))return[PW/2,PH/2];return[V.x/U+PW/2,V.z/U+PH/2-LIFT]},

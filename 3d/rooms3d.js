@@ -138,7 +138,7 @@ void main(){vec2 px=floor(vP.xz*${(16/T).toFixed(4)}+.01),q=floor(vQ*16.);float 
  else if(K==12.){float w=fract((px.y+2.5*sin(px.x*.35+t)+n(px*.2)*2.)/7.+t*.25);v=w<.18?3.:w<.3?0.:n(px*.18+vec2(0.,t*.4))<.45?1.:2.;}
  else if(K==13.){v=n(px*vec2(.35,.35)+vec2(t*5.,-t*4.));v=abs(v-.5)<.05?3.:v<.35?0.:v<.65?1.:2.;lit=true;}
  else if(K==10.){vec2 c=abs(q-7.5);v=max(c.x,c.y)>6.6?0.:mod(q.y,4.)<1.?1.:st(n(px*.25+t*.3),.0,.35,.7);lit=true;}
- else if(K==14.){float f=step(.5,fract(uTime*4.));vec2 c=abs(q-7.5);v=max(c.x,c.y)>6.?2.:0.;al=max(c.x,c.y)>6.?.95:.18+.32*f;lit=true;}
+ else if(K==14.){float f=step(.5,fract(uTime*4.));vec2 c=abs(q-7.5);v=max(c.x,c.y)>6.?2.:0.;al=max(c.x,c.y)>6.?.95:.18+.32*f;if(vK>14.2){v=e>.5?2.:0.;al=e>.5?.95:.10+.13*f;}lit=true;}
  else v=st(n(px*.17+vec2(t*.12,t*.07))*.7+n(px*.4)*.3,.32,.52,.68);
  if(e>.5&&K!=7.&&K!=14.&&K!=12.&&K!=10.&&K!=8.)v=K==2.||K==5.?1.:K==3.||K==9.?3.:max(v,2.);
  vec3 c=v<.5?a0:v<1.5?a1:v<2.5?a2:a3;vec3 d=uHero.xyz-vP;float a=clamp(1.-dot(d,d)/(uHero.w*uHero.w),0.,1.);
@@ -148,7 +148,8 @@ void main(){vec2 px=floor(vP.xz*${(16/T).toFixed(4)}+.01),q=floor(vQ*16.);float 
  // pm: kind per floor tile, base: the room's own pools (those are sunken), warn: tiles about to change
  function tiles(pm,base,warn,flat,RW=19,RH=13){let c=0;const at=(x,y)=>x<0||y<0||x>=RW||y>=RH?0:pm[y*RW+x],put=(x,y,h,k,E)=>{if(c>=MAXP)return;o3.position.set((x-9)*T,h,(y-6)*T);o3.rotation.set(0,0,0);o3.scale.setScalar(1);o3.updateMatrix();poolM.setMatrixAt(c,o3.matrix);pe.setXYZW(c,...E);pk.setX(c++,k)};
   for(let y=1;y<RH-1;y++)for(let x=1;x<RW-1;x++){const k=at(x,y);if(k)put(x,y,base[y*RW+x]&&!flat?-.20:.022,k,[at(x-1,y)===k?0:1,at(x+1,y)===k?0:1,at(x,y-1)===k?0:1,at(x,y+1)===k?0:1])}
-  for(const w of warn||[])put(w.x,w.y,.034,14,[0,0,0,0]);poolM.count=c;poolM.instanceMatrix.needsUpdate=pe.needsUpdate=pk.needsUpdate=true}
+  {const big=warn&&warn.length>60?new Set(warn.map(w=>w.y*RW+w.x)):null,o=(x,y)=>big.has(y*RW+x)?0:1;// a whole field changes: draw its outline, not a grid
+  for(const w of warn||[])big?put(w.x,w.y,.034,14.4,[o(w.x-1,w.y),o(w.x+1,w.y),o(w.x,w.y-1),o(w.x,w.y+1)]):put(w.x,w.y,.034,14,[0,0,0,0])}poolM.count=c;poolM.instanceMatrix.needsUpdate=pe.needsUpdate=pk.needsUpdate=true}
  let cur=null,gy=-3.6,sh=.1;
  function enter(room,f,b){cur=room;const z0=b.z??zoneOf(f),Z=ZONE[z0],D=room.doors,Tl=room.tiles,at=(x,y)=>x<0||y<0||x>=RW||y>=RH?1:Tl[y*RW+x],rr=rng((room.gx*73+room.gy*191+f*7919)%100000+7);for(let i=0;i<5;i++)rr();
   const wet=new Set((room.pools||[]).map(q=>q[0]+q[1]*32)),sunk=room.poolKind==='ice'?new Set():wet;poolM.count=0;for(const k of['n','w','e','s'])gates[k].visible=!!D[k];
