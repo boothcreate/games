@@ -1,5 +1,6 @@
 // 3.6 rooms in 3D: the new goal rooms, the new staircases and what stands on the open floor.
 // Everything is built once from boxes and then only moved; short-lived shapes use game3d's shared batches.
+import {makeKeeper3} from './keeper3d.js?v=1';
 export function make36(C){
  const{THREE,keep,put,pools,X,Z,U,TS,TAU,ring,disk,glow,halo,cube,line,shade,spot,boxM,dung,tmpO,api}=C,{pCube,pStick,pLump,pBar}=pools;
  const K=api.K36,rnd=a=>(Math.random()*2-1)*a,clamp01=v=>v<0?0:v>1?1:v;
@@ -77,9 +78,7 @@ export function make36(C){
    for(let k=-1;k<=1;k++)line(pStick,X(c.x+k*7-3),.75,Z(c.y-9),X(c.x+k*7+3),.75,Z(c.y+11),.13,'#b8c0d4')}
   else{const u=clamp01(c.t/(c.t0||7)),hot=u<.35?'#ff3a2a':'#ffd860';ring(c.x,c.y,13+u*26,hot,.9,.12,1);beam(c.x,c.y,hot,.16+.08*Math.sin(t*9));glow(c.x,c.y,40,hot,.55);
    for(let k=0;k<7;k++){const v=(t*1.3+k*.143)%1;cube(X(c.x)+Math.sin(k*2.6)*1.5,2.6*(1-v),Z(c.y)+Math.cos(k*1.9)*1.3,.12,'#b8a890')}}}
- const mkKeeper=()=>{const g=group(box(1.7,.16,1.7,'#3a3448',0,.08,0),box(1.2,1.0,.85,'#5a3a78',0,.66,0),box(.98,.85,.7,'#6e4a90',0,1.55,0),box(.3,.8,.34,'#5a3a78',-.66,1.5,0,0,-.25),box(.3,.8,.34,'#5a3a78',.66,1.5,0,0,.25),box(.8,.62,.7,'#8a62aa',0,2.3,0),box(.56,.36,.1,'#0c0810',0,2.26,.34),lit(.12,.1,.06,'#ff5a3a',-.14,2.3,.4),lit(.12,.1,.06,'#ff5a3a',.14,2.3,.4),box(.9,.16,.8,'#c89a48',0,1.13,0),box(.12,2.7,.12,'#8a6a44',.95,1.35,.2),lit(.42,.42,.12,'#ffd860',.95,2.86,.2),box(.34,.12,.12,'#ffd860',1.12,2.42,.2),box(.26,.12,.12,'#ffd860',1.08,2.22,.2));g.scale.setScalar(1.25);return g};
- function keeper(Rn,rm,t){const k=rm.keeper;if(!k||k.st!=='wait')return;const o=keep('keeper36',mkKeeper);o.position.set(X(k.x),Math.sin(t*1.6)*.05,Z(k.y));o.rotation.y=Math.atan2(Rn.p.x-k.x,Rn.p.y-k.y)*.5;shade(k.x,k.y,11);
-  ring(k.x,k.y,20,'#c43a8a',.55+.2*Math.sin(t*3),.1,1);glow(k.x,k.y,34,'#ff5a7a',.35);halo(X(k.x)+.95,2.86,Z(k.y)+.2,1.6,'#ffc040',.45)}
+ const keeper=makeKeeper3(C);
  function twin(Rn,rm,t){if(!rm.twin)return;rm.twin.forEach((s,i)=>{const c=api.PATHS[s.k].col,o=keep('tw'+i+s.k,mkStair(c));o.position.set(X(s.x),0,Z(s.y));for(const k of[-1,1])halo(X(s.x)+k*1.4,1.5,Z(s.y)+1.3,1.7,c,.5);glow(s.x,s.y,36,c,.45+.1*Math.sin(t*3+i*2));beam(s.x,s.y,c,.12+.05*Math.sin(t*3+i*2))})}
  function stairs(Rn,rm,t){const k=rm.stair;if(k==='spiral')spiral(Rn,rm,t);else if(k==='collapse')collapse(Rn,rm,t);else if(k==='keeper')keeper(Rn,rm,t);else if(k==='twin')twin(Rn,rm,t)}
 
