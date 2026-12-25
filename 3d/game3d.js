@@ -3,9 +3,9 @@
 import * as THREE from 'three';
 import {GLTFLoader} from './lib/GLTFLoader.js';
 import {clone as cloneSkin} from './lib/SkeletonUtils.js';
-import {makeRooms} from './rooms3d.js?v=15';
+import {makeRooms} from './rooms3d.js?v=16';
 import {makeOpen} from './open3d.js?v=3';
-import {make36} from './rooms36.js?v=3';
+import {make36} from './rooms36.js?v=4';
 import {makeWall} from './wall3d.js?v=2';
 import {makeCamp} from './camp3d.js?v=1';
 import {makeJuice} from './juice.js?v=2';
@@ -84,9 +84,9 @@ let ln=0;const spot=(wx,wy,wz,r,c,a)=>{if(ln>=4)return;RU.uL.value[ln].set(wx,wy
 
 /* ---------- animated figures ---------- */
 class Rig{constructor(root,s=1){this.g=new THREE.Group();this.root=root;root.scale.setScalar(s);this.g.add(root);this.mx=new THREE.AnimationMixer(root);this.busy=0;this.cur=null;this.ms=[];root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;this.ms.push([o,o.material])}})}
- loop(n,sp=1){if(this.busy>0||this.dead)return;const c=clips[n];if(!c)return;const a=this.mx.clipAction(c);a.timeScale=sp;if(this.cur===a)return;a.reset().setLoop(THREE.LoopRepeat);a.clampWhenFinished=false;a.fadeIn(.13).play();this.cur?.fadeOut(.13);this.cur=a}
+ loop(n,sp=1){if(this.hold>0)return;if(this.busy>0||this.dead)return;const c=clips[n];if(!c)return;const a=this.mx.clipAction(c);a.timeScale=sp;if(this.cur===a)return;a.reset().setLoop(THREE.LoopRepeat);a.clampWhenFinished=false;a.fadeIn(.13).play();this.cur?.fadeOut(.13);this.cur=a}
  once(n,d,hold){const c=clips[n];if(!c)return;const a=this.mx.clipAction(c);d=d||c.duration;a.reset().setLoop(THREE.LoopOnce);a.clampWhenFinished=true;a.timeScale=c.duration/d;a.fadeIn(.05).play();if(this.cur&&this.cur!==a)this.cur.fadeOut(.05);this.cur=a;this.busy=hold?1e9:d*.9}
- step(dt){if(this.busy>0)this.busy-=dt;this.mx.update(dt)}
+ step(dt){if(this.hold>0){this.hold--;return}if(this.busy>0)this.busy-=dt;this.mx.update(dt)}
  mat(m){if(this.mm===m)return;this.mm=m;for(const[o,k]of this.ms)if(!o.userData.fx)o.material=m||(this.vet?vetTint(k):k)}
  free(){this.g.removeFromParent();this.mx.stopAllAction();this.mx.uncacheRoot(this.root)}}
 const evoM={},evoMat=(k,e)=>{const id=k+e;if(evoM[id])return evoM[id];const m=creMat.clone(),c=new THREE.Color(api.EVOCOL[k][e]);m.color.set('#ffffff').lerp(c,.14+.13*e);m.emissive.copy(c).multiplyScalar(.045*e);m.emissiveMap=null;return evoM[id]=pix(m)};
@@ -445,6 +445,7 @@ function play(Rn,t,dt,paused){const p=Rn.p,rm=Rn.room,inCamp=!!Rn.camp;nowMap=Rn
   // the edge of the fight, marked on the grass (the yard has a fence)
   if(Rn.camp!=='train')for(const[x1,y1,x2,y2]of[[14,14,PW-14,14],[PW-14,14,PW-14,PH-10],[PW-14,PH-10,14,PH-10],[14,PH-10,14,14]])gline(x1,y1,x2,y2,.09,'#d8a860',.3)}else lamps(dt);
  if(hk>0){hemi.intensity*=dim;sun.intensity*=dim;RU.uAmb.value.multiplyScalar(dim);RU.uSun.value.multiplyScalar(dim);heroL.intensity*=dim;RU.uHeroC.value.multiplyScalar(dim);for(const q of torchL)q.l.intensity*=dim}
+ {const g=Rn.gs;if(g&&g.st&&g.pun&&rm.goal==='idol'){const W=api.K36.RW(),lv=g.pun==='far'||g.pun==='light';rooms.sink((x,y)=>g.st[y*W+x]===2?2:lv&&Rn.pm[y*W+x]===2?1:0,dt)}}
  if(rm.spikes&&!inCamp){const ph=(Rn.spikeT||0)%3,up=ph>2.3,warn=ph>1.6&&!up;rooms.setSpikes(rm,Math.abs((SH=lerp(SH,up?1:warn?.24:.10,Math.min(1,dt*18)))-rooms.spikeH)>.01?SH:rooms.spikeH);if(warn||up)for(const[tx,ty]of rm.spikes)ring((tx+.5)*TS,(ty+.5)*TS,8,'#ff3a2a',warn&&Math.floor(t*12)%2?1:.4)}
  // open doors hint at what lies beyond
  if(!rm.locked&&!inCamp)for(const[k,x,y,dx,dy]of[['n',PW/2,6,0,-1],['s',PW/2,PH-6,0,1],['w',6,PH/2,-1,0],['e',PW-6,PH/2,1,0]])if(rm.doors[k]){const nb=Rn.map.G.get(Rn.map.key(rm.gx+dx,rm.gy+dy)),c=nb&&!nb.cleared?nb.type==='boss'?'#ff3a2a':nb.type==='treasure'?'#ffd040':'#c8d4ff':'#6a7090';glow(x,y,26,c,.4+.1*Math.sin(t*3))}
@@ -480,7 +481,8 @@ function duel(H,L,who,k,t,dt,step){R.toneMappingExposure=1.22;const as=vw/vh,h=M
  duC.aspect=as;duC.position.set(0,1.55+up*-.2,D);duC.lookAt(0,1.15-up,0);duC.updateProjectionMatrix();duQ.material.uniforms.k.value=k;
  const f=duFoe(L),v=wantHero(H,duS);duN.castShadow=sun.castShadow;duN.position.set(-3,9,8);duP[0].position.set(-x+.4,2.6,2.6);duP[1].position.set(x-.4,2.6,2.6);duP[2].position.set(0,3.4,-3);duP[1].color.set(L.cls?'#ff8a94':L.boss?L.col:L.cols[0]||'#d8c8ff');duP[2].color.set('#7a6cff');duP[2].intensity=22;for(const i of[0,1]){duX[i]=lerp(duX[i],who===i?1:0,Math.min(1,dt*7));duP[i].intensity=5+15*duX[i]}
  const place=(o,s,i)=>{o.visible=true;o.position.set(s*(x+(1-e)*3.2-.12*duX[i]),0,.35*duX[i]);o.rotation.set(0,-s*.72,0)};
- let keep=null;if(v){keep=[v.g.rotation.y];v.dead=0;if(v.busy>1e6)v.busy=0;v.mat(null);v.loop(v.idleC);place(v.g,-1,0);v.step(dt);gearGlow(v,t)}
+ // The same hero model also stands in the room behind: while a talk is on, only the talk moves it. Two poses at once made it shake.
+ let keep=null;if(v){v.hold=0;keep=[v.g.rotation.y];v.dead=0;if(v.busy>1e6)v.busy=0;v.mat(null);v.loop(v.idleC);place(v.g,-1,0);v.step(dt);v.hold=1;gearGlow(v,t)}
  if(f){place(f.g,1,1);f.g.scale.setScalar(L.base==='wall'?4.6/f.tw:L.boss?({colossus:.76,tempest:.84,astral:.9,mush:.92,sphinx:.92}[L.base]||1)*Math.min(1.3,(as<1?2.7:2.95)/f.th,(as<1?2.6:3.5)/(f.tw||1)):Math.min(1.15,2.55/f.th));if(step!==duI&&who===1&&f.rig)f.once(L.cols.length&&step===2?'Cheer':f.atkC&&step===0?'Block':'Hit_A',.8);if(f.rig){f.loop(f.idleC||'Idle');f.step(dt);if(f.glows)gearGlow(f,t)}else f.step(dt,false,1)}duI=step;
  R.autoClear=false;R.render(duD,duC);R.clearDepth();R.render(duS,duC);R.autoClear=true;if(v){world.add(v.g);v.g.rotation.y=keep[0]}if(f)f.g.visible=false}
 /* ---------- trophy models: a boss or a relic held still and baked into plain meshes, plus small pictures of them ---------- */
