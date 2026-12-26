@@ -16,7 +16,7 @@ import {makeTower3} from './tower3d.js?v=2';
 import {makeLooks} from './looks3d.js?v=5';
 import {makeArmorKit,armorParts,offhandParts,standParts,jewelParts,BODY,BASES,SET_AT,JEWEL} from './armor3d.js?v=1';
 import {makeCombat} from './combat3d.js?v=1';
-import {makeBosses} from './bosses3d.js?v=2';
+import {makeBosses} from './bosses3d.js?v=3';
 import {relicWings,WING_IDS} from './wings3d.js?v=1';
 import {makeEvents3} from './events3d.js?v=1';
 import {makePets3D} from './pets3d.js?v=1';
@@ -565,7 +565,7 @@ function play(Rn,t,dt,paused){const p=Rn.p,rm=Rn.room,inCamp=!!Rn.camp;nowMap=Rn
  {const g=Rn.gs;if(g&&g.st&&g.pun&&rm.goal==='idol'){const W=api.K36.RW();rooms.sink((x,y)=>g.st[y*W+x]===2?2:Rn.pm[y*W+x]===5?1:0,dt)}}
  if(rm.spikes&&!inCamp){const ph=(Rn.spikeT||0)%3,up=ph>2.3,warn=ph>1.6&&!up;rooms.setSpikes(rm,Math.abs((SH=lerp(SH,up?1:warn?.24:.10,Math.min(1,dt*18)))-rooms.spikeH)>.01?SH:rooms.spikeH);if(warn||up)for(const[tx,ty]of rm.spikes)ring((tx+.5)*TS,(ty+.5)*TS,8,'#ff3a2a',warn&&Math.floor(t*12)%2?1:.4)}
  // open doors hint at what lies beyond
- if(!rm.locked&&!inCamp)for(const[k,x,y,dx,dy]of[['n',PW/2,6,0,-1],['s',PW/2,PH-6,0,1],['w',6,PH/2,-1,0],['e',PW-6,PH/2,1,0]])if(rm.doors[k]){const nb=Rn.map.G.get(Rn.map.key(rm.gx+dx,rm.gy+dy)),c=nb&&!nb.cleared?nb.type==='boss'?'#ff3a2a':nb.type==='treasure'?'#ffd040':'#c8d4ff':'#6a7090';glow(x,y,26,c,.4+.1*Math.sin(t*3))}
+ if(!rm.locked&&!inCamp)for(const[k,x,y,dx,dy]of[['n',PW/2,6,0,-1],['s',PW/2,PH-6,0,1],['w',6,PH/2,-1,0],['e',PW-6,PH/2,1,0]])if(rm.doors[k]){const nb=Rn.map.G.get(Rn.map.key(rm.gx+dx,rm.gy+dy)),c=nb&&!nb.cleared?nb.type==='boss'?'#ff3a2a':nb.type==='treasure'?'#ffd040':'#c8d4ff':'#6a7090';const n=Rn.doorT>0&&nb&&!nb.cleared&&nb.type!=='secret'?Math.min(1,Rn.doorT):0;glow(x,y,26+n*34,n&&c==='#c8d4ff'?'#ffe6a0':c,.4+.1*Math.sin(t*3)+n*(.35+.15*Math.sin(t*9)))}
  if(!inCamp)fixtures(Rn,rm,t,dt);else camp3.yardShow(Rn.camp==='train',t);picks(Rn,t);foes(Rn,t,d);if(!inCamp||Rn.camp)bf3.frame(Rn,t,d,views,{hemi,sun,RU,torchL});allies(Rn,t,d);player(Rn,t,Rn.over?dt:d);if(Rn.camp==='defend')campFight3(Rn,t);shots(Rn,t);looks.shots(hv,Rn,LIFT);effects(Rn,t);combat.frame(Rn,t);looks.relics(Rn,t,d);talk.frame(Rn,t);if(!inCamp)ev3.frame(Rn,t,d);twB=Rn.boss&&(Rn.boss.twg||Rn.boss.boss&&!Rn.camp&&Rn.boss.type!=='wall'&&!Rn.room.tw)&&Rn.boss.spawn<=1?Rn.boss:null;towerFx(Rn,t,p3(Rn));WALL.frame(Rn,t,d,api.biome(Rn.floor).wall);sparkFx(Rn,t);spark(d);juice.debris();juice.hush(Rn,t);R.toneMappingExposure=1.22*(1-.3*hk);end();for(let i=ln;i<4;i++)RU.uL.value[i].w=.01;
  R.render(world,cam)}
 const TOUCHY=navigator.maxTouchPoints>0;
@@ -640,7 +640,7 @@ function thumb(key,cv){const m=model(key);if(!m)return false;
 let campT=0,dollRot=0;const campRoom={gx:1,gy:2,doors:{n:1},tiles:(()=>{const t=new Uint8Array(RW*RH);for(let y=0;y<RH;y++)for(let x=0;x<RW;x++)if(!x||!y||x===RW-1||y===RH-1)t[y*RW+x]=1;for(const[x,y]of[[6,5],[12,5]])t[y*RW+x]=2;return t})(),type:'camp',locked:true},CZ=-1.2;
 /* ---------- the walking camp (camp3d.js builds it; here are the camera, the light and who moves) ---------- */
 let campIn=false,campStill=0,campPet=null,campPetK='',penB=[];const campView={},pp={x:0,y:0};
-function campOn(){if(campIn)return;campIn=true;camp3.init();camp3.root.visible=true;
+function campOn(){if(campIn)return;campIn=true;rooms.tiles([],[],null);bf3.clear();/* ice, lava, mud and boss cover of the last floor */camp3.init();camp3.root.visible=true;
  // leaving an open floor: drop it and put the room light box back
  {const Q=sun.shadow.camera;Q.left=-15;Q.right=15;Q.top=13;Q.bottom=-13;Q.updateProjectionMatrix();if(open.on)open.drop();catcher.position.set(0,.035,0);catcher.scale.setScalar(1);catcher.updateMatrix()}WALL.hide();wallK=0;wallRoom=null;RU.uFog.value.set(dist*1.6,dist*3);cam.far=dist*5;R.toneMappingExposure=1.22;rooms.hold.visible=false;heroL.distance=26;heroL.decay=1.25}
 function campOff(){if(!campIn)return;campIn=false;yardLight(false);camp3.yardShow(false,0);camp3.root.visible=false;rooms.hold.visible=true;heroL.distance=12;heroL.decay=1.7;if(campPet){campPet.free();campPet=null;campPetK=''}for(const q of penB)q.b.free();penB=[];camp3.begin();camp3.end();for(const t of torchL){t.at=null;t.k=0;t.l.intensity=0}}
@@ -675,7 +675,7 @@ function camp(C,t,dt,H,S){const d=Math.min(dt,.05);talk.hide();ev3.hide();
  if(C.near){const o=api.CB[C.near],w=o.w/2+4,h=o.h/2+4,a=.45+.2*Math.sin(t*5);for(const[x1,y1,x2,y2]of[[-w,-h,w,-h],[w,-h,w,h],[w,h,-w,h],[-w,h,-w,-h]])gline(o.x+x1,o.y+y1,o.x+x2,o.y+y2,.11,'#ffd060',a)}
  yardLight(false);camp3.yardShow(false,t);camp3.scenery(t,S,C.pop,C.t);spark(d);end();for(let i=0;i<4;i++)RU.uL.value[i].w=.01;R.render(world,cam)}
 
-function hub(H,t,dt,doll){campOff();talk.hide();ev3.hide();R.toneMappingExposure=1.22;campT+=dt;if(nowRoom!==campRoom){nowRoom=campRoom;WALL.hide();for(const v of views.values())v.free();views.clear();for(const k in once)once[k].visible=false;for(const k in zFriends)if(zFriends[k].v)zFriends[k].v.g.visible=false;if(beast){beast.free();beast=null}torches=enterAny(campRoom,1,api.biome(1));rooms.snapGates();fN=fS=0}
+function hub(H,t,dt,doll){campOff();talk.hide();ev3.hide();R.toneMappingExposure=1.22;campT+=dt;if(nowRoom!==campRoom){nowRoom=campRoom;WALL.hide();bf3.clear();for(const v of views.values())v.free();views.clear();for(const k in once)once[k].visible=false;for(const k in zFriends)if(zFriends[k].v)zFriends[k].v.g.visible=false;if(beast){beast.free();beast=null}torches=enterAny(campRoom,1,api.biome(1));rooms.snapGates();fN=fS=0}
  RU.uTime.value=campT;begin();ln=0;end();for(let i=0;i<4;i++)RU.uL.value[i].w=.01;HX=0;HZ=CZ;hemi.intensity=1.5;sun.intensity=2;RU.uAmb.value.set('#6a72a4');RU.uSun.value.set('#8f8aa0').multiplyScalar(.8);sun.position.set(-7,18,8);sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();heroL.position.set(1.5,3.2,CZ+3);heroL.intensity=26;heroL.color.set('#ffc98a');RU.uHero.value.set(0,2.4,CZ+1.4,8);RU.uHeroC.value.set('#ffc98a').multiplyScalar(.6);lamps(dt);
  let v=null;if(H){v=wantHero(H,world);if(v){v.g.visible=true;v.g.position.set(0,0,CZ);v.dead=0;if(v.busy>1e6)v.busy=0;if(v.gh){v.gh=false;v.mat(null)}v.loop(v.idleC);v.step(dt);gearGlow(v,campT)}}else if(hv)hv.g.visible=false;
  const shot=(px,py,pz,ly,f)=>{cam.fov=f;cam.position.set(px,py,CZ+pz);cam.lookAt(0,ly,CZ);cam.updateProjectionMatrix();cam.updateMatrixWorld()};

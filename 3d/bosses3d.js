@@ -82,4 +82,5 @@ function frame(Rn,t,dt,views,env){covers(Rn,dt);
   if(F.champ){// a crown over its head, and a slow ring in its own colour
    const y=h+(F.open>0?.95:.5)+Math.sin(t*2.2)*.08;for(let i=0;i<10;i++){const a=i*TAU/10+t*.7,cx=x+Math.cos(a)*.62,cz=z+Math.sin(a)*.5;cube(cx,y,cz,.22,'#ffc830');if(i%2===0){cube(cx,y+.24,cz,.16,'#ffe070');cube(cx,y+.42,cz,.09,'#fff0a0')}}cube(x,y+.05,z+.52,.2,c);halo(x,y+.2,z,1.9,'#ffd040',.3);
    for(let i=0;i<8;i++){const a=-t*.8+i*TAU/8;cube(x+Math.cos(a)*(e.r+9)*U,.5+Math.sin(t*2+i)*.25,z+Math.sin(a)*(e.r+9)*U,.14,c)}ring(e.x,e.y,e.r+9,c,.45,.08,1)}}}
-return{frame,pose,plain}}
+function clear(){for(const g of live.values())drop(g);live.clear();room=null}
+return{clear,frame,pose,plain}}
