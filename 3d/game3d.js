@@ -16,7 +16,7 @@ import {makeTower3} from './tower3d.js?v=2';
 import {makeLooks} from './looks3d.js?v=5';
 import {makeArmorKit,armorParts,offhandParts,standParts,jewelParts,BODY,BASES,SET_AT,JEWEL} from './armor3d.js?v=1';
 import {makeCombat} from './combat3d.js?v=1';
-import {makeBosses} from './bosses3d.js?v=1';
+import {makeBosses} from './bosses3d.js?v=2';
 import {makeEvents3} from './events3d.js?v=1';
 import {makePets3D} from './pets3d.js?v=1';
 const U=.11,TS=16,RW=19,RH=13,PW=RW*TS,PH=RH*TS,TAU=Math.PI*2,MV='?v=4',FV='?v=6',GV='?v=8',LIFT=7;
@@ -704,6 +704,9 @@ api3.petStage=()=>pets3.stage(Object.assign(api3.wvCtx(),{evoMat}));
 for(const k of['play','hub','camp']){const f=api3[k];api3[k]=(...a)=>{api3.pre?.();api3.pre2?.();return f(...a)}}
 // draw one of everything off-screen now, so the graphics code is ready before the first fight
 size(innerWidth||800,innerHeight||400,api.SET.lowfx);{const tmp=new THREE.Group(),b=new THREE.BufferGeometry();const r=cloneSkin(rigSrc.skel);tmp.add(r);for(const m of[flashS,iceS,ghostS]){const q=cloneSkin(rigSrc.skel);q.traverse(o=>{if(o.isMesh)o.material=m});tmp.add(q)}for(const m of[creMat,flashM,iceM,ghostM]){const q=parts.slime.body.clone();q.material=m;tmp.add(q)}juice.mesh.count=1;juice.mesh.visible=true;tmp.add(dung.chest_gold.clone(),new THREE.Mesh(iconG,bas({transparent:true,alphaTest:.1,map:glowT})));tmp.traverse(o=>{o.frustumCulled=false;if(o.isMesh)o.castShadow=true});camp3.warm(tmp);tmp.traverse(o=>{o.frustumCulled=false;if(o.isMesh)o.castShadow=true});world.add(tmp);enterAny(campRoom,1,api.biome(1));rooms.showAll(true);const cold=open.warm();WALL.warm(true);for(const p of pools){p.m.count=1;p.m.visible=true}cam.position.set(0,12,12);cam.lookAt(0,0,0);cam.updateMatrixWorld();try{await R.compileAsync(world,cam)}catch(e){}R.render(world,cam);cold();WALL.warm(false);world.remove(tmp);juice.mesh.count=0;juice.mesh.visible=false;nowRoom=null}
+// 4.2.1: two dressed heroes are drawn once and kept, so a rival, a student or a new outfit never makes the game stop to prepare its graphics code
+(async()=>{const keep=new THREE.Group();for(const[id,r]of[['mage',5],['archer',5],['mage',0],['archer',0]]){const b=BASE[id];try{const v=await makeHero({cls:id,eq:{weapon:{slot:'weapon',kind:b[0],rar:r,stars:0,aff:[]},armor:{slot:'armor',jt:b[1],rar:r,stars:0,aff:[]}}});v.g.visible=true;keep.add(v.g)}catch(e){console.warn('warm hero',id,e)}}
+ keep.traverse(o=>{o.frustumCulled=false});try{await R.compileAsync(keep,cam,world)}catch(e){console.warn('warm heroes',e)}api3.kept=keep})();
 // fetch the remaining monsters quietly so none of them pops in late
 (async()=>{for(const k of['archer','orc','king','cultist','lich','void','acolyte','saint']){rig(k);await rigWait[k]}})();
 return api3}

@@ -1,11 +1,17 @@
 // 4.0 boss fights in 3D: cover in the boss rooms, the poses that tell an attack, the guard shimmer, the dazed look and the champion's crown.
 // The rules are in ../index.html (4.0 BOSS FIGHTS). Everything here only reads them: e.bf on a boss, room.cov, R.bfDim.
 import * as THREE from 'three';
+import {mergeGeometries} from './lib/BufferGeometryUtils.js';
 
 export function makeBosses({world,U,X,Z,cube,halo,glow,ring,disk,gline,arc}){
 const TAU=Math.PI*2,box=new THREE.BoxGeometry(1,1,1),cone=new THREE.ConeGeometry(.5,1,6),cyl=new THREE.CylinderGeometry(.5,.5,1,9),gem=new THREE.OctahedronGeometry(.5),dome=new THREE.SphereGeometry(.5,10,6,0,TAU,0,Math.PI/2);
 const mats={},M=(c,glow=0)=>mats[c+glow]||(mats[c+glow]=glow?new THREE.MeshBasicMaterial({color:c,toneMapped:false}):new THREE.MeshLambertMaterial({color:c,flatShading:true}));
 const T=16*U;
+// One piece of cover becomes two shapes: the lit one and the glowing one (it was 6 to 25 draws each, twice with the shadow).
+const litM=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}),gloM=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false});
+function melt(g){const by=[[],[]];for(const m of[...g.children]){m.updateMatrix();const a=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();a.deleteAttribute('uv');a.applyMatrix4(m.matrix);const n=a.attributes.position.count,c=new Float32Array(n*3),k=m.material.color;for(let i=0;i<n;i++){c[i*3]=k.r;c[i*3+1]=k.g;c[i*3+2]=k.b}a.setAttribute('color',new THREE.BufferAttribute(c,3));by[m.castShadow?0:1].push(a);g.remove(m)}
+ by.forEach((l,i)=>{if(!l.length)return;const m=new THREE.Mesh(mergeGeometries(l),i?gloM:litM);m.castShadow=!i;m.receiveShadow=true;m.userData.own=1;g.add(m);for(const a of l)a.dispose()})}
+const drop=g=>{world.remove(g);for(const m of g.children)if(m.userData.own)m.geometry.dispose()};
 /* ---------- cover: one little monument per piece, its cells side by side ---------- */
 function build(q){const g=new THREE.Group(),n=q.cells.length,add=(geo,c,x,y,z,sx,sy,sz,o={})=>{const m=new THREE.Mesh(geo,M(c,o.glow));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.set(o.rx||0,o.ry||0,o.rz||0);m.castShadow=!o.glow;m.receiveShadow=true;g.add(m);return m};
  let s=q.cells[0][0]*31+q.cells[0][1]*17;const r=()=>(s=(s*9301+49297)%233280)/233280;
@@ -24,12 +30,13 @@ function build(q){const g=new THREE.Group(),n=q.cells.length,add=(geo,c,x,y,z,sx
   else if(k==='rod'){add(box,'#46546e',x,.16,z,T*.9,.32,T*.9);add(box,'#8a96b8',x,.62,z,T*.55,.6,T*.55);add(cyl,'#c88a50',x,1.6,z,.18,1.7,.18);for(let i=1;i<4;i++)add(cyl,'#e0a860',x,.9+i*.4,z,.55-i*.08,.08,.55-i*.08);add(gem,'#8ff0ff',x,2.6,z,.36,.36,.36,{glow:1})}
   else{add(cyl,'#2a1c28',x,.08,z,T*1.02,.16,T*1.02);add(gem,'#7a5a62',x,.75,z,T*1.2,2.1,T*1.1,{ry:r()*3,rz:(r()-.5)*.35});for(let i=0;i<3;i++)add(gem,i%2?'#8a6a6a':'#6a4a58',x+(r()-.5)*T*.75,.35+r()*.2,z+(r()-.5)*T*.7,T*(.5+r()*.25),.7+r()*.6,T*(.5+r()*.25),{ry:r()*3,rz:(r()-.5)*.8});add(gem,'#ff9040',x+.12,.95,z+T*.36,.2,.55,.12,{glow:1,rz:.5});add(gem,'#ffd870',x-.3,.5,z+T*.34,.14,.34,.1,{glow:1,rz:-.6})}
  }
+ melt(g);
  // cracks show when it has taken a hit
  g.userData.cracks=[];for(let i=0;i<4;i++){const c=add(box,'#140c12',(r()-.5)*T*n*.7,.5+r()*.9,T*.5,.07,.5+r()*.4,.06,{rz:(r()-.5)*1.6,glow:1});c.visible=false;g.userData.cracks.push(c)}
  return g}
 const live=new Map();let room=null;
-function covers(Rn,dt){const rm=Rn.room;if(rm!==room){for(const g of live.values())world.remove(g);live.clear();room=rm}
- const L=rm.cov||[];for(const[q,g]of live)if(q.hp<=0||!L.includes(q)){world.remove(g);live.delete(q)}
+function covers(Rn,dt){const rm=Rn.room;if(rm!==room){for(const g of live.values())drop(g);live.clear();room=rm}
+ const L=rm.cov||[];for(const[q,g]of live)if(q.hp<=0||!L.includes(q)){drop(g);live.delete(q)}
  for(const q of L){if(q.hp<=0)continue;let g=live.get(q);if(!g){g=build(q);g.userData.up=Rn.time-q.born<.5?0:1;live.set(q,g);world.add(g)}
   const u=g.userData;if(u.up<1)u.up=Math.min(1,u.up+dt*3);if(q.hitT>0)q.hitT-=dt;
   g.position.set(X(q.x)+(q.hitT>0?Math.sin(q.hitT*90)*.12:0),(u.up-1)*2,Z(q.y));
