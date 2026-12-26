@@ -20,7 +20,16 @@ function mirror(Rn,t,dt){const m=Rn.mirror||Rn.echo,v=mir.v;if(!m){if(v)v.g.visi
 // the Cloudwalker's Robe: a cloud under the feet and slow rings that turn shots away
 function floating(p,t){const k=p.fltK||0;if(k<=0)return;const x=X(p.x),z=Z(p.y),r=api.RX.float.r;ring(p.x,p.y,r,'#8af0dc',.35*k,.08,1);ring(p.x,p.y,r*(.55+.1*Math.sin(t*2)),'#d8fff4',.4*k,.085,1);glow(p.x,p.y,24,'#4ad0b8',.35*k);
  for(let i=0;i<7;i++){const a=i*TAU/7+t*.5,q=.42+.06*Math.sin(t*2+i);box(x+Math.cos(a)*q,.16*k+.04*Math.sin(t*2.2+i*2),z+Math.sin(a)*q*.8,.34*k,.2*k,.3*k,i%2?'#e8fbf6':'#c4eee6')}}
-function relics(Rn,t,dt){const p=Rn.p;mirror(Rn,t,dt);floating(p,t);
+// saved from death: what brought you back rises around you
+function saved(Rn,t){const q=Rn.saved;if(!q)return;const[,A,B,look]=api.SAVES[q.k],u=q.t/api.SAVE_T,x=X(q.x),z=Z(q.y),up=Math.min(1,q.t/.28),out=Math.max(0,1-Math.max(0,u-.6)/.4),k=up*out,rise=q.t*1.1;
+ halo(x,1.3,z,5*k,A,.55*k);glow(q.x,q.y,70*up,A,.6*out);for(let i=0;i<3;i++){const r=((q.t*1.3+i/3)%1);ring(q.x,q.y,12+r*62,i%2?B:A,(1-r)*.8*out,.09,1)}
+ for(let i=0;i<8;i++){const a=i*TAU/8+t*.6,h=2.6*k*(1+.3*Math.sin(t*9+i));box(x+Math.cos(a)*1.15,h/2,z+Math.sin(a)*1.15,.1,h,.1,i%2?A:B)}
+ if(look==='wings'){for(const s of[-1,1])for(let i=0;i<6;i++){const a=.35+i*.28+.12*Math.sin(q.t*11),l=(2.5-i*.24)*k,x0=x+s*.25,y0=1.15+rise*.35;line(pStick,x0,y0,z-.35,x0+s*Math.cos(a-.35)*l,y0+Math.sin(1.55-a)*l,z-.55,(.36-i*.03)*k,i%2?A:B)}lit(x,2.75+rise*.4,z-.35,.5*k,.5*k,.5*k,B);lit(x,2.62+rise*.4,z-.02,.16*k,.16*k,.3*k,A)}
+ else if(look==='snake'){let px=null;const n=20;for(let i=0;i<n;i++){const a=i/n*TAU*1.35+q.t*5,r=1.35,y=.25+i/n*2.4*k,w=(.34-.2*i/n)*k,cx=x+Math.cos(a)*r,cz=z+Math.sin(a)*r;if(px)line(pStick,px[0],px[1],px[2],cx,y,cz,w,i%2?A:'#3a9a3a');px=[cx,y,cz]}lit(px[0],px[1]+.1,px[2],.5*k,.36*k,.5*k,A);lit(px[0],px[1]+.26,px[2],.14*k,.14*k,.14*k,'#ff4030')}
+ else if(look==='fate'){for(let i=0;i<6;i++){const a=i*TAU/6+q.t*4,y=1.2+.5*Math.sin(a*2+q.t*3),cx=x+Math.cos(a)*1.5*k,cz=z+Math.sin(a)*1.5*k;box(cx,y,cz,.5*k,.74*k,.06,i%2?'#e8fff8':'#0f6a60');lit(cx,y,cz+.05,.2*k,.28*k,.04,A)}}
+ else if(look==='shield'){for(let i=0;i<8;i++){const a=i*TAU/8+q.t*1.4,cx=x+Math.cos(a)*1.45,cz=z+Math.sin(a)*1.45;box(cx,1.15,cz,.62*k,1.5*k,.12,i%2?A:'#b8873a');lit(cx,1.2,cz,.16*k,.8*k,.16,B)}}
+ else{for(let i=0;i<9;i++){const a=i*TAU/9+q.t*2.4,h=(i*.37+q.t*.9)%1;box(x+Math.cos(a)*(1+.5*h),.4+h*2.4,z+Math.sin(a)*(1+.5*h),.42*k,.56*k,.04,i%3?'#f4e8cc':A)}lit(x,3+.2*Math.sin(t*6),z,.7*k,.7*k,.14,A)}}
+function relics(Rn,t,dt){const p=Rn.p;mirror(Rn,t,dt);floating(p,t);saved(Rn,t);
  const q=Rn.post;if(q){const x=X(q.x),z=Z(q.y),life=api.RX.post.life,u=1-q.t/life,drop=Math.max(0,1-(life-q.t)/.15)*4;
   box(x,1.05+drop,z,.3,2.1,.3,'#8f5a34');box(x,1.62+drop,z,.72,.56,.6,'#c8603a');box(x,.98+drop,z,.6,.46,.52,'#d89a4a');box(x,2.14+drop,z,.46,.34,.42,'#e0b060');
   for(const s of[-1,1]){line(pStick,x+s*.3,2.2+drop,z,x+s*.82,2.55+drop,z,.16,'#f4e8cc');line(pStick,x+s*.82,2.55+drop,z,x+s*.8,2.95+drop,z,.1,'#f4e8cc');lit(x+s*.17,1.68+drop,z+.32,.14,.11,.04,'#fff0a0');lit(x+s*.14,1.03+drop,z+.28,.11,.09,.04,'#ffb040')}
