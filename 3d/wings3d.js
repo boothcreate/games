@@ -81,11 +81,19 @@ const D={
  mirrormoon:a=>{a('moon',.52,.3,1,1.3,.3,'#a8c8ff',{z:-.05,d:.07,g:.5});for(const[x,y,w,l,r]of[[.55,.55,.26,.5,-.5],[.86,.72,.22,.42,.4],[.98,.3,.3,.5,-1],[.68,.12,.26,.42,.7],[.92,-.14,.2,.36,.2],[.56,-.3,.2,.34,-.6],[1.22,.55,.14,.28,.1]]){a('gem',x,y,w*1.2,l*1.15,r,'#6a7aa8',{d:.05});a('gem',x,y,w,l,r,'#f4f8ff',{o:.02,d:.05,g:.45})}},
  // one side is the wolf, the other the bear
  twoskin:(a,side)=>{const w=side>0,A=w?'#8a94a8':'#7a4a28',B=w?'#c8d0e0':'#a86a3a',C=w?'#e8f4ff':'#ffb060';fan(6,(i,k)=>{const r=-.35-k*1.5,l=(w?1.25:1.02)-k*.3;a('rag',.05,.08,w?.27:.4,l,r,i%2?A:B,{z:-i*.03,d:w?.05:.1})});fan(4,(i,k)=>{const r=-.45-k*1.2,l=(w?1.05:.85)-k*.2;a('fang',.05-Math.sin(r)*l,.08+Math.cos(r)*l,w?.1:.16,w?.42:.36,r,C,{z:-i*.03,o:.06,d:.08,g:.35})});a('ball',.1,.1,.22,.22,0,'#ff9a4a',{o:.07,g:.8,d:.14})},
+ // a jade dragon's wings
+ cloudrobe:a=>{const mem=ext([[0,.05],[.3,.72],[.62,1.02],[1.42,.92],[1.16,.55],[1.3,.2],[.98,.16],[1,-.2],[.72,-.06],[.58,-.42],[.36,-.12],[.05,-.3]]);a(mem,0,0,1,1,0,'#1f7a6c',{d:.035});for(const[x,y]of[[1.42,.92],[1.3,.2],[1,-.2],[.58,-.42]]){const X=x-.62,Y=y-1.02;a('box',.62+X/2,1.02+Y/2,.06,Math.hypot(X,Y),Math.atan2(-X,Y),'#7af0d8',{d:.07,g:.35});a('fang',x,y,.1,-.2,0,'#f0e0a0',{d:.07})}
+  a('rod',.31,.52,.13,1.12,-.6,'#2a9a88',{d:.13});for(let i=0;i<5;i++)a('cone',.1+i*.12,.22+i*.18,.1,.2,.75,'#e8c050',{d:.09});a('fang',.62,1.02,.16,.4,.1,'#f0e0a0',{d:.11});for(const[x,y]of[[.45,.4],[.72,.62],[.7,.25],[1,.55]])a('gem',x,y,.13,.16,0,'#3cc8b0',{o:.012,d:.03,g:.4})},
+ // storm clouds with lightning under them
+ thunderclaw:a=>{for(const[x,y,s,c]of[[.3,.42,.46,'#4a5a88'],[.62,.62,.58,'#5e70a4'],[.98,.6,.5,'#4a5a88'],[1.24,.44,.34,'#6e82b8'],[.8,.38,.5,'#3a486e'],[.48,.3,.4,'#3a486e']])a('ball',x,y,s,s*.8,0,c,{d:s*.7});for(const[x,y,s]of[[.58,.86,.3],[.9,.84,.26]])a('ball',x,y,s,s*.7,0,'#a8b8e0',{d:s*.7});
+  for(const[x,y,l,r]of[[.36,.2,.62,2.9],[.68,.2,.95,3.2],[1.02,.32,.72,3.5]]){a('bolt',x,y,.3,l,r,'#5aa8ff',{d:.05,g:.8});a('bolt',x,y,.16,l*.94,r,'#fffbd0',{o:.02,d:.05,g:1})}},
+ // the same feather again and again, each one fainter and further away
+ longecho:a=>{for(const[k,c,g,z]of[[1,'#7a4ad0',.1,0],[1.22,'#a27ae8',.35,-.05],[1.44,'#d4bcff',.6,-.1]])fan(4,(i,q)=>{const r=-.45-q*1.35,l=.62*k,f=.5*k-.26;a('fea',.06-Math.sin(r)*f,.08+Math.cos(r)*f,.2,l*.62,r,c,{z:z-i*.01,d:.045,g})});a('gem',.08,.08,.18,.3,-.6,'#e8d8ff',{o:.05,d:.1,g:.7})},
  // a peacock, because of course
  gleam:a=>{fan(8,(i,k)=>{const r=.05-k*2,l=1.36-Math.abs(k-.35)*.35,x=.05-Math.sin(r)*l*.84,y=.05+Math.cos(r)*l*.84,z=-i*.02;a('fea',.05,.05,.25,l,r,i%2?'#1f9a80':'#2ac0a0',{z,d:.04,g:.15});a('gem',x,y,.24,.36,r,'#ffd45a',{z,o:.03,d:.05,g:.6});a('gem',x,y,.15,.24,r,'#2a4ad8',{z,o:.05,d:.05,g:.4});a('gem',x,y,.06,.1,r,'#ffffff',{z,o:.075,d:.05,g:1})});a('gem',.08,.05,.3,.36,0,'#ffd45a',{o:.1,d:.18,g:.7})}};
 
 // how each one moves: [speed, how far it swings]
-const MV={plaguejar:[21,.1],nightfang:[2.4,.3],ouroboros:[1.3,.12],worldheart:[1.1,.1],starsoul:[1,.08],kingsguard:[1.1,.07],ironheart:[1.1,.08],tollplate:[1.1,.08],eclipse:[.9,.08],gravecaller:[1.6,.24],voidmantle:[1.5,.24],dawnbreaker:[1.9,.24],huntersveil:[1.9,.24],sexton:[1.9,.24]};
+const MV={cloudrobe:[1.7,.28],thunderclaw:[1,.07],longecho:[1.3,.16],plaguejar:[21,.1],nightfang:[2.4,.3],ouroboros:[1.3,.12],worldheart:[1.1,.1],starsoul:[1,.08],kingsguard:[1.1,.07],ironheart:[1.1,.08],tollplate:[1.1,.08],eclipse:[.9,.08],gravecaller:[1.6,.24],voidmantle:[1.5,.24],dawnbreaker:[1.9,.24],huntersveil:[1.9,.24],sexton:[1.9,.24]};
 export const WING_IDS=Object.keys(D);
 const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.08,flatShading:true,side:THREE.DoubleSide});
 mat.onBeforeCompile=s=>{s.vertexShader='attribute float aG;varying float vG;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvG=aG;');s.fragmentShader='varying float vG;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*(.1+vG*.75);')};

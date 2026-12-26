@@ -10,14 +10,17 @@ const lit=(x,y,z,w,h,d,c)=>{tmpO.position.set(x,y,z);tmpO.rotation.set(0,0,0);tm
 /* ---------- the mirror image of Mirrormoon Beads: a second hero in pale moonlight ---------- */
 const mir={v:null,job:false,cls:''};
 const shellMat=(c,o,w)=>{const m=new THREE.MeshBasicMaterial({color:c,opacity:o,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false,side:THREE.BackSide});m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normalize(normal)*'+w.toFixed(3)+';')};m.customProgramCacheKey=()=>'shell'+w.toFixed(3);return m};const mirM=new THREE.MeshLambertMaterial({color:'#b8d4ff',emissive:'#3a5ab0',emissiveIntensity:.9,transparent:true,opacity:.5,depthWrite:false});
-function mirror(Rn,t,dt){const m=Rn.mirror,v=mir.v;if(!m){if(v)v.g.visible=false;return}const H=api.hero();
+function mirror(Rn,t,dt){const m=Rn.mirror||Rn.echo,v=mir.v;if(!m){if(v)v.g.visible=false;return}const H=api.hero();
  if(!v||mir.cls!==H.cls){if(!mir.job){mir.job=true;makeHero(H).then(q=>{mir.job=false;if(mir.v)mir.v.free();mir.v=q;mir.cls=H.cls;q.g.traverse(o=>{if(o.userData.fx||o.isSprite)o.visible=false;if(o.isMesh)o.castShadow=false});q.mat(mirM);q.g.visible=false;world.add(q.g)}).catch(e=>{mir.job=false;console.warn('mirror',e)})}return}
  if(!v.g.parent)world.add(v.g);v.g.visible=true;v.g.position.set(X(m.x),0,Z(m.y));v.g.rotation.y=Math.PI/2-m.face;
  if(m.atk>.1&&!(v.busy>.12))v.once(v.atkC[v.ai++%v.atkC.length],.3);v.loop(v.idleC);v.step(dt);
  ring(m.x,m.y,9,'#a8c8ff',.55,.08,1);glow(m.x,m.y,18,'#8ab0ff',.3);for(let i=0;i<3;i++){const u=(t*.8+i/3)%1;cube(X(m.x)+Math.cos(i*2.1+t)*.6,u*1.9,Z(m.y)+Math.sin(i*2.1+t)*.5,.09*(1-u)+.02,'#dce8ff')}}
 
 /* ---------- war post, rune circle, spent arrows, the drops counted on a foe ---------- */
-function relics(Rn,t,dt){const p=Rn.p;mirror(Rn,t,dt);
+// the Cloudwalker's Robe: a cloud under the feet and slow rings that turn shots away
+function floating(p,t){const k=p.fltK||0;if(k<=0)return;const x=X(p.x),z=Z(p.y),r=api.RX.float.r;ring(p.x,p.y,r,'#8af0dc',.35*k,.08,1);ring(p.x,p.y,r*(.55+.1*Math.sin(t*2)),'#d8fff4',.4*k,.085,1);glow(p.x,p.y,24,'#4ad0b8',.35*k);
+ for(let i=0;i<7;i++){const a=i*TAU/7+t*.5,q=.42+.06*Math.sin(t*2+i);box(x+Math.cos(a)*q,.16*k+.04*Math.sin(t*2.2+i*2),z+Math.sin(a)*q*.8,.34*k,.2*k,.3*k,i%2?'#e8fbf6':'#c4eee6')}}
+function relics(Rn,t,dt){const p=Rn.p;mirror(Rn,t,dt);floating(p,t);
  const q=Rn.post;if(q){const x=X(q.x),z=Z(q.y),life=api.RX.post.life,u=1-q.t/life,drop=Math.max(0,1-(life-q.t)/.15)*4;
   box(x,1.05+drop,z,.3,2.1,.3,'#8f5a34');box(x,1.62+drop,z,.72,.56,.6,'#c8603a');box(x,.98+drop,z,.6,.46,.52,'#d89a4a');box(x,2.14+drop,z,.46,.34,.42,'#e0b060');
   for(const s of[-1,1]){line(pStick,x+s*.3,2.2+drop,z,x+s*.82,2.55+drop,z,.16,'#f4e8cc');line(pStick,x+s*.82,2.55+drop,z,x+s*.8,2.95+drop,z,.1,'#f4e8cc');lit(x+s*.17,1.68+drop,z+.32,.14,.11,.04,'#fff0a0');lit(x+s*.14,1.03+drop,z+.28,.11,.09,.04,'#ffb040')}

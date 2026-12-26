@@ -250,6 +250,11 @@ const ARMOR={
 
 /* ---- relic armors: each adds its own signature on top of its model ---- */
 const RELIC_ARMOR={
+ // a dragon's robe: a scaled collar, a mane down the back, a cloud sash and a pearl under the chin
+ cloudrobe(m,D,q){const{box,cone,gem,ball,both}=m,J='#2a9a88',L='#7af0d8',Au='#e8c050';cape(m,D,.8,.88,'#17685e',Au,true);
+  for(let r=0;r<3;r++)for(let i=-2;i<=2;i++)gem('chest',.15,.17,.05,i*.13+(r%2)*.065,1.1-r*.12,D.f+.05+r*.004,r%2?J:'#3cb8a2',{});box('chest',.62,.05,.05,0,1.2,D.f+.03,Au);gem('chest',.13,.14,.1,0,.72,D.f+.09,'#f4fff8',{g:1});
+  both(s=>{for(let i=0;i<3;i++)cone('chest',.12,.26-i*.04,.12,s*(.42+i*.12),1.2-i*.05,D.bk+.24,i%2?L:J,{r:[-.3,0,s*(-.35-i*.3)],n:4});box('head',.03,.34,.03,s*.3,2.42,.05,Au,{r:[0,0,s*-.45],head:1});box('head',.03,.16,.03,s*.43,2.52,.05,Au,{r:[0,0,s*.5],head:1});ball('hips',.17,.15,.13,s*.3,.36,D.f+.05,'#e8fbf6')});
+  for(let i=0;i<4;i++)gem('cape',.08,.2,.1,0,1.04-i*.24,D.bk-.2-i*.045,L,{cape:1,g:.6})},
  tollplate(m,D,q){const{box,cyl,both}=m,g='#e8b848';for(let i=-3;i<=3;i++){cyl('chest',.085,.03,.085,i*.085,1.1-Math.sin((i+3)/6*Math.PI)*.17,D.f+.06,g,{r:[Math.PI/2,0,0],n:8})}for(const x of[-.3,.3]){box('hips',.025,.14,.02,x,.51,D.f+.06,g);cyl('hips',.12,.04,.12,x,.4,D.f+.06,g,{r:[Math.PI/2,0,0],n:8})}
   both(s=>box('head',.08,.3,.08,s*.36,2.3,0,g,{r:[0,0,s*-.35],head:1}));box('head',.62,.07,.07,0,2.06,D.hf+.005,'#fff0b0',{g:1,head:1})},
  ironheart(m,D,q){const{box,gem,cone,both}=m;box('chest',.24,.24,.06,0,.93,D.f+.24,'#3a3a46',{r:[0,0,Math.PI/4]});gem('chest',.18,.2,.11,0,.93,D.f+.28,'#ff3a30',{g:1});both(s=>{box('chest',.025,.3,.02,s*.19,.9,D.f+.07,'#e0402c',{g:1,r:[0,0,s*-.5]});box(UL(s),.12,.3,.42,s*(D.hw+.01),.4,0,'#5a606c',{r:[0,0,s*.14]});box(UL(s),.13,.04,.44,s*(D.hw+.04),.27,0,'#c0382c',{r:[0,0,s*.14]})})},

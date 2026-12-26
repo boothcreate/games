@@ -17,7 +17,8 @@ import {makeLooks} from './looks3d.js?v=5';
 import {makeArmorKit,armorParts,offhandParts,standParts,jewelParts,BODY,BASES,SET_AT,JEWEL} from './armor3d.js?v=1';
 import {makeCombat} from './combat3d.js?v=1';
 import {makeBosses} from './bosses3d.js?v=3';
-import {relicWings,WING_IDS} from './wings3d.js?v=1';
+import {relicWings,WING_IDS} from './wings3d.js?v=2';
+import {monkRelics,MONK_REL} from './monkrel3d.js?v=1';
 import {makeEvents3} from './events3d.js?v=1';
 import {makePets3D} from './pets3d.js?v=1';
 const U=.11,TS=16,RW=19,RH=13,PW=RW*TS,PH=RH*TS,TAU=Math.PI*2,MV='?v=4',FV='?v=6',GV='?v=8',LIFT=7;
@@ -61,7 +62,7 @@ function keeperCharm(){const g=new THREE.Group(),at=new THREE.Group(),mat=(c,e=0
  B(.13,.07,.04,iron,-.08,-.33);B(.1,.06,.04,iron,-.17,-.36,0,.45);B(.09,.04,.035,iron,-.22,-.42,0,1.15);B(.07,.05,.04,gold,.06,-.3);B(.035,.2,.03,iron,-.09,.17,-.01,.6);B(.035,.2,.03,iron,.09,.17,-.01,-.6);
  at.position.set(0,-.08,.55);g.add(at);return g}
 let hv=null,hvSig='',hvJob='',jw=null,jfit={};Promise.all([load('gear/jewels.glb'),J('gear/fit.json')]).then(([g,f])=>{const m={};for(const o of g.scene.children){const[a,b]=(o.userData.name||'').split('|');(m[a]=m[a]||[]).push([b,o])}m.u_keeperkey=[['chest',keeperCharm()]];jfit=f;jw=m;hvSig=''}).catch(()=>{});
-const heroSrc={},gearSrc={},pals={};const loadHero=async id=>heroSrc[id]||(heroSrc[id]=(await load('heroes/'+hj[id].file)).scene),loadGear=async id=>gearSrc[id]||(gearSrc[id]=(await load('gear/'+id+'.glb')).scene);
+const heroSrc={},gearSrc={},pals={};const loadHero=async id=>heroSrc[id]||(heroSrc[id]=(await load('heroes/'+hj[id].file)).scene),loadGear=async id=>{if(gearSrc[id])return gearSrc[id];const g=(await load('gear/'+id+'.glb')).scene;if(id==='monk'&&!g.userData.rel44){g.userData.rel44=1;g.add(...monkRelics());for(const k of MONK_REL)if(!gj.pieces.monk.includes(k))gj.pieces.monk.push(k)}return gearSrc[id]=g};
 const loadPal=u=>pals[u]||(pals[u]=TX.loadAsync(new URL('./models/gear/'+u+'.png'+MV,import.meta.url).href).then(t=>{t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;return t}));
 
 /* ---------- quick shapes: everything short-lived is drawn from a few shared batches ---------- */
@@ -505,9 +506,9 @@ let beast=null,prev={};const ASC=['#e8b04a','#5fcde4','#a26cff','#d77bba','#ffff
 const p3=Rn=>hv&&!Rn.p.form?hv.g:null;
 let nowRedo,tileV=-1;const PD={};function player(Rn,t,dt){const p=Rn.p,H=api.hero(),ST=api.ST(),v=wantHero(H,world),x=X(p.x),z=Z(p.y);
  if(Rn.intro){if(v){looks.intro(Rn,v,t,dt);gearGlow(v,t)}prev={dash:p.dashT,sk:p.skCD.slice(),atk:p.atkCD};return}
- if(p.form){if(!beast||beast.n!==(p.form==='bear'?'bear':'wolf')){beast?.free();beast=new Beast(p.form==='bear'?'bear':'wolf',p.form==='bear'?1.05:1.15);beast.g.traverse(o=>{if(o.isMesh)o.castShadow=true});world.add(beast.g);beast.g.rotation.y=yaw(p.face)}beast.g.position.set(x,dip(PD,Rn,p,dt)+((Rn.gs&&Rn.gs.lift||0)+(p.zh||0))*U,z);turn(beast.g,yaw(p.face),dt*14);if(p.atkA>.9&&!beast.on)beast.atk=1;beast.on=p.atkA>.9;beast.step(dt,p.walk>0,1.4);if(v)v.g.visible=false}else{if(beast){beast.free();beast=null}if(v)v.g.visible=true}
+ if(p.form){if(!beast||beast.n!==(p.form==='bear'?'bear':'wolf')){beast?.free();beast=new Beast(p.form==='bear'?'bear':'wolf',p.form==='bear'?1.05:1.15);beast.g.traverse(o=>{if(o.isMesh)o.castShadow=true});world.add(beast.g);beast.g.rotation.y=yaw(p.face)}beast.g.position.set(x,dip(PD,Rn,p,dt)+((Rn.gs&&Rn.gs.lift||0)+(p.zh||0)+(p.fltK||0)*(6+Math.sin(t*2.4)))*U,z);turn(beast.g,yaw(p.face),dt*14);if(p.atkA>.9&&!beast.on)beast.atk=1;beast.on=p.atkA>.9;beast.step(dt,p.walk>0,1.4);if(v)v.g.visible=false}else{if(beast){beast.free();beast=null}if(v)v.g.visible=true}
  if(!v&&!p.form){ball(x,.9,z,.42,'#ffe0a0');halo(x,.9,z,2.4,'#ffc060',.7)}
- if(v&&!p.form){v.g.position.set(x,(p.dashT>0?0:dip(PD,Rn,p,dt))+((Rn.gs&&Rn.gs.lift||0)+(p.zh||0))*U,z);if(!Rn.spin)turn(v.g,yaw(p.dashT>0?Math.atan2(p.dy,p.dx):p.face),dt*16);const A=v.K.anims;
+ if(v&&!p.form){v.g.position.set(x,(p.dashT>0?0:dip(PD,Rn,p,dt))+((Rn.gs&&Rn.gs.lift||0)+(p.zh||0)+(p.fltK||0)*(6+Math.sin(t*2.4)))*U,z);if(!Rn.spin)turn(v.g,yaw(p.dashT>0?Math.atan2(p.dy,p.dx):p.face),dt*16);const A=v.K.anims;
   if(Rn.over||p.hp<=0){if(!v.dead){v.busy=0;v.once(p.hp<=0?A.death:A.cheer,p.hp<=0?1.1:1.8,1);v.dead=1}}else{if(v.dead){v.dead=0;v.busy=0;v.cur=null}
    if(p.dashT>0&&!(prev.dash>0)){v.busy=0;v.once(A.dodge,.34)}else if(prev.sk&&p.skCD.some((c,i)=>c>prev.sk[i]+.4)){v.busy=0;v.once(A.cast,.5)}else if(combat.swing(v,p)){}else if(p.atkCD>prev.atk+.09&&p.atkCD>.12&&!(v.busy>.2)){v.once(v.atkC[v.ai++%v.atkC.length],clamp(p.atkCD*.95,.2,.72))}
    if(Rn.spin)v.loop(v.idleC);else v.loop(p.walk>0?v.K.anims.run:v.idleC,p.walk>0?1.25*clamp((ST?.move||80)/88,.7,1.7):1)}
