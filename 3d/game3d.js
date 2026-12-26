@@ -11,6 +11,7 @@ import {makeCamp} from './camp3d.js?v=1';
 import {makeJuice} from './juice.js?v=2';
 import {makeSparks} from './sparks3d.js?v=1';
 import {makeTalk} from './talk3d.js?v=1';
+import {makeTower3} from './tower3d.js?v=1';
 import {makeLooks} from './looks3d.js?v=5';
 const U=.11,TS=16,RW=19,RH=13,PW=RW*TS,PH=RH*TS,TAU=Math.PI*2,MV='?v=4',FV='?v=6',GV='?v=8',LIFT=7;
 const X=x=>(x-PW/2)*U,Z=y=>(y-PH/2)*U,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -324,7 +325,7 @@ const FLY=new Set(['ghost','imp','voidling','eye','garg','wyrm','roc','wisp','ca
 function foes(Rn,t,dt){made=0;const p=Rn.p,dead=new Set();for(const f of Rn.fx)if(f.k==='corpse')dead.add(f.e);
  for(const e of Rn.ents){const c=e.d.col;
   if(e.dummy){camp3.dummy(e,t);shade(e.x,e.y,e.r);continue}
-  if(e.type==='crystal'||e.type==='wall'||e.keep||e.zo||Rn.lb&&e===Rn.lb.e)continue;if(e.spawn>0){const r=e.r*(1+e.spawn*2);ring(e.x,e.y,r,'#a26cff',.75);disk(e.x,e.y,r,c,.14);glow(e.x,e.y,r*1.8,'#a26cff',.22);for(let k=0;k<4;k++){const a=t*6+k*TAU/4;cube(X(e.x)+Math.cos(a)*r*U,.2+(1-e.spawn)*1.4,Z(e.y)+Math.sin(a)*r*U,.1,'#e8d0ff')}if(RIGS[e.type])rig(RIGS[e.type][0]);continue}
+  if(e.type==='crystal'||e.type==='wall'||e.keep||e.twg||e.zo||Rn.lb&&e===Rn.lb.e)continue;if(e.spawn>0){const r=e.r*(1+e.spawn*2);ring(e.x,e.y,r,'#a26cff',.75);disk(e.x,e.y,r,c,.14);glow(e.x,e.y,r*1.8,'#a26cff',.22);for(let k=0;k<4;k++){const a=t*6+k*TAU/4;cube(X(e.x)+Math.cos(a)*r*U,.2+(1-e.spawn)*1.4,Z(e.y)+Math.sin(a)*r*U,.1,'#e8d0ff')}if(RIGS[e.type])rig(RIGS[e.type][0]);continue}
   let v=views.get(e);if(!v){v=mkFoe(e);if(!v){disk(e.x,e.y,e.r,c,.6);continue}views.set(e,v);world.add(v.g);if(e.hunter)wear(v,api.foeLook(e));if(e.boss&&e.vet)scar(v,e.type);if(e.type==='thief'&&!v.sack){v.sack=1;v.root.traverse(o=>{if(o.name==='chest'&&!o.isMesh){for(const[y,z,w,h,d,c]of[[.35,-.75,1.05,1,.85,'#9a6a34'],[.95,-.7,.5,.25,.45,'#c89a48'],[1.12,-.7,.34,.2,.3,'#ffd84a']]){const m=new THREE.Mesh(wearG,wm(c,c==='#ffd84a'));m.position.set(0,y,z);m.scale.set(w,h,d);m.userData.fx=1;m.frustumCulled=false;o.add(m)}}})}v.px=e.x;v.py=e.y;v.cd=e.cd;v.sz=e.r/e.d.r;v.g.scale.setScalar(v.sz);v.g.rotation.y=yaw(Math.atan2(p.y-e.y,p.x-e.x));v.sp=0;if(e.boss){v.g.traverse(o=>{if(o.isMesh)o.castShadow=!low})}}
   v.keep=1;if(!(v.g.visible=!(Rn.blind&&!e.st&&!e.boss&&Math.hypot(e.x-p.x,e.y-p.y)>52))){v.px=e.x;v.py=e.y;const u=Math.floor(t*1.7+e.t*3)%7;if(u)for(const q of[-3,3]){cube(X(e.x+q),e.r*2*U+.3,Z(e.y),.2,'#fff0a0');halo(X(e.x+q),e.r*2*U+.3,Z(e.y),.7,'#ffd060',.6)}continue}const dx=e.x-v.px,dy=e.y-v.py,sp=Math.hypot(dx,dy)/Math.max(dt,.001);v.px=e.x;v.py=e.y;v.sp=lerp(v.sp,Math.min(sp,200),.25);const mv=v.sp>6,toP=Math.atan2(p.y-e.y,p.x-e.x),dP=Math.hypot(p.y-e.y,p.x-e.x);
   v.g.position.set(X(e.x),FLY.has(e.type)?0:dip(v,Rn,e,dt),Z(e.y));if(!e.prop&&e.type!=='urn'&&e.type!=='idol'&&e.type!=='orrery')turn(v.g,yaw(e.zz?e.wa||0:e.type==='wyrm'?e.face:e.st===1&&e.ca!=null?e.ca:mv&&v.sp>60&&dP>40?Math.atan2(dy,dx):toP),dt*9);
@@ -411,12 +412,15 @@ function effects(Rn,t){const p=Rn.p;
  for(const q of Rn.parts){if(q.y0==null){q.y0=q.y;q.zz=rnd(-.5,.5)}const a=1-q.t/q.dur;if(a<=0)continue;cube(X(q.x),Math.max(.06,.75+(q.y0-q.y)*U*1.15),Z(q.y0+LIFT)+q.zz+(q.y-q.y0)*U*.25,(.07+.075*(q.s||1))*(.35+.65*a),q.col)}
  if(Rn.amb)for(const q of Rn.amb){const a=Math.min(1,q.t*3,(q.dur-q.t)*2)*q.A.a;if(a<=.02)continue;if(q.hh==null)q.hh=rnd(.4,3.2);if(q.A.glow){halo(X(q.x),q.hh,Z(q.y),.55,q.c,a);cube(X(q.x),q.hh,Z(q.y),.06,q.c)}else cube(X(q.x),q.hh,Z(q.y),.05+.03*(q.A.s||1),q.c,Math.min(1,a+.2))}}
 
+const towerFx=makeTower3({THREE,keep,X,Z,U,TS,TAU,ring,disk,glow,halo,cube,line,shade,spot:(...a)=>spot(...a),boxM,api,pBar,sink:(k,dt)=>rooms.sink(k,dt),goalDraw:M36.GOAL});
 const sparkFx=makeSparks({X,Z,U,TAU,ring,disk,glow,halo,ball,cube,line,arc,shade,put,tmpO,pStick,pBar,pBall,pLump,pCube,spot:(...a)=>spot(...a)});
 
 const looks=makeLooks({world,api,glowT,clips,ghost:ghostS,makeBeast:(n,s)=>new Beast(n,s),makeHero:H=>makeHero(H),fx:{X,Z,put,tmpO,pStick,pCube,pBar,pLump,ring,disk,glow,halo,cube,line,arc,shade,spot:(...a)=>spot(...a)}});
 
 /* ---------- the hero in the dungeon ---------- */
 let beast=null,prev={};const ASC=['#e8b04a','#5fcde4','#a26cff','#d77bba','#ffffff'];
+// the hero as drawn right now, for the tower's capes and hats (none while a beast)
+const p3=Rn=>hv&&!Rn.p.form?hv.g:null;
 let nowRedo,tileV=-1;const PD={};function player(Rn,t,dt){const p=Rn.p,H=api.hero(),ST=api.ST(),v=wantHero(H,world),x=X(p.x),z=Z(p.y);
  if(Rn.intro){if(v){looks.intro(Rn,v,t,dt);gearGlow(v,t)}prev={dash:p.dashT,sk:p.skCD.slice(),atk:p.atkCD};return}
  if(p.form){if(!beast||beast.n!==(p.form==='bear'?'bear':'wolf')){beast?.free();beast=new Beast(p.form==='bear'?'bear':'wolf',p.form==='bear'?1.05:1.15);beast.g.traverse(o=>{if(o.isMesh)o.castShadow=true});world.add(beast.g);beast.g.rotation.y=yaw(p.face)}beast.g.position.set(x,dip(PD,Rn,p,dt)+((Rn.gs&&Rn.gs.lift||0)+(p.zh||0))*U,z);turn(beast.g,yaw(p.face),dt*14);if(p.atkA>.9&&!beast.on)beast.atk=1;beast.on=p.atkA>.9;beast.step(dt,p.walk>0,1.4);if(v)v.g.visible=false}else{if(beast){beast.free();beast=null}if(v)v.g.visible=true}
@@ -457,7 +461,7 @@ function play(Rn,t,dt,paused){const p=Rn.p,rm=Rn.room,inCamp=!!Rn.camp;nowMap=Rn
  if(rm.spikes&&!inCamp){const ph=(Rn.spikeT||0)%3,up=ph>2.3,warn=ph>1.6&&!up;rooms.setSpikes(rm,Math.abs((SH=lerp(SH,up?1:warn?.24:.10,Math.min(1,dt*18)))-rooms.spikeH)>.01?SH:rooms.spikeH);if(warn||up)for(const[tx,ty]of rm.spikes)ring((tx+.5)*TS,(ty+.5)*TS,8,'#ff3a2a',warn&&Math.floor(t*12)%2?1:.4)}
  // open doors hint at what lies beyond
  if(!rm.locked&&!inCamp)for(const[k,x,y,dx,dy]of[['n',PW/2,6,0,-1],['s',PW/2,PH-6,0,1],['w',6,PH/2,-1,0],['e',PW-6,PH/2,1,0]])if(rm.doors[k]){const nb=Rn.map.G.get(Rn.map.key(rm.gx+dx,rm.gy+dy)),c=nb&&!nb.cleared?nb.type==='boss'?'#ff3a2a':nb.type==='treasure'?'#ffd040':'#c8d4ff':'#6a7090';glow(x,y,26,c,.4+.1*Math.sin(t*3))}
- if(!inCamp)fixtures(Rn,rm,t,dt);else camp3.yardShow(Rn.camp==='train',t);picks(Rn,t);foes(Rn,t,d);allies(Rn,t,d);player(Rn,t,Rn.over?dt:d);if(Rn.camp==='defend')campFight3(Rn,t);shots(Rn,t);looks.shots(hv,Rn,LIFT);effects(Rn,t);looks.relics(Rn,t,d);talk.frame(Rn,t);WALL.frame(Rn,t,d,api.biome(Rn.floor).wall);sparkFx(Rn,t);spark(d);juice.debris();juice.hush(Rn,t);R.toneMappingExposure=1.22*(1-.3*hk);end();for(let i=ln;i<4;i++)RU.uL.value[i].w=.01;
+ if(!inCamp)fixtures(Rn,rm,t,dt);else camp3.yardShow(Rn.camp==='train',t);picks(Rn,t);foes(Rn,t,d);allies(Rn,t,d);player(Rn,t,Rn.over?dt:d);if(Rn.camp==='defend')campFight3(Rn,t);shots(Rn,t);looks.shots(hv,Rn,LIFT);effects(Rn,t);looks.relics(Rn,t,d);talk.frame(Rn,t);twB=Rn.boss&&Rn.boss.twg&&Rn.boss.spawn<=1?Rn.boss:null;towerFx(Rn,t,p3(Rn));WALL.frame(Rn,t,d,api.biome(Rn.floor).wall);sparkFx(Rn,t);spark(d);juice.debris();juice.hush(Rn,t);R.toneMappingExposure=1.22*(1-.3*hk);end();for(let i=ln;i<4;i++)RU.uL.value[i].w=.01;
  R.render(world,cam)}
 const TOUCHY=navigator.maxTouchPoints>0;
 /* ---------- the open floor: see open3d.js ---------- */
@@ -467,9 +471,12 @@ function openFx(Rn,rm,t){const O=rm.open,p=Rn.p,near=(x,y,d=230)=>Math.abs(x-p.x
  for(const m of O.lm){const x=(m.x+.5)*TS,y=(m.y+.5)*TS;if(m.k!=='zone'||!near(x,y,260))continue;const c=api.biome(Rn.floor).acc;halo(X(x),5,Z(y)+1.5,13,c,.10+.03*Math.sin(t*1.3));glow(x,y+44,70,c,.14);spot(X(x),3.4,Z(y)+4.4,9,c,.2)}
  for(const q of O.q){if(!near(q.x,q.y))continue;if(q.k==='guard'&&q.o.lock){const a=.5+.25*Math.sin(t*4);ring(q.x,q.y,15,'#ff4a3a',a,.13);ring(q.x,q.y,11,'#ff8a5a',a*.7,.13,1);for(let i=0;i<4;i++){const k=t*.9+i*TAU/4;cube(X(q.x)+Math.cos(k)*1.15,.75+Math.sin(t*2+i)*.12,Z(q.y)+Math.sin(k)*.95,.2,'#ff5a4a')}}else if(!q.done&&q.k==='cache')halo(X(q.x),1.2,Z(q.y),3,'#ffc040',.2)}
  if(!O.up&&near(O.sx,O.sy)){const o=keep('seal',()=>{const g=new THREE.Group(),a=boxM(3,.3,2.8,'#4a424c'),b=boxM(2.4,.16,2.2,'#6a3a3a');a.position.y=.15;b.position.y=.36;g.add(a,b);for(const r of[.62,-.62]){const c=boxM(3.1,.14,.3,'#8a8490');c.position.y=.5;c.rotation.y=r;g.add(c)}const q=boxM(.62,.3,.62,'#c89a48');q.position.y=.56;g.add(q);return g});o.position.set(X(O.sx),0,Z(O.sy));const a=.6+.25*Math.sin(t*3);ring(O.sx,O.sy,21,'#ff3a2a',a,.1);ring(O.sx,O.sy,26,'#ff3a2a',a*.4,.1,1);halo(X(O.sx),.9,Z(O.sy),3.6,'#ff3a2a',.3);tmpO.position.set(X(O.sx),4.5,Z(O.sy));tmpO.rotation.set(0,0,0);tmpO.scale.set(1.1,9,1.1);put(pBar,'#ff4a3a',.07+.03*Math.sin(t*3))}}
-function aim(p,k){if(open.on)return aimOpen(p,k);
+let twB=null;function aim(p,k){if(open.on)return aimOpen(p,k);
  // an unsolved puzzle is shown whole; the view only leans a little, so the hero is never under the screen's edge or the health bar
  if(nowRoom&&api.K36.pzUp(nowRoom)){const D=dist*1.22;look.x=lerp(look.x,X(p.x)*.1,k);look.z=lerp(look.z,1.3+clamp(Z(p.y)*.22,-2.6,1.9),k);cam.fov=38;if(cam.view?.enabled)cam.clearViewOffset();cam.position.set(look.x,OFF.y*D,look.z+OFF.z*D);cam.lookAt(look.x,.7,look.z);cam.updateProjectionMatrix();cam.updateMatrixWorld();return}
+ // a tower guardian is tall and stands at the back: step away a little and look between the two, so neither is under the health bar or the buttons
+ if(twB&&twB.hp>0){const D=dist*1.14,pz=Z(p.y),dw=D*Math.tan(19*Math.PI/180)*cam.aspect,lim=Math.max(0,W2+1.6-dw),tz=Math.max(Math.min(pz-.8,Z(twB.y)+1.5),pz-5.4),dz=pz-tz,w=dw*(1-dz*OFF.z/D),q=TOUCHY?clamp((dz-1.5)/3,0,1):0,px=X(p.x);const tx=Math.max(Math.min(clamp((px+X(twB.x))/2,-lim,lim),px+w*.84-.7),px-w*(.84-.5*q)+.7);
+  look.x=lerp(look.x,tx,k*.6);look.z=lerp(look.z,tz,k*.6);cam.fov=38;if(cam.view?.enabled)cam.clearViewOffset();cam.position.set(look.x,OFF.y*D,look.z+OFF.z*D);cam.lookAt(look.x,.7,look.z);cam.updateProjectionMatrix();cam.updateMatrixWorld();return}
  const hw=dist*Math.tan(19*Math.PI/180)*cam.aspect,mx=Math.max(0,W2+1.6-hw),hz=dist*Math.tan(19*Math.PI/180)/.715,mz=Math.max(0,H2+.6-hz*.92);const tz=clamp(Z(p.y)-.8,-mz-1.0,mz+2.6);
  // The view is narrower near the bottom of the screen, and on phones the buttons cover the bottom right. Pan past the wall if the hero would be hidden there.
  const dz=Z(p.y)-tz,w=hw*(1-dz*OFF.z/dist),s=TOUCHY?clamp((dz-.6)/2.2,0,1):0,px=X(p.x);let tx=clamp(px,-mx,mx);tx=Math.max(Math.min(tx,px+w*.84-.7),px-w*(.84-.5*s)+.7);
@@ -539,12 +546,12 @@ function mkPetB(kind,evo){const v=new Beast(parts[kind]?kind:'wolf',(kind==='sli
 function campPen(S,d,t){const o=api.CB.pen,kinds=Object.keys(S.pets||{}).filter(k=>k!==(S.pet&&S.pet.kind)&&S.pets[k]).slice(0,4),key=kinds.join();
  if(campPenK!==key){campPenK=key;for(const q of penB)q.b.free();penB=[];kinds.forEach((k,i)=>penB.push({b:mkPetB(k,S.pets[k].evo),k,x:o.x+(i%2?10:-10),y:o.y+(i<2?-2:10),tx:o.x,ty:o.y,w:rnd(0,3)}))}
  for(const q of penB){if(!q.b.g.parent)world.add(q.b.g);let mv=false;if(q.w>0)q.w-=d;else{const dx=q.tx-q.x,dy=q.ty-q.y,l=Math.hypot(dx,dy);if(l<2){q.w=rnd(1,5);q.tx=o.x+rnd(-18,18);q.ty=o.y+rnd(-6,14)}else{q.x+=dx/l*14*d;q.y+=dy/l*14*d;mv=true;turn(q.b.g,yaw(Math.atan2(dy,dx)),d*8)}}q.b.g.position.set(X(q.x),q.k==='hawk'||q.k==='owl'?.7:0,Z(q.y));q.b.step(d,mv||q.k==='hawk',1.1);shade(q.x,q.y,4.5)}}
-let campPenK=null;
+let campPenK=null;const campMe={p:{x:0,y:0,mx:0,my:0}};
 function camp(C,t,dt,H,S){const d=Math.min(dt,.05);talk.hide();
  if(nowRoom!==campView){nowRoom=campView;campOn();camp3.refresh(S);for(const v of views.values())v.free();views.clear();for(const k in once)once[k].visible=false;for(const k in zFriends)if(zFriends[k].v)zFriends[k].v.g.visible=false;if(beast){beast.free();beast=null}sparks.length=0;fN=fS=0;campPenK=null;campAim(C.x,C.y,1);pp.x=C.x-14;pp.y=C.y+6}
  else camp3.refresh(S);
  campT+=d;RU.uTime.value=campT;HX=X(C.x);HZ=Z(C.y);begin();ln=0;campAim(C.x,C.y,Math.min(1,d*6));campLight();
- const v=wantHero(H,world);if(v){v.g.visible=true;v.g.position.set(HX,0,HZ);v.dead=0;if(v.busy>1e6)v.busy=0;if(v.gh){v.gh=false;v.mat(null)}turn(v.g,yaw(C.face),d*16);v.loop(C.walk>0?v.K.anims.run:v.idleC,C.walk>0?1.3:1);v.step(d);gearGlow(v,campT)}else{if(hv)hv.g.visible=false;ball(HX,.9,HZ,.42,'#ffe0a0')}
+ const v=wantHero(H,world);if(v){v.g.visible=true;v.g.position.set(HX,0,HZ);v.dead=0;if(v.busy>1e6)v.busy=0;if(v.gh){v.gh=false;v.mat(null)}turn(v.g,yaw(C.face),d*16);v.loop(C.walk>0?v.K.anims.run:v.idleC,C.walk>0?1.3:1);v.step(d);gearGlow(v,campT);campMe.p.x=C.x;campMe.p.y=C.y;campMe.p.mx=C.walk>0?1:0;if(once.twcape)once.twcape.visible=false;if(once.twhat)once.twhat.visible=false;towerFx.looks(campMe,campT,v.g)}else{if(hv)hv.g.visible=false;ball(HX,.9,HZ,.42,'#ffe0a0')}
  shade(C.x,C.y,6.5);
  // your pet trots behind
  const pt=S.pet,pk=pt&&pt.kind?pt.kind+(pt.evo||0):'';if(pk!==campPetK){if(campPet)campPet.free();campPet=pk?mkPetB(pt.kind,pt.evo):null;campPetK=pk}
