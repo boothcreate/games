@@ -5,7 +5,7 @@ import {GLTFLoader} from './lib/GLTFLoader.js';
 import {clone as cloneSkin} from './lib/SkeletonUtils.js';
 import {makeRooms} from './rooms3d.js?v=16';
 import {makeOpen} from './open3d.js?v=3';
-import {make36} from './rooms36.js?v=4';
+import {make36} from './rooms36.js?v=5';
 import {makeWall} from './wall3d.js?v=2';
 import {makeCamp} from './camp3d.js?v=1';
 import {makeJuice} from './juice.js?v=2';
@@ -445,7 +445,7 @@ function play(Rn,t,dt,paused){const p=Rn.p,rm=Rn.room,inCamp=!!Rn.camp;nowMap=Rn
   // the edge of the fight, marked on the grass (the yard has a fence)
   if(Rn.camp!=='train')for(const[x1,y1,x2,y2]of[[14,14,PW-14,14],[PW-14,14,PW-14,PH-10],[PW-14,PH-10,14,PH-10],[14,PH-10,14,14]])gline(x1,y1,x2,y2,.09,'#d8a860',.3)}else lamps(dt);
  if(hk>0){hemi.intensity*=dim;sun.intensity*=dim;RU.uAmb.value.multiplyScalar(dim);RU.uSun.value.multiplyScalar(dim);heroL.intensity*=dim;RU.uHeroC.value.multiplyScalar(dim);for(const q of torchL)q.l.intensity*=dim}
- {const g=Rn.gs;if(g&&g.st&&g.pun&&rm.goal==='idol'){const W=api.K36.RW(),lv=g.pun==='far'||g.pun==='light';rooms.sink((x,y)=>g.st[y*W+x]===2?2:lv&&Rn.pm[y*W+x]===2?1:0,dt)}}
+ {const g=Rn.gs;if(g&&g.st&&g.pun&&rm.goal==='idol'){const W=api.K36.RW();rooms.sink((x,y)=>g.st[y*W+x]===2?2:Rn.pm[y*W+x]===5?1:0,dt)}}
  if(rm.spikes&&!inCamp){const ph=(Rn.spikeT||0)%3,up=ph>2.3,warn=ph>1.6&&!up;rooms.setSpikes(rm,Math.abs((SH=lerp(SH,up?1:warn?.24:.10,Math.min(1,dt*18)))-rooms.spikeH)>.01?SH:rooms.spikeH);if(warn||up)for(const[tx,ty]of rm.spikes)ring((tx+.5)*TS,(ty+.5)*TS,8,'#ff3a2a',warn&&Math.floor(t*12)%2?1:.4)}
  // open doors hint at what lies beyond
  if(!rm.locked&&!inCamp)for(const[k,x,y,dx,dy]of[['n',PW/2,6,0,-1],['s',PW/2,PH-6,0,1],['w',6,PH/2,-1,0],['e',PW-6,PH/2,1,0]])if(rm.doors[k]){const nb=Rn.map.G.get(Rn.map.key(rm.gx+dx,rm.gy+dy)),c=nb&&!nb.cleared?nb.type==='boss'?'#ff3a2a':nb.type==='treasure'?'#ffd040':'#c8d4ff':'#6a7090';glow(x,y,26,c,.4+.1*Math.sin(t*3))}
