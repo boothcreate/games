@@ -84,5 +84,44 @@ export function make36(C){
  function twin(Rn,rm,t){if(!rm.twin)return;rm.twin.forEach((s,i)=>{const c=api.PATHS[s.k].col,o=keep('tw'+i+s.k,mkStair(c));o.position.set(X(s.x),0,Z(s.y));for(const k of[-1,1])halo(X(s.x)+k*1.4,1.5,Z(s.y)+1.3,1.7,c,.5);glow(s.x,s.y,36,c,.45+.1*Math.sin(t*3+i*2));beam(s.x,s.y,c,.12+.05*Math.sin(t*3+i*2))})}
  function stairs(Rn,rm,t){const k=rm.stair;if(k==='spiral')spiral(Rn,rm,t);else if(k==='collapse')collapse(Rn,rm,t);else if(k==='keeper')keeper(Rn,rm,t);else if(k==='twin')twin(Rn,rm,t)}
 
- const GOAL={runes,cart,stealth:vault,idol};
+ /* ---------- 3.8 puzzle rooms (the layout is in the room, K.pz()) ---------- */
+ const at=(x,y)=>[(x+.5)*TS,(y+.5)*TS];
+ const symbol=(s,x,y,z,k,w)=>{for(const[a,b,c,d]of K.PZ_SYM[s].l)line(pStick,X(x+a*k),y,Z(z+b*k),X(x+c*k),y,Z(z+d*k),w,K.PZ_SYM[s].c)};
+ // mirrors
+ const mkPost=()=>group(box(1.3,.2,1.3,'#4a4458',0,.1,0),box(.8,.24,.8,'#6a6478',0,.3,0),box(.3,.5,.3,'#8a7a5a',0,.6,0));
+ const mkGlass=()=>group(box(1.75,.95,.14,'#b08a48',0,1.25,0),lit(1.52,.74,.18,'#bfe4ff',0,1.25,0),box(.22,1.15,.26,'#d9a860',-.9,1.25,0),box(.22,1.15,.26,'#d9a860',.9,1.25,0),lit(.5,.07,.2,'#ffffff',-.3,1.42,0));
+ const mkLamp=()=>group(box(1.4,.3,1.4,'#4a4458',0,.15,0),box(.9,.9,.9,'#8a6a3a',0,.75,0),lit(.66,.66,.66,'#fff4c0',0,1.3,0),box(1,.18,1,'#8a6a3a',0,1.75,0));
+ const mkCrys=()=>group(box(1.5,.3,1.5,'#3a3448',0,.15,0),box(1,.3,1,'#5a5270',0,.45,0));
+ function mirrors(Rn,g,t){const q=K.pz(),b=g.beam;if(!q||!b)return;const lamp=keep('pzlamp',mkLamp),[sx,sy]=at(q.src[0],q.src[1]);lamp.position.set(X(sx),0,Z(sy));halo(X(sx),1.3,Z(sy),2.2,'#ffd860',.6);glow(sx,sy,26,'#ffe080',.45);
+  q.m.forEach((c,i)=>{const[x,y]=at(c[0],c[1]),p=keep('pzpost'+i,mkPost),m=keep('pzglass'+i,mkGlass),want=c[2]?Math.PI/4:-Math.PI/4;p.position.set(X(x),0,Z(y));const u=m.userData;if(u.q!==q){u.q=q;u.a=want}u.a+=(want-u.a)*.3;m.position.set(X(x),0,Z(y));m.rotation.y=u.a;shade(x,y,9);ring(x,y,11,b.hit.includes(i)?'#ffe27a':'#8a86a0',.5,.09,1)});
+  for(let i=1;i<b.pts.length;i++){const[ax,ay]=at(...b.pts[i-1]),[cx,cy]=at(...b.pts[i]),a=.85+.15*Math.sin(t*9+i);line(pStick,X(ax),1.25,Z(ay),X(cx),1.25,Z(cy),.17,'#ffe27a',a);line(pStick,X(ax),.08,Z(ay),X(cx),.08,Z(cy),.34,'#8a6a18',.8)}
+  b.hit.forEach(i=>{const[x,y]=at(q.m[i][0],q.m[i][1]);halo(X(x),1.25,Z(y),1.7,'#ffd860',.55)});if(!b.lit){const[x,y]=at(...b.pts[b.pts.length-1]);halo(X(x),1.25,Z(y),1.2,'#ffd860',.5)}
+  const c=keep('pzcrys',mkCrys),[x,y]=at(q.cry[0],q.cry[1]),h=1.45+Math.sin(t*2.4)*.1,col=b.lit?'#fff4b0':'#9a80e0';c.position.set(X(x),0,Z(y));tmpO.position.set(X(x),h,Z(y));tmpO.rotation.set(0,t*(b.lit?3:.8),0);tmpO.scale.set(.62,1.3,.62);put(pCube,col);cube(X(x),h+.85,Z(y),.34,col);
+  halo(X(x),h,Z(y),b.lit?5:2,b.lit?'#ffe27a':'#8a60d0',b.lit?.8:.3);glow(x,y,b.lit?44:20,b.lit?'#ffe27a':'#8a60d0',.5);ring(x,y,13,b.lit?'#ffe27a':'#b8a0ff',.6+.3*Math.sin(t*4),.11)}
+ // plates and the wall that shows their order
+ const mkPlate=()=>group(box(1.6,.14,1.6,'#6a6478',0,.07,0),box(1.32,.1,1.32,'#2c2836',0,.16,0));
+ const mkTablet=n=>()=>{const w=n*1.9+.5,g=group(box(w,.07,2.2,'#1c1826',0,.04,0));for(const k of[-1,1])g.add(lit(w+.2,.09,.14,'#d9a066',0,.06,k*1.12),lit(.14,.09,2.3,'#d9a066',k*(w/2+.06),.06,0));return g};
+ function plates(Rn,g,t){const q=K.pz();if(!q)return;q.pl.forEach((c,i)=>{const[x,y]=at(c[0],c[1]),on=K.pzLit(q,c[2]),o=keep('pzplate'+i,mkPlate);o.position.set(X(x),on?-.06:0,Z(y));symbol(c[2],x,.24,y,5.2,.19);if(on){ring(x,y,11,K.PZ_SYM[c[2]].c,.95,.3);glow(x,y,20,K.PZ_SYM[c[2]].c,.45)}});
+  const n=q.seq.length,o=keep('pztab'+n,mkTablet(n)),cx=9.5*TS,cy=K.PZ_ROW*TS;o.position.set(X(cx),0,Z(cy));
+  q.seq.forEach((s,i)=>{const gx=cx+(i-(n-1)/2)*1.9/U,col=K.PZ_SYM[s].c,done=i<q.at,next=i===q.at&&!g.done;symbol(s,gx,.16,cy,6,.22);
+   if(done)sq(pCube,gx,cy+8,13,2,'#8ef070',1,.14);if(next){ring(gx,cy,8.5,col,.6+.4*Math.sin(t*5),.17,1);glow(gx,cy,18,col,.4)}if(i<n-1){const ax=gx+.95/U;for(const[a,b,c,d]of[[-2,0,2,0],[0,-2,2,0],[0,2,2,0]])line(pStick,X(ax+a),.15,Z(cy+b),X(ax+c),.15,Z(cy+d),.08,'#9a92a8')}})}
+ // statues and their shadows: the same boxes, upright and laid on the floor
+ const SU=.135,mkStatue=f=>()=>{const g=new THREE.Group();g.add(box(2,.32,1.2,'#57516a',0,.16,0));for(const[x,h,w,ht]of K.pzParts(f).slice(1))g.add(box(w*SU,ht*SU,Math.min(w,5)*SU*.7+.12,'#d2cede',(x+w/2)*SU,(h+ht/2)*SU+.1,0));return g};
+ const mkShadow=f=>()=>{const g=new THREE.Group(),dark=new THREE.MeshBasicMaterial({color:'#07050c'});for(const[x,h,w,ht]of K.pzParts(f).slice(1)){const m=new THREE.Mesh(new THREE.BoxGeometry(w*SU,.02,ht*SU*1.15),dark);m.position.set((x+w/2)*SU,.075,(h+ht/2)*SU*1.15);g.add(m)}return g};
+ const mkRubble=()=>group(box(2,.32,1.2,'#57516a',0,.16,0),box(.7,.4,.6,'#a8a4b4',-.3,.5,0,.5,.3),box(.45,.3,.45,'#8a8698',.45,.45,.15,.9),box(.35,.25,.3,'#c0bccc',.1,.42,-.3,.3));
+ function statues(Rn,g,t){const q=K.pz();if(!q)return;q.st.forEach((f,i)=>{const[x,y]=K.pzStatueAt(q,i),gone=q.out.includes(i),found=q.found&&i===q.liar,shade=K.pzShadowOf(q,i);
+   // the floor in front is pale so every shadow reads clearly
+   sq(pCube,x,y+29,31,46,i===g.on?'#a89cc8':'#8c8698',1,.04);const s=keep('pzsh'+shade.join(''),mkShadow(shade)),o=gone?keep('pzrub'+i,mkRubble):found?null:keep('pzst'+f.join(''),mkStatue(f));
+   s.position.set(X(x),0,Z(y+6));if(o)o.position.set(X(x),0,Z(y));if(found)halo(X(x),1.5,Z(y),3.5,'#d8c8ff',.7);
+   if(i===g.on&&!g.done1&&g.dw>0){const u=Math.min(1,g.dw/1.2);ring(x,y+5,13,'#8a7ab0',.7,.3);for(let k=0;k<u*16;k++){const a=k*TAU/16-Math.PI/2;cube(X(x+Math.cos(a)*13),.4,Z(y+5+Math.sin(a)*13),.22,'#f0e0ff')}}})}
+ // blocks, marks and the lever
+ const mkBlock=(c,top)=>()=>group(box(1.56,1.2,1.56,c,0,.62,0),box(1.66,.18,1.66,top,0,1.26,0),box(1.66,.18,1.66,top,0,.14,0),box(.7,.1,.7,'#3a2a18',0,1.37,0),box(.3,.14,.3,top,0,1.39,0));
+ const mkMark=()=>{const g=group(box(1.6,.05,1.6,'#173a22',0,.03,0));for(const k of[-1,1])g.add(lit(1.6,.07,.14,'#8ef0a0',0,.06,k*.73),lit(.14,.07,1.6,'#8ef0a0',k*.73,.06,0));g.add(lit(.34,.07,.34,'#8ef0a0',0,.06,0));return g};
+ const mkLever=()=>group(box(1.4,.3,1,'#5a5466',0,.15,0),box(1,.16,.3,'#2a2532',0,.36,0),box(.2,1.3,.2,'#d9a066',.3,.9,0,0,-.5),box(.44,.44,.44,'#ff5a4a',.66,1.5,0));
+ function blocks(Rn,g,t){const q=K.pz(),B=K.PZ_B;if(!q||!g.anim)return;const x0=B.x0*TS,x1=(B.x1+1)*TS,y0=B.y0*TS,y1=(B.y1+1)*TS;for(const[a,b,c,d]of[[x0,y0,x1,y0],[x1,y0,x1,y1],[x1,y1,x0,y1],[x0,y1,x0,y0]])line(pStick,X(a),.06,Z(b),X(c),.06,Z(d),.14,'#b8a878');
+  q.marks.forEach((m,i)=>{const[x,y]=at(m[0],m[1]),o=keep('pzmark'+i,mkMark);o.position.set(X(x),0,Z(y));if(!g.done)glow(x,y,15,'#40e070',.3+.12*Math.sin(t*3+i))});
+  q.b.forEach((c,i)=>{const a=g.anim[i],on=q.marks.some(m=>m[0]===c[0]&&m[1]===c[1]),o=keep('pzblk'+i+(on?'g':''),on?mkBlock('#3f8a54','#9af0b0'):mkBlock('#8f6a42','#d0a870'));o.position.set(X(a.x),0,Z(a.y));shade(a.x,a.y,11);if(on)halo(X(a.x),1.4,Z(a.y),2,'#60ff90',.35)});
+  const[x,y]=at(K.PZ_LEVER[0],K.PZ_LEVER[1]),o=keep('pzlever',mkLever);o.position.set(X(x),0,Z(y));ring(x,y,11,'#ffd860',.5+.2*Math.sin(t*3),.1,1);if(g.lv>0){const u=Math.min(1,g.lv/.9);for(let k=0;k<u*16;k++){const a=k*TAU/16-Math.PI/2;cube(X(x+Math.cos(a)*13),.4,Z(y+Math.sin(a)*13),.22,'#ffe890')}}}
+
+ const GOAL={runes,cart,stealth:vault,idol,mirrors,plates,statues,blocks};
  return{GOAL,stairs,sq,pit,cracking,group,box,lit,chest}}
