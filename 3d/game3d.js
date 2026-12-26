@@ -17,6 +17,7 @@ import {makeLooks} from './looks3d.js?v=5';
 import {makeArmorKit,armorParts,offhandParts,standParts,jewelParts,BODY,BASES,SET_AT,JEWEL} from './armor3d.js?v=1';
 import {makeCombat} from './combat3d.js?v=1';
 import {makeBosses} from './bosses3d.js?v=2';
+import {relicWings,WING_IDS} from './wings3d.js?v=1';
 import {makeEvents3} from './events3d.js?v=1';
 import {makePets3D} from './pets3d.js?v=1';
 const U=.11,TS=16,RW=19,RH=13,PW=RW*TS,PH=RH*TS,TAU=Math.PI*2,MV='?v=4',FV='?v=6',GV='?v=8',LIFT=7;
@@ -141,7 +142,7 @@ async function itemModel(it){const cls=it.relic&&api.RELICS[it.relic]&&api.RELIC
  g.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;o.castShadow=false;o.userData.fx=1;o.material=o.material.clone();mats.push(o.material);o.material.toneMapped=false;if(o.material.emissive&&!o.material.emissiveMap){o.material.emissive.copy(col);o.material.emissiveIntensity=.3}});
  // centred, and every item the same height on screen
  g.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(g),s=box.getSize(new THREE.Vector3()),m=box.getCenter(new THREE.Vector3()),k=(it.slot==='ring'?2.2:it.slot==='amulet'?2.6:3.4)/Math.max(.05,s.x,s.y,s.z),in1=new THREE.Group(),out=new THREE.Group();g.position.sub(m);in1.add(g);in1.scale.setScalar(k);in1.rotation.z=it.slot==='weapon'?.42:0;out.add(in1);return{g:out,mats}}
-const sigOf=H=>{const e=H.eq||{},f=i=>i?[i.kind||i.jt||'',i.jt||'',i.rar,i.relic||''].join():'-';const j=i=>i?(i.relic||i.uniq||i.jt||'')+i.rar:'-',o=e.offhand;return[H.cls,e.weapon?e.weapon.stars|0:0,e.armor?e.armor.stars|0:0,f(e.weapon),o?f(o)+api.itemVar(o):'-',f(e.armor),j(e.ring),j(e.amulet),api.setFull(e)||'',e.armor&&e.armor.rar>=4&&wingsOn()?'w':''].join('|')};
+const sigOf=H=>{const e=H.eq||{},f=i=>i?[i.kind||i.jt||'',i.jt||'',i.rar,i.relic||''].join():'-';const j=i=>i?(i.relic||i.uniq||i.jt||'')+i.rar:'-',o=e.offhand;return[H.cls,e.weapon?e.weapon.stars|0:0,e.armor?e.armor.stars|0:0,f(e.weapon),o?f(o)+api.itemVar(o):'-',f(e.armor),j(e.ring),j(e.amulet),api.setFull(e)||'',wingOf(e)].join('|')};
 
 /* ---------- 4.1 ARMOR LOOKS: every worn piece shows on the hero (the shapes are in armor3d.js) ---------- */
 const AK=makeArmorKit(THREE),boneName=n=>THREE.PropertyBinding.sanitizeNodeName(n);
@@ -151,20 +152,12 @@ const armLit=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.68,met
 armGlow.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*.5;')};armGlow.customProgramCacheKey=()=>'arm41glow';
 const ringGlows={},ringGlow=c=>ringGlows[c]||(ringGlows[c]=new THREE.SpriteMaterial({map:glowT,color:c,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
 const relCol=it=>it&&it.relic&&api.RELICS[it.relic]?api.RELICS[it.relic].col:null;
-const armorLook=(it,cls,set)=>({wings:wingsOn(),cls,base:(BASES[cls]||[]).includes(it.jt)?it.jt:BASE[cls][1],rar:it.rar|0,stars:api.starsOf(it),relic:it.relic||null,col:relCol(it),set:!!set});
+const armorLook=(it,cls,set)=>({wings:wingsOn()&&!!it.relic,cls,base:(BASES[cls]||[]).includes(it.jt)?it.jt:BASE[cls][1],rar:it.rar|0,stars:api.starsOf(it),relic:it.relic||null,col:relCol(it),set:!!set});
 const offLook=(it,cls)=>({kind:it.kind,v:Math.max(0,api.itemVar(it)),rar:it.rar|0,col:relCol(it),cls});
 const jewKey=it=>it.relic?'r_'+it.relic:it.uniq&&['soulreaper','phoenixband','crown'].includes(it.uniq)?'u_'+it.uniq:it.jt;
-/* The rarity wings, blades and halos (gear/tiers.glb), a switch in Settings ("Gear wings"). Loaded only when a hero or a card needs them.
-   80% of their first size and set a little further back, so the chest and shoulders stay clear. */
-const wingsOn=()=>api.wingsOn?.()!==false;
-let tierP=null;const loadTiers=()=>tierP||(tierP=load('gear/tiers.glb').catch(e=>{tierP=null;throw e}));
-// where each sits in its bone's own space: it shrinks about that point, then moves back
-const WING={k:.8,back:.1,chest:[0,.25,-.72],head:[0,.71,-.62]};
-// Legendary: blades. Mythic: more blades and a halo. Relic: wider ones and a spiked halo. -> [{o: holder, m: mesh, bone}]
-async function wings(ar,mat){const out=[];if(ar<4||!wingsOn())return out;let ti;try{ti=await loadTiers()}catch(e){console.warn('wings',e);return out}
- for(const q of ti.scene.children){const[t,b]=(q.userData.name||'').split('|'),n=+t[1];if(n<4||n>ar||(n===5&&ar===6&&b==='head'))continue;const o=new THREE.Group(),m=new THREE.Mesh(q.geometry,mat),a=WING[b]||WING.chest,k=WING.k;
-  o.position.set(a[0]*(1-k),a[1]*(1-k),a[2]*(1-k)-WING.back);o.scale.setScalar(k);m.frustumCulled=false;m.userData.fx=1;o.add(m);out.push({o,m,bone:b})}return out}
-const wingM=c=>bas({color:c,transparent:true,opacity:.8,side:THREE.DoubleSide});
+/* Wings come only from relics, and each relic has its own (wings3d.js). One pair at a time: the armor's first, then weapon, offhand, amulet, ring.
+   A switch in Settings ("Relic wings"). */
+const wingsOn=()=>api.wingsOn?.()!==false,wingOf=e=>{if(!wingsOn()||!e)return'';for(const k of['armor','weapon','offhand','amulet','ring'])if(e[k]&&e[k].relic&&WING_IDS.includes(e[k].relic))return e[k].relic;return''};
 // a gear file's pieces, ready to be joined: {geo, bone, matrix, mat}
 function gearPieces(src,name,out){for(const o of src.children){const[a,b]=(o.userData.name||'').split('|');if(a!==name)continue;o.updateMatrixWorld(true);o.traverse(m=>{if(m.isMesh)out.push({geo:m.geometry,bone:b,matrix:m.matrixWorld,mat:m.material})})}return out}
 // the set pieces of a full set (written around the chest and head bones)
@@ -195,8 +188,8 @@ async function gearModel(q){const g=new THREE.Group(),geos=[],mats=[],cls=q.cls,
  // the joined shapes carry bone numbers that a plain model does not use
  for(const geo of geos){geo.deleteAttribute('skinIndex');geo.deleteAttribute('skinWeight')}
  // the wings, where the stand's chest and head are (the icons are baked without them: q.look.wings=false)
- let wing=0;if(q.slot==='armor'&&L.wings&&L.rar>=4){const src=await loadHero(cls);let body;src.traverse(o=>{if(o.isSkinnedMesh&&!body)body=o});const bind=AK.bindOf(body.skeleton,boneName),mat=wingM(L.col||TINT[L.rar]);mats.push(mat);
-  for(const w of await wings(L.rar,mat)){const b=bind(w.bone);if(!b)continue;const at=new THREE.Group();at.matrixAutoUpdate=false;at.matrix.copy(b.m);at.add(w.o);g.add(at);wing++;at.userData.wing=1}}
+ let wing=0;if(q.slot==='armor'&&L.wings){const w=relicWings(L.relic),src=await loadHero(cls);let body;src.traverse(o=>{if(o.isSkinnedMesh&&!body)body=o});const b=w&&AK.bindOf(body.skeleton,boneName)('chest');
+  if(b){const at=new THREE.Group();at.matrixAutoUpdate=false;at.matrix.copy(b.m);at.add(w.o);g.add(at);wing++;at.userData.wing=1}}
  return{g,geos,mats,wing,n:g.children.length}}
 
 async function makeHero(H){const id=H.cls,e=H.eq||{},wk=e.weapon&&api.WK[e.weapon.kind]?e.weapon.kind:BASE[id][0],arm=e.armor&&e.armor.jt||BASE[id][1],wr=e.weapon?e.weapon.rar|0:0,ar=e.armor?e.armor.rar|0:0,rc=i=>i&&i.relic&&api.RELICS[i.relic]?api.RELICS[i.relic].col:TINT[i?i.rar:0]||'#fff',wc=rc(e.weapon),ac=rc(e.armor);
@@ -209,10 +202,10 @@ async function makeHero(H){const id=H.cls,e=H.eq||{},wk=e.weapon&&api.WK[e.weapo
  const shell=(list,r,c)=>{if(r)for(const m of list){const s=new THREE.Mesh(m.geometry,shellM(c,[0,.26,.36,.46,.58,.7,.8][r],[0,.028,.036,.046,.06,.07,.08][r]));s.userData.fx=1;s.frustumCulled=false;m.add(s);own.push(s.material);glows.push([s.material,s.material.opacity]);if(r>=4&&/handslot/.test(m.parent.name)&&list===wep)m.scale.multiplyScalar(r===4?1.08:r===5?1.14:1.2)}};shell(wep,wr,wc);
  // Epic armor and better: a soft rim of light on the body
  if(ar>=3){const rim=new THREE.Color(ac),kk=[.07,.1,.13,.15][ar-3];for(const b of body){b.material.onBeforeCompile=s=>{s.uniforms.rimC={value:rim};s.uniforms.rimK={value:kk};s.fragmentShader='uniform vec3 rimC;uniform float rimK;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=rimC*rimK*pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),2.2);\n#include <opaque_fragment>')};b.material.customProgramCacheKey=()=>'rim'}}
- if(ar>=4&&wingsOn()){const mat=wingM(ac);own.push(mat);for(const w of await wings(ar,mat)){bone(w.bone)?.add(w.o);spin.push(w.m)}}
- const v=new Rig(root,.86),kd=KIND[wk]||{};Object.assign(v,{id,K,wk,wr,ar,wc,ac,wg:wingsOn(),own,glows,spin,atkC:kd.c||K.anims.attack,idleC:kd.i||K.anims.idle,ai:0,hand:bone('handslot.r')});const f0=v.free;v.free=function(){f0.call(v);own.forEach(m=>m.dispose());root.traverse(o=>{if(o.skeleton)o.skeleton.dispose()})};looks.dress(v,H,wep,bone);return v}
+ const wg=wingOf(e),rw=wg&&relicWings(wg);if(rw)bone('chest')?.add(rw.o);
+ const v=new Rig(root,.86),kd=KIND[wk]||{};Object.assign(v,{id,K,wk,wr,ar,wc,ac,wg,flap:rw&&rw.flap,own,glows,spin,atkC:kd.c||K.anims.attack,idleC:kd.i||K.anims.idle,ai:0,hand:bone('handslot.r')});const f0=v.free;v.free=function(){f0.call(v);own.forEach(m=>m.dispose());root.traverse(o=>{if(o.skeleton)o.skeleton.dispose()})};looks.dress(v,H,wep,bone);return v}
 function wantHero(H,into){const s=sigOf(H);if(s!==hvSig&&s!==hvJob){hvJob=s;makeHero(H).then(v=>{if(hvJob!==s){v.free();return}if(hv)hv.free();hv=v;hvSig=s;hvJob='';hv.g.rotation.y=0}).catch(e=>{console.warn('hero',e);setTimeout(()=>{if(hvJob===s)hvJob=''},3000)})}if(hv&&hv.g.parent!==into)into.add(hv.g);if(hv&&hv.id!==H.cls){hv.g.visible=false;return null}return hv}
-const HP=new THREE.Vector3();function gearGlow(v,t){const k=1+Math.sin(t*4)*.16;for(const[m,o]of v.glows)m.opacity=o*k;v.spin.forEach((m,i)=>{m.position.y=Math.sin(t*2.4+i*.8)*.045});if(v.sx)looks.stars(v,t,!!api.spinOn?.());talk.hero(v,t)}
+const HP=new THREE.Vector3();function gearGlow(v,t){v.flap&&v.flap(t);const k=1+Math.sin(t*4)*.16;for(const[m,o]of v.glows)m.opacity=o*k;v.spin.forEach((m,i)=>{m.position.y=Math.sin(t*2.4+i*.8)*.045});if(v.sx)looks.stars(v,t,!!api.spinOn?.());talk.hero(v,t)}
 const turn=(o,a,k)=>{let d=a-o.rotation.y;d=((d+Math.PI)%TAU+TAU)%TAU-Math.PI;o.rotation.y+=d*Math.min(1,k)},yaw=a=>Math.PI/2-a;
 
 /* ---------- things in the room ---------- */
@@ -705,7 +698,7 @@ for(const k of['play','hub','camp']){const f=api3[k];api3[k]=(...a)=>{api3.pre?.
 // draw one of everything off-screen now, so the graphics code is ready before the first fight
 size(innerWidth||800,innerHeight||400,api.SET.lowfx);{const tmp=new THREE.Group(),b=new THREE.BufferGeometry();const r=cloneSkin(rigSrc.skel);tmp.add(r);for(const m of[flashS,iceS,ghostS]){const q=cloneSkin(rigSrc.skel);q.traverse(o=>{if(o.isMesh)o.material=m});tmp.add(q)}for(const m of[creMat,flashM,iceM,ghostM]){const q=parts.slime.body.clone();q.material=m;tmp.add(q)}juice.mesh.count=1;juice.mesh.visible=true;tmp.add(dung.chest_gold.clone(),new THREE.Mesh(iconG,bas({transparent:true,alphaTest:.1,map:glowT})));tmp.traverse(o=>{o.frustumCulled=false;if(o.isMesh)o.castShadow=true});camp3.warm(tmp);tmp.traverse(o=>{o.frustumCulled=false;if(o.isMesh)o.castShadow=true});world.add(tmp);enterAny(campRoom,1,api.biome(1));rooms.showAll(true);const cold=open.warm();WALL.warm(true);for(const p of pools){p.m.count=1;p.m.visible=true}cam.position.set(0,12,12);cam.lookAt(0,0,0);cam.updateMatrixWorld();try{await R.compileAsync(world,cam)}catch(e){}R.render(world,cam);cold();WALL.warm(false);world.remove(tmp);juice.mesh.count=0;juice.mesh.visible=false;nowRoom=null}
 // 4.2.1: two dressed heroes are drawn once and kept, so a rival, a student or a new outfit never makes the game stop to prepare its graphics code
-(async()=>{const keep=new THREE.Group();for(const[id,r]of[['mage',5],['archer',5],['mage',0],['archer',0]]){const b=BASE[id];try{const v=await makeHero({cls:id,eq:{weapon:{slot:'weapon',kind:b[0],rar:r,stars:0,aff:[]},armor:{slot:'armor',jt:b[1],rar:r,stars:0,aff:[]}}});v.g.visible=true;keep.add(v.g)}catch(e){console.warn('warm hero',id,e)}}
+(async()=>{const keep=new THREE.Group();for(const[id,r,rl]of[['mage',5,'voidmantle'],['archer',5],['mage',0],['archer',0]]){const b=BASE[id];try{const v=await makeHero({cls:id,eq:{weapon:{slot:'weapon',kind:b[0],rar:r,stars:0,aff:[]},armor:{slot:'armor',jt:b[1],rar:rl?6:r,relic:rl,stars:0,aff:[]}}});v.g.visible=true;keep.add(v.g)}catch(e){console.warn('warm hero',id,e)}}
  keep.traverse(o=>{o.frustumCulled=false});try{await R.compileAsync(keep,cam,world)}catch(e){console.warn('warm heroes',e)}api3.kept=keep})();
 // fetch the remaining monsters quietly so none of them pops in late
 (async()=>{for(const k of['archer','orc','king','cultist','lich','void','acolyte','saint']){rig(k);await rigWait[k]}})();
