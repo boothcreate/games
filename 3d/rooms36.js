@@ -21,6 +21,18 @@ export function make36(C){
    cube(X(q.x),(big?1.4:.6)+Math.sin(t*3+i)*.12,Z(q.y),big?.34:.18,c);halo(X(q.x),big?1.4:.6,Z(q.y),big?3:1,c,big?.55:.25);glow(q.x,q.y,big?26:14,c,big?.5:.2);
    if(on){tmpO.position.set(X(q.x),2.6,Z(q.y));tmpO.rotation.set(0,0,0);tmpO.scale.set(.34,5.2,.34);put(pBar,c,.34+.14*Math.sin(t*6));ring(q.x,q.y,12+(t*9)%8,c,.6,.11,1)}})}
 
+ /* ---------- the Rolling Skull ---------- */
+ const mkSkull=()=>{const eyes=new THREE.MeshBasicMaterial({color:'#ffb347',toneMapped:false}),in0=new THREE.Group(),eye=x=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,.12),eyes);m.position.set(x,.12,1.12);return m};
+  in0.add(box(2.2,1.7,2.1,'#e8dcc8',0,.25,0),box(1.8,2.1,1.8,'#e0d2ba',0,.3,0),box(1.7,1.5,2.4,'#e8dcc8',0,.25,-.05),box(2.5,1.1,1.6,'#dccdb2',0,.25,-.1),box(1.5,.6,1.5,'#d2c2a6',0,-.95,.25),box(.7,.72,.3,'#1a1410',-.5,.1,1.02),box(.7,.72,.3,'#1a1410',.5,.1,1.02),box(.26,.34,.2,'#1a1410',0,-.42,1.12),eye(-.5),eye(.5),box(1.3,.12,.1,'#1a1410',0,-.86,1.02));for(let i=0;i<5;i++)in0.add(box(.18,.32,.1,'#fff6e4',-.52+i*.26,-.78,1.06));
+  in0.add(box(.1,.9,.1,'#8a7a62',.55,.9,1.0,0,.5),box(.1,.5,.1,'#8a7a62',.8,.6,1.02,0,-.6));const g=new THREE.Group();g.add(in0);g.userData={in0,eyes};return g};
+ const mkCrystal=()=>{const g=group(box(1.6,.26,1.6,'#4a4650',0,.13,0),box(1.2,.2,1.2,'#6a6478',0,.34,0));for(const[x,z,h,w,r]of[[0,0,2.5,.62,.05],[-.4,.15,1.5,.4,.32],[.42,-.1,1.7,.42,-.28],[.1,.42,1.1,.34,.1]]){const m=lit(w,h,w,'#58c8e8',x,.4+h/2,z);m.rotation.set(0,.6,r);m.material.transparent=true;m.material.opacity=.86;g.add(m)}return g};
+ function skull(Rn,g,t){g.pil.forEach((q,i)=>{const x=X(q.x),z=Z(q.y);if(q.b){for(let k=0;k<6;k++)cube(x+Math.sin(k*2.3+i)*.75,.12,z+Math.cos(k*1.7+i)*.6,.14+.05*(k%3),'#58c8e8');return}const o=keep('skp'+i,mkCrystal);o.position.set(x,0,z);shade(q.x,q.y,9);halo(x,1.6,z,2.6,'#58d8ff',.32+.08*Math.sin(t*3+i));glow(q.x,q.y,22,'#58d8ff',.35)});
+  const s=g.s;if(s.st==='dead')return;const o=keep('skull36',mkSkull),u=o.userData,w=s.st==='wind',dz=s.st==='dizzy',R=s.r*U,x=X(s.x),z=Z(s.y);o.position.set(x+(w?Math.sin(t*70)*.06:0),R*.95+(w?.25*(1-clamp01(s.t/(s.t0||.8))):0),z);o.scale.setScalar(R/1.25);o.rotation.set(0,Math.PI/2-s.a,0);
+  // it tumbles forward while it moves and settles upright to look at you
+  const tr=(s.roll*U/R)%TAU;u.a=dz||w?(u.a||0)*.82:tr>Math.PI?tr-TAU:tr;u.in0.rotation.set(w?-.35:dz?u.a+.15*Math.sin(t*6):u.a,0,dz?.18*Math.sin(t*4):0);u.eyes.color.set(dz?'#4a4038':w||s.st==='rush'?'#ff2a1a':'#ffb347');shade(s.x,s.y,14);
+  if(w){for(let k=1;k<9;k++){const d=k*12,px=s.x+Math.cos(s.a)*d,py=s.y+Math.sin(s.a)*d;if(px<TS||py<TS||px>K.RW()*TS-TS||py>12*TS)break;cube(X(px),.1,Z(py),.2-k*.012,'#ff5a3a')}glow(s.x,s.y,30,'#ff3a2a',.45)}
+  if(dz)for(let k=0;k<4;k++){const a=t*5+k*TAU/4;cube(x+Math.cos(a)*1.1,R*2+.5,z+Math.sin(a)*1.1,.15,'#ffe070')}}
+
  /* ---------- mine cart ---------- */
  const mkCart=()=>{const g=group(box(2.1,.18,1.3,'#5a3a24',0,.42,0),box(2.25,.44,.14,'#8f563b',0,.66,.66),box(2.25,.44,.14,'#8f563b',0,.66,-.66),box(.14,.44,1.3,'#7a4a30',1.1,.66,0),box(.14,.44,1.3,'#7a4a30',-1.1,.66,0),
   box(2.4,.1,.16,'#c8ccd8',0,.91,.68),box(2.4,.1,.16,'#c8ccd8',0,.91,-.68),box(.1,.16,.16,'#ffd860',1.2,.7,.5),lit(.12,.16,.2,'#ffe890',1.24,.72,0));
@@ -123,5 +135,5 @@ export function make36(C){
   q.b.forEach((c,i)=>{const a=g.anim[i],on=q.marks.some(m=>m[0]===c[0]&&m[1]===c[1]),o=keep('pzblk'+i+(on?'g':''),on?mkBlock('#3f8a54','#9af0b0'):mkBlock('#8f6a42','#d0a870'));o.position.set(X(a.x),0,Z(a.y));shade(a.x,a.y,11);if(on)halo(X(a.x),1.4,Z(a.y),2,'#60ff90',.35)});
   const[x,y]=at(K.PZ_LEVER[0],K.PZ_LEVER[1]),o=keep('pzlever',mkLever);o.position.set(X(x),0,Z(y));ring(x,y,11,'#ffd860',.5+.2*Math.sin(t*3),.1,1);if(g.lv>0){const u=Math.min(1,g.lv/.9);for(let k=0;k<u*16;k++){const a=k*TAU/16-Math.PI/2;cube(X(x+Math.cos(a)*13),.4,Z(y+Math.sin(a)*13),.22,'#ffe890')}}}
 
- const GOAL={runes,cart,stealth:vault,idol,mirrors,plates,statues,blocks};
+ const GOAL={runes,skull,cart,stealth:vault,idol,mirrors,plates,statues,blocks};
  return{GOAL,stairs,sq,pit,cracking,group,box,lit,chest}}

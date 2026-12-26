@@ -5,7 +5,7 @@ import {GLTFLoader} from './lib/GLTFLoader.js';
 import {clone as cloneSkin} from './lib/SkeletonUtils.js';
 import {makeRooms} from './rooms3d.js?v=16';
 import {makeOpen} from './open3d.js?v=3';
-import {make36} from './rooms36.js?v=6';
+import {make36} from './rooms36.js?v=7';
 import {makeWall} from './wall3d.js?v=2';
 import {makeCamp} from './camp3d.js?v=1';
 import {makeJuice} from './juice.js?v=2';
