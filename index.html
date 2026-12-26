@@ -56,7 +56,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 #bossBar .bar{height:12px}#bossBar .bar i{background:linear-gradient(#c43a8a,#7a1e50)}
 #wallH{display:none;justify-content:space-between;margin-top:3px}#wallH span{width:30%;height:7px;background:#120d0b;border:1px solid #6a5a4a}#wallH span::after{content:'';display:block;height:100%;width:var(--w,100%);background:#c8b89a}
 body.wallfight #bossBar{left:50%!important;right:auto!important;top:auto!important;bottom:calc(6px + var(--sab))!important;transform:translateX(-50%)!important;width:min(380px,46vw)!important}body.wallfight #wallH{display:flex}body.wallfight #hint,body.wallfight.fight #hint{top:auto;bottom:calc(62px + var(--sab))}@media (min-width:621px){body.wallfight #hint,body.wallfight.fight #hint{left:calc(12px + var(--sal));right:auto;top:calc(78px + var(--sat));bottom:auto;transform:none;max-width:230px;text-align:left}body.wallfight #banner,body.wallfight.fight #banner{top:46%}}
-#bossN{text-align:center;font:700 15px "Pixelify Sans";color:#e05aa0;text-shadow:2px 2px 0 #000}#bossBar.open #bossN{color:#ffd040}#bossBar.open .bar i{background:linear-gradient(#ffd040,#b07a10)}
+#bossN{text-align:center;font:700 15px "Pixelify Sans";color:#e05aa0;text-shadow:2px 2px 0 #000}#bossBar.open #bossN{color:#ffd040}#bossBar[data-tip]:not([data-tip=""]):after{content:attr(data-tip);display:block;width:max-content;max-width:100%;box-sizing:border-box;margin:4px 0 0 auto;padding:1px 10px 2px;background:rgba(30,24,21,.88);border:1px solid #ffd040;border-radius:6px;font:600 14px/1.25 "Pixelify Sans";color:#ffe890;text-align:center}#bossBar.open .bar i{background:linear-gradient(#ffd040,#b07a10)}
 #skills{position:absolute;right:calc(12px + var(--sar));bottom:calc(12px + var(--sab));display:grid;grid-template-columns:repeat(4,auto);gap:8px;pointer-events:auto;align-items:end}
 .sk{position:relative;width:58px;height:58px;padding:0;display:grid;place-items:center;touch-action:none;background:linear-gradient(#3a302b,#1e1815);border:3px solid #6b5a4a;border-radius:8px;box-shadow:0 4px 0 #0b0807}
 .sk canvas{width:36px;height:36px}
@@ -530,8 +530,9 @@ function sfx(k){if(muted)return;try{if(!AC)AC=new(window.AudioContext||window.we
 
 /* ===================== UPDATE NOTES ===================== */
 // Bump GAME_VERSION and add a CHANGELOG entry with every update so players see what changed.
-const GAME_VERSION='4.1.1';
+const GAME_VERSION='4.2';
 const CHANGELOG=[
+ ['4.2','Dec 26',['The Endless Tower has a second season: the Clockwork Theatre. Beat a tower guardian on floor 20 or higher to open it. Season one stays, with all your progress.','Five new guardians: Mr. Stubbs, Madame Pirouette, Gus and Splinters, Maestro Fortissimo and the Director.','Every tower guardian, old and new, now has a guard and a trick that breaks it. The trick is written under its health bar until you have done it once.','16 new floor rules, 3 new trap floors and 12 new powers that work together.','12 feats in each season, with rare looks and titles to earn.','Each season keeps its own best floor and checkpoints.']],
  ['4.1.1','Dec 26',['Fixed: a boss you tricked at low health could die before its last stand. Now it breaks free near the end and gives you everything it has left.']],
  ['4.1','Dec 26',['Every piece you wear now shows on your hero: armor, offhand, amulet and ring. Each armor type has its own shape, and finer gear gets trim, gems and a soft glow.','Armor, offhands and jewelry have the new card too: a turning model, clear comparisons and a look at the next star.','Tap Try it on to see a piece on your hero before you equip it.','New, detailed icons for all your gear.','Gear wings and halos are a bit smaller and sit further back, so your armor shows. You can switch them off in Settings.','The story goes on: chapter two begins on floor 36, and the villagers have more to say.']],
  ['4.0','Dec 26',['Every weapon has a combo that ends in its own finisher, and its own bonus: axes bleed, bows hit harder from afar, maces crack armor. At 5 and 10 stars the finisher learns something new.','Bosses are new fights: their own arenas, new attacks, cover that breaks. Trick them into an opening, then hit hard. Every fifth win brings a champion version with better loot.','The Feud: beat a rival and their whole family hears about it, and how you fight. Finish them, spare them or make peace. Then face everyone who is left.','Weapon masters challenge you to fair duels and teach your finisher a trick. Their students may come looking for you.','New rooms: an arena judge who scores your style, and a statue garden. Special rooms look better, change on later visits and pay more when you are fast. Puzzles are rarer and pay double.','People and gambles on your floors: help someone who remembers it later, carry a cursed chest, play double or nothing, or bet on yourself.','Nightmare floors have six new twists, and Nanny Gloam may hunt you there.','Pets choose one of two elements when they evolve, with new looks, skills you pick and a bond that grows. Pets you already evolved choose once for free.','Four new gear sets, so every class has two. Full sets change how you fight. Deep floors drop fewer, better items, and you see how they compare before you pick them up.','New at the Forge: Spare loot. Trade in three for one, scrap a pile at once, move a Mythic power, or feed spare gear to a favorite.','Weapons have new icons and a card where they turn in 3D. Tap See it to watch their power.','Spells look richer as you rank them up. And something below has started talking to you.']],
@@ -665,7 +666,7 @@ const DEALT={};const zoneDeal=n=>DEALT[n]||(DEALT[n]=zoneDeal0(n));const zoneDea
 function zoneIdx(f){const k=Math.floor((Math.max(1,f)-1)/5),N=BIOMES.length;if(k<N)return k;const n=Math.floor(k/N),a=zoneDeal(n),prev=n>1?zoneDeal(n-1)[N-1]:N-1;if(a[0]===prev)[a[0],a[1]]=[a[1],a[0]];return a[k%N]}
 // Nightmare floors keep the zone's monsters but look like a blood-soaked cathedral.
 const NIGHT=Object.assign({},BIOMES[9],{n:'Nightmare',fl:['#30161a','#3b1a1f','#281216'],wall:'#6a2028',brick:'#521820',top:'#120506',acc:'#ff3040',light:'255,80,70'});
-const biome=f=>RUN&&RUN.nm&&RUN.floor===f?NIGHT:BIOMES[zoneIdx(f)];
+const biome=f=>RUN&&RUN.tc&&RUN.tc.s===2?TW_STAGE:RUN&&RUN.nm&&RUN.floor===f?NIGHT:BIOMES[zoneIdx(f)];
 // Overall difficulty: every monster and boss has 5% more health and deals 5% more damage, about 10% harder together.
 const HARD=1.05;
 const curseM=R=>HARD*(R.curse?1.6:1)*(R.nm?1.6:1)*(R.path?PATHS[R.path].m:1);
@@ -4113,16 +4114,16 @@ function killE(e){const R=RUN;if(e.dead)return;if(e.master&&!e.disc&&masterDown(
   for(const o of R.ents)if(o!==e&&o.hp>0&&!o.dead&&o.spawn<=0&&Math.hypot(o.x-e.x,o.y-e.y)<br+o.r){if(o.prop){if(!(o.fuse>0)){o.fuse=.18;noise(.2,5000,.03,2)}}else{hurt(o,ST.power*2.5,false);o.burn={dps:ST.power*.4,t:3}}}
   if(Math.hypot(p.x-e.x,p.y-e.y)<br+p.r)hurtP(12*dmM(R.floor)*torDm(R.tor||0),null,'Barrel explosion');return}e.dead=true;e.hp=0;if(e.mark>0&&e.mk)markEnd(e);R.kills++;S.kills++;if(!e.prop)petKill();if(!e.prop)wrKill(e);glKill(e);dvKill(e);if(R.tc||ST.uniq.size)twKill(e);if(!e.prop){bpKill(e);if(e.type!=='urn'&&e.type!=='crystal'&&!e.noLoot)awkGain(e);if(ST.uniq.has('widowvial'))widowCloud(e);if(ST.fx.has('scavenger')&&e.type!=='urn'&&e.type!=='crystal'){R.p.scv=(R.p.scv||0)+(R.wall?0:1);if(R.p.scv>=30&&R.p.flask<R.p.maxFlask){R.p.scv=0;R.p.flask++;R.texts.push({x:R.p.x,y:R.p.y-26,s:'+1 flask',t:0,col:'#ff8a7a'})}}if(ST.uniq.has('soulreaper'))for(let j=0;j<4;j++)R.p.skCD[j]=Math.max(0,R.p.skCD[j]-1);if(ST.uniq.has('windrunner')){R.p.frenzy=3;R.p.windT=3}if(ST.uniq.has('voidheart')){const o=nearestEnemy(e.x,e.y,160);if(o&&o!==e){const a=Math.atan2(o.y-o.r-(e.y-e.r),o.x-e.x);R.pb.push({x:e.x,y:e.y-e.r,vx:Math.cos(a)*150,vy:Math.sin(a)*150,dmg:ST.power*1.5,life:1.5,r:3,pierce:0,hit:new Set(),home:o,spr:'arcane'})}}}if(e.boss){R.stats.bosses++;if(e.desp)recBag().desp++}else if(e.elite)R.stats.elites++;if(ST.powers.has('reaper'))healP(ST.maxHp*.03);if(ST.powers.has('corpsefire')&&!e.prop&&e.type!=='urn'){R.p.corpN=(R.p.corpN||0)+1;if(R.p.corpN%3===0){spkEv('blast',{x:e.x,y:e.y});R.fx.push({k:'boom',x:e.x,y:e.y-4,r:42,t:0,dur:.4,col:'#99e550'});burst(e.x,e.y-4,'#99e550',20,110);const x=e.x,y=e.y;(R.pend=R.pend||[]).push({t:.1,f:()=>{for(const o of inR(x,y,42))bpHit(o,3)}});sfx('boom')}}if(ST.powers.has('treasure')&&(e.boss||e.elite))dropItem(e.x+rnd(-10,10),e.y+rnd(-10,10),e.boss?2:0);if(ST.powers.has('phantom'))for(let j=0;j<4;j++)R.p.skCD[j]=Math.max(0,R.p.skCD[j]-.5);if(ST.flags.has('slaughter')&&R.p.rageT>0){R.p.rageT+=1;healP(ST.maxHp*.01)}if(ST.flags.has('spree'))hero().eqs.forEach((id,j)=>{if(id==='step'||id==='rush')R.p.skCD[j]=0});if(ST.powers.has('warlord'))hero().eqs.forEach((id,j)=>{if(id==='smite'||id==='bash')R.p.skCD[j]=Math.max(0,R.p.skCD[j]-2)});if(ST.flags.has('set_king')){R.p.kb=Math.min(10,(R.p.kb||0)+1);R.p.kbT=8}sfx(e.boss?'boom':'kill');burst(e.x,e.y-e.r,e.d.col,e.boss?70:12,e.boss?160:80);if(!e.boss&&e.type!=='crystal'&&R.fx.length<80)R.fx.push({k:'corpse',e:Object.assign({},e,{hitT:1,elite:false,aff:null}),t:0,dur:.3});
  const f=R.floor,n0=R.picks.length,gm=ST.goldM*(R.mode==='raid'&&R.raid==='gold'?3:1);
- const g=e.d.gold*rwM(f)*torRw(R.tor||0)*gm*(R.nm?1.5:R.path==='gild'?2:1)*(e.elite?3:1)*(e.boss?25*(cu('trophy',1,0)?1.1:1):payK(R));if(g>0)dropGold(e.x,e.y,g,e.boss?14:e.elite?5:rint(1,2));
- const xp=(e.d.xp||10)*xpM(f)*torRw(R.tor||0)*(e.elite?3:1)*(e.boss?20:xpE(f)*payK(R))*(R.nm?1.5:R.path==='horde'?1.6:1);R.picks.push({k:'xp',x:e.x,y:e.y,v:xp,vx:rnd(-25,25),vy:rnd(-25,25),t:0});
- if(!R.tc||e.boss||Math.random()<TW_PAY){const gc=e.boss?rint(2,3):e.elite?(Math.random()<.15?1:0):e.type==='urn'?(Math.random()<.06?1:0):e.type==='mimic'?1:(Math.random()<(R.path==='vein'?.09:.015)?1:0)+(R.path==='vein'&&e.elite?1:0);for(let i=0;i<gc;i++)dropGem(e.x+rnd(-8,8),e.y+rnd(-8,8))}
- {const mt=R.tc&&!e.boss&&Math.random()>TW_PAY?null:e.boss?['trophy',1]:e.elite?['essence',rint(1,2)]:e.type==='urn'||e.type==='mimic'?['essence',1]:Math.random()<.3?['bone',1]:null;if(mt&&(e.boss||e.elite||e.type==='urn'||e.type==='mimic'||mt[0]==='bone'))R.picks.push({k:'mat',m:mt[0],v:mt[1],x:e.x,y:e.y,vx:rnd(-40,40),vy:rnd(-40,40),t:0})}
+ const g=e.d.gold*(e.pay||1)*rwM(f)*torRw(R.tor||0)*gm*(R.nm?1.5:R.path==='gild'?2:1)*(e.elite?3:1)*(e.boss?25*(cu('trophy',1,0)?1.1:1):payK(R));if(g>0)dropGold(e.x,e.y,g,e.boss?14:e.elite?5:rint(1,2));
+ const xp=(e.d.xp||10)*(e.pay||1)*xpM(f)*torRw(R.tor||0)*(e.elite?3:1)*(e.boss?20:xpE(f)*payK(R))*(R.nm?1.5:R.path==='horde'?1.6:1);R.picks.push({k:'xp',x:e.x,y:e.y,v:xp,vx:rnd(-25,25),vy:rnd(-25,25),t:0});
+ if(!R.tc||e.boss||Math.random()<TW_PAY*(e.pay||1)){const gc=e.boss?rint(2,3):e.elite?(Math.random()<.15?1:0):e.type==='urn'?(Math.random()<.06?1:0):e.type==='mimic'?1:(Math.random()<(R.path==='vein'?.09:.015)?1:0)+(R.path==='vein'&&e.elite?1:0);for(let i=0;i<gc;i++)dropGem(e.x+rnd(-8,8),e.y+rnd(-8,8))}
+ {const mt=R.tc&&!e.boss&&Math.random()>TW_PAY*(e.pay||1)?null:e.boss?['trophy',1]:e.elite?['essence',rint(1,2)]:e.type==='urn'||e.type==='mimic'?['essence',1]:Math.random()<.3?['bone',1]:null;if(mt&&(e.boss||e.elite||e.type==='urn'||e.type==='mimic'||mt[0]==='bone'))R.picks.push({k:'mat',m:mt[0],v:mt[1],x:e.x,y:e.y,vx:rnd(-40,40),vy:rnd(-40,40),t:0})}
  {const drop=(m,v=1)=>R.picks.push({k:'mat',m,v,x:e.x,y:e.y,vx:rnd(-46,46),vy:rnd(-46,46),t:0});
   if(e.boss){(R.slain=R.slain||[]).push(e.nanny?R.nmBoss:e.type);const ru=R.mode==='raid'&&R.raid==='rush',hit=ru?R.rushN%2===1:(S.starDry||0)>=3||Math.random()<.35;if(!ru)S.starDry=hit?0:(S.starDry||0)+1;if(hit)drop('star');
    if(UNIQ['sig_'+e.type]&&Math.random()<(R.nm?.12:.06)+.02*(R.tor||0)){const it=makeUnique('sig_'+e.type,Math.max(1,f+1));R.picks.push({k:'item',x:e.x,y:e.y,it,vx:rnd(-20,20),vy:30,t:0});chime();banner(it.name,'Only '+e.d.n.replace(/^The /,'the ')+' drops this',2.6);toast('Boss loot: '+it.name,'#e07a2a')}}
   if(e.hunter||e.elite&&!e.boss&&!e.hunter&&Math.random()<(R.path==='champ'?.12:.03)*payK(R))drop('star');
   if(e.boss&&R.mode==='dungeon'){if(R.nm&&!R.ents.some(o=>o!==e&&o.boss&&o.hp>0))drop('blood');if(R.tor>0&&R.floor>=40&&Math.random()<.35+.1*R.tor)drop('blood')}}
- const ich=e.boss?1:(e.elite?.2:e.type==='urn'?.15:.022)*payK(R);if(!e.noLoot&&!e.nanny&&Math.random()<ich){const n=e.boss?rint(2,3):1;for(let i=0;i<n;i++)dropItem(e.x+rnd(-12,12),e.y+rnd(-12,12),e.boss?2:e.type==='urn'?1:e.elite?1:0)}
+ const ich=e.boss?1:(e.elite?.2:e.type==='urn'?.15:.022)*payK(R)*(e.pay||1);if(!e.noLoot&&!e.nanny&&Math.random()<ich){const n=e.boss?rint(2,3):1;for(let i=0;i<n;i++)dropItem(e.x+rnd(-12,12),e.y+rnd(-12,12),e.boss?2:e.type==='urn'?1:e.elite?1:0)}
  if(e.type==='mimic'){for(let i=0;i<3;i++)dropItem(e.x+rnd(-12,12),e.y+rnd(-12,12),i?1:2);if(Math.random()<.03)dropMythic(e.x,e.y)}if(e.boss&&Math.random()<(e.bf&&e.bf.champ?BF_MYTHIC:.04))dropMythic(e.x,e.y);if(!e.prop&&!e.noLoot&&e.type!=='urn')dropRelic(e.x,e.y,e.boss?(R.raid==='rush'&&R.mode==='raid'?.02:.04):e.elite?.0015:.0002);if(e.elite&&!e.boss){R.shake=Math.max(R.shake,.3);R.hitstop=Math.max(R.hitstop,.05)}
  if(e.noLoot)R.picks.length=n0;/* helpers a tower guardian calls in carry nothing, or he could be milked for loot */
  if(e.ev)evKill(e);if(e.fe)feKill(e);if(e.nanny)nanKill(e);nmKill(e);if(e.rival)e.pal?feudPalDown(e):rivalDown(e);if(!e.prop)judgeStyle('kill');if(e.srT){dropGold(e.x,e.y,14*rwM(f)*ST.goldM,8);dropItem(e.x,e.y,1);toast('Thief caught: the chest money is yours','#ffd860')}if(e.elite&&!e.boss&&cu('pen',4,1)&&Math.random()<.05)dropGem(e.x,e.y);
@@ -6246,7 +6247,7 @@ const glowCache=new Map();function glowSpr(col){let c=glowCache.get(col);if(c)re
 // 3D view. It loads on its own after the game starts; until then, or if the device can't run it, the 2D view is used.
 let G3=null,g3Load=0;const g3Can=()=>typeof WebGL2RenderingContext!=='undefined'&&!!$('c3'),g3On=()=>!!G3&&SET.g3!==false&&!G3.lost;
 function g3Start(){if(G3||g3Load||SET.g3===false||!g3Can())return;g3Load=1;$('g3l').classList.remove('hide');
- import('./3d/game3d.js?v='+GAME_VERSION).then(m=>m.create($('c3'),{feudProps,rvNext:()=>{const R=RUN,H=S&&S.cur&&S.heroes[S.cur];return R&&R.rival&&H&&H.rv&&H.rv.r?H.rv.r.c:R&&H&&H.fd&&H.fd.ph==='sd'?H.fd.m[0].c:''},PETEL,petElem,petHearts,cmbEmit,svK,SETS,SETX,setFull,dvLook,gleam:()=>{const it=glIt();return{worn:!!it,talk:!!it&&glTalking(),lvl:glLvl(it)}},CB,CFIRE,CBOUNDS,cHere,campStands,cHallUp,troCol,KEEPERS,TW:{GUARDS:TW_GUARDS,has:twPow,rule:twHas,look:twLook,N:TWN,sawAt:twSawAt},zone:()=>RUN?zoneIdx(RUN.floor):0,RVP,foeLook,PATHS,FE,FE_EXTRA,NAN,CIRC_R,HOLD_T,K36,MASTERS,ZSUR,ZSD,ZS_MUCK,ZS_DIR,ZS_BAND,ZS_END,zsTrace,zsDry,RAR,RELICS,WK,itemVar,starsOf,wingsOn:()=>SET.wings!==false,introPose,spinOn:()=>!!(RUN&&RUN.spin&&!RUN.over),MATS,GEMS,HUNT,EVOCOL,biome,itemIcon,DB,DB_MAX,PB,hushCol,SET,RX,S:()=>S,ST:()=>ST,hero:()=>hero()})).then(g=>{G3=g;resize();if(!RUN&&!$('hub').classList.contains('hide'))renderHub()}).catch(e=>{console.warn('3D view unavailable',e);g3Load=2}).then(()=>$('g3l').classList.add('hide'))}
+ import('./3d/game3d.js?v='+GAME_VERSION).then(m=>m.create($('c3'),{feudProps,rvNext:()=>{const R=RUN,H=S&&S.cur&&S.heroes[S.cur];return R&&R.rival&&H&&H.rv&&H.rv.r?H.rv.r.c:R&&H&&H.fd&&H.fd.ph==='sd'?H.fd.m[0].c:''},PETEL,petElem,petHearts,cmbEmit,svK,SETS,SETX,setFull,dvLook,gleam:()=>{const it=glIt();return{worn:!!it,talk:!!it&&glTalking(),lvl:glLvl(it)}},CB,CFIRE,CBOUNDS,cHere,campStands,cHallUp,troCol,KEEPERS,TW:{GUARDS:TW_GUARDS,has:twPow,rule:twHas,look:twLook,N:TWN,sawAt:twSawAt,armAt:twArm,flatX:twFlatX,season:twS,N2:TW2,P:TWP},zone:()=>RUN?zoneIdx(RUN.floor):0,RVP,foeLook,PATHS,FE,FE_EXTRA,NAN,CIRC_R,HOLD_T,K36,MASTERS,ZSUR,ZSD,ZS_MUCK,ZS_DIR,ZS_BAND,ZS_END,zsTrace,zsDry,RAR,RELICS,WK,itemVar,starsOf,wingsOn:()=>SET.wings!==false,introPose,spinOn:()=>!!(RUN&&RUN.spin&&!RUN.over),MATS,GEMS,HUNT,EVOCOL,biome,itemIcon,DB,DB_MAX,PB,hushCol,SET,RX,S:()=>S,ST:()=>ST,hero:()=>hero()})).then(g=>{G3=g;resize();if(!RUN&&!$('hub').classList.contains('hide'))renderHub()}).catch(e=>{console.warn('3D view unavailable',e);g3Load=2}).then(()=>$('g3l').classList.add('hide'))}
 function resize(){DPR=SET.lowfx?1:Math.min(2,devicePixelRatio||1);CW=innerWidth;CH=innerHeight;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);if(G3)G3.size(CW,CH,SET.lowfx)}
 let hubSkip=0;function dollEl(){const d=$('doll');return d&&d.isConnected&&!$('hub').classList.contains('hide')?d:null}
 // Text, bars and screen effects drawn over the 3D view.
@@ -6695,7 +6696,7 @@ function updHud(){const R=RUN,p=R.p,H=hero();dvHud();feHud();{const bl=buffList(
  for(let i=0;i<4;i++){const id=H.eqs[i],el=$('sk'+i);if(!id)continue;const cd=p.skCD[i],max=actOf(id,H).cd*(1-ST.cdr);let ov=el.querySelector('.cd');if(!ov){ov=document.createElement('div');ov.className='cd';el.appendChild(ov)}ov.style.background=cd>0?`conic-gradient(rgba(0,0,0,.7) ${cd/max*360}deg,transparent 0)`:'none';el.classList.toggle('ready',cd<=0)}
  {const fb=$('flaskB');$('flaskN').textContent=p.flask;fb.classList.toggle('none',p.flask<=0);fb.classList.toggle('ready',p.flask>0&&p.drinkCD<=0)}
  {const el=$('dashB');let ov=el.querySelector('.cd');if(!ov){ov=document.createElement('div');ov.className='cd';el.appendChild(ov)}ov.style.background=p.dashCD>0?`conic-gradient(rgba(0,0,0,.7) ${p.dashCD/(p.dashMx||1.1)*360}deg,transparent 0)`:'none'}
- const bb=R.boss&&R.boss.hp>0&&(R.boss.spawn<=0||R.boss.keep);$('bossBar').classList.toggle('hide',!bb);if(bb){$('bossBar').classList.toggle('open',!!(R.boss.bf&&R.boss.bf.open>0));$('bossN').textContent=(R.boss.bf&&R.boss.bf.open>0?'OPEN! ':'')+(R.boss.rival&&!R.boss.pal?rvTitle({c:R.boss.rival,w:R.boss.rank,nm:R.boss.nm}):R.boss.d.n)+(R.boss.rival&&!R.boss.pal?(R.boss.pows&&R.boss.pows.length?' · '+(R.boss.st2?'Last stand':R.boss.pows.map(k=>RVP[k][0]).join(', ')):''):R.boss.phase===2?' · enraged':'');$('bossBar').querySelector('i').style.width=(R.boss.hp/R.boss.max*100)+'%'}wallHud(bb);goalHud();drawMini()}
+ const bb=R.boss&&R.boss.hp>0&&(R.boss.spawn<=0||R.boss.keep);$('bossBar').classList.toggle('hide',!bb);if(bb){const op=(R.boss.bf||R.boss.tk||{}).open>0;$('bossBar').classList.toggle('open',op);twTip(R.boss,op);$('bossN').textContent=(op?'OPEN! ':'')+(R.boss.rival&&!R.boss.pal?rvTitle({c:R.boss.rival,w:R.boss.rank,nm:R.boss.nm}):R.boss.d.n)+(R.boss.rival&&!R.boss.pal?(R.boss.pows&&R.boss.pows.length?' · '+(R.boss.st2?'Last stand':R.boss.pows.map(k=>RVP[k][0]).join(', ')):''):R.boss.phase===2?' · enraged':'');$('bossBar').querySelector('i').style.width=(R.boss.hp/R.boss.max*100)+'%'}wallHud(bb);goalHud();drawMini()}
 function wallHud(bb){const W=RUN.wall,on=!!(bb&&W&&RUN.boss===W.head),b=document.body;if(on!==wallHud.on){wallHud.on=on;b.classList.toggle('wallfight',on)}if(!on)return;const S2=$('wallH').children;for(let i=0;i<2;i++){const h=W.hands[i],w=Math.max(0,Math.round(h.hp/h.max*100))+'%';if(S2[i].w!==w){S2[i].w=w;S2[i].style.setProperty('--w',w)}}const n=BOSS.wall.n+' · round '+Math.min(3,W.round);if($('bossN').textContent!==n)$('bossN').textContent=n}
 function drawMini(){$('mini').style.visibility=RUN.camp?'hidden':'';if(RUN.camp)return;if(isOpen())return openMini($('mini'));const m=$('mini'),c=m.getContext('2d'),R=RUN;if(m.width!==96){m.width=m.height=96;m.classList.remove('wide')}c.imageSmoothingEnabled=false;c.clearRect(0,0,96,96);const rooms=R.map.rooms.filter(r=>r.seen);let x0=99,y0=99,x1=-1,y1=-1;for(const r of R.map.rooms){x0=Math.min(x0,r.gx);y0=Math.min(y0,r.gy);x1=Math.max(x1,r.gx);y1=Math.max(y1,r.gy)}
  const cs=Math.floor(Math.min(86/(x1-x0+1),86/(y1-y0+1),20)),ox=Math.floor(48-(x1-x0+1)*cs/2),oy=Math.floor(48-(y1-y0+1)*cs/2);
@@ -8705,22 +8706,22 @@ const TW_RULES={
 const TW_CLASH=['dark anvils','dark storm','dark crumble','dark trail','dark boom','ice trail','ice hot','ice crumble','trail crumble','trail hot','crumble hot','glass sealed','pairs champs','pairs ghosts','pairs armor','armor ghosts','champs guard','champs ghosts','clock well'];
 const twClash=(a,b)=>a===b||TW_CLASH.includes(a+' '+b)||TW_CLASH.includes(b+' '+a);
 // never the same rule twice within 6 floors: the last 10 used are kept in the climb
-function twRollRules(tc,t){const block=(tc.hist||[]).slice(-10),ok=k=>!block.includes(k),a=choice(Object.keys(TW_RULES).filter(ok)),out=[a];
- if(t>=40){const c=Object.keys(TW_RULES).filter(k=>ok(k)&&!twClash(a,k));if(c.length)out.push(choice(c))}tc.hist=block.concat(out).slice(-10);return out}
+function twRollRules(tc,t){const all=twRuleKeys(tc.s===2?2:1),block=(tc.hist||[]).slice(-10),ok=k=>!block.includes(k),free=all.filter(ok),a=choice(t<40?free:free.filter(a=>free.some(k=>!twClash(a,k)))),out=[a];
+ if(t>=40){const c=all.filter(k=>ok(k)&&!twClash(a,k));if(c.length)out.push(choice(c))}tc.hist=block.concat(out).slice(-10);return out}
 const twHas=k=>!!(RUN&&RUN.tc&&RUN.tc.rules.includes(k));
 const twPow=k=>!!(RUN&&RUN.tc&&RUN.tc.pw.includes(k));
 /* ---------- saves ---------- */
 const twInt=(v,a,b)=>clamp(Math.floor(+v||0),a,b);
-function twCleanHero(h,H){const x=h&&h.tw;if(!x||typeof x!=='object')return;const u=x.ups||{};H.tw={base:twInt(x.base,0,9999),best:twInt(x.best,0,99999),cp:Math.floor(twInt(x.cp,0,99999)/10)*10,ups:{m:twInt(u.m,0,TW_UPMAX),v:twInt(u.v,0,TW_UPMAX),g:twInt(u.g,0,TW_UPMAX)}}}
-function twCleanSave(o,out){const x=o&&o.tw;if(!x||typeof x!=='object')return;const g={},look={};for(const k in TW_GUARDS){const n=twInt(x.g&&x.g[k],0,9999);if(n)g[k]=n}for(const k in TW_LOOKS)if(x.look&&x.look[k])look[k]=1;out.tw={g,look}}
+function twCleanHero(h,H){const x=h&&h.tw;if(!x||typeof x!=='object')return;const u=x.ups||{};H.tw={base:twInt(x.base,0,9999),best:twInt(x.best,0,99999),cp:Math.floor(twInt(x.cp,0,99999)/10)*10,ups:{m:twInt(u.m,0,TW_UPMAX),v:twInt(u.v,0,TW_UPMAX),g:twInt(u.g,0,TW_UPMAX)}};if(x.sel===2)H.tw.sel=2;const y=x.s2;if(y&&typeof y==='object')H.tw.s2={base:twInt(y.base,0,9999),best:twInt(y.best,0,99999),cp:Math.floor(twInt(y.cp,0,99999)/10)*10}}
+function twCleanSave(o,out){const x=o&&o.tw;if(!x||typeof x!=='object')return;const g={},look={};for(const k in TW_GUARDS){const n=twInt(x.g&&x.g[k],0,9999);if(n)g[k]=n}for(const k in TW_LOOKS)if(x.look&&x.look[k])look[k]=1;const on=(a,list)=>{const o={};for(const k of list)if(a&&a[k])o[k]=1;return o};out.tw={g,look,feat:on(x.feat,[1,2].flatMap(n=>TW_FEATS[n].map(q=>q[0]))),tr:on(x.tr,Object.keys(TW_GUARDS)),trap:on(x.trap,TW_TRAPS.concat(TW_TRAPS2))}}
 function twHero(H=hero()){if(!H.tw)H.tw={base:0,best:0,cp:0,ups:{m:0,v:0,g:0}};if(!H.tw.ups)H.tw.ups={m:0,v:0,g:0};return H.tw}
-function twAcct(){if(!S.tw)S.tw={g:{},look:{}};if(!S.tw.g)S.tw.g={};if(!S.tw.look)S.tw.look={};return S.tw}
-const twOpen=H=>(H.deepest||0)>=TW_OPEN||!!(H.tw&&H.tw.best);
+function twAcct(){if(!S.tw)S.tw={g:{},look:{}};for(const k of['g','look','feat','tr','trap'])if(!S.tw[k])S.tw[k]={};return S.tw}
+const twOpen=H=>(H.deepest||0)>=TW_OPEN||!!(H.tw&&(H.tw.best||H.tw.s2&&H.tw.s2.best));
 // The dungeon depth floor 1 is matched to: floor 31, or two floors above the hero's deepest, whichever is deeper. Fixed at the first climb.
 const twIlvlCap=()=>{const H=hero();return H?Math.max(31,(H.deepest||0)+5):1e9};
 const twBaseFor=H=>Math.max(31,(H.deepest||0)-2);
 const twDepth=(base,t)=>base+Math.floor((t-1)/2);
-const twPending=H=>{const w=H.tw;if(!w)return 0;const u=w.ups||{m:0,v:0,g:0};return Math.max(0,Math.min(TW_UPS,Math.floor(w.cp/10))-(u.m+u.v+u.g))};
+const twPending=H=>{const w=H.tw;if(!w)return 0;const u=w.ups||{m:0,v:0,g:0};return Math.max(0,Math.min(TW_UPS,Math.floor(w.cp/10)+Math.floor((w.s2&&w.s2.cp||0)/10))-(u.m+u.v+u.g))};
 const TW_UPN={m:['Might','+2% damage',.02],v:['Vigor','+2% max health',.02],g:['Greed','+5% gold',.05]};
 function twUpgrade(k,H=hero()){const w=twHero(H);if(!TW_UPN[k]||twPending(H)<1||w.ups[k]>=TW_UPMAX)return false;w.ups[k]++;save();return true}
 // the lasting upgrades and the two powers that change the numbers
@@ -8728,21 +8729,21 @@ function twStats(o,H){const u=H.tw&&H.tw.ups;if(u){if(u.m)o.power*=1+TW_UPN.m[2]
  if(twPow('glass')){o.power*=1+TWN.glassD;o.maxHp=Math.round(o.maxHp*(1-TWN.glassH))}}
 /* ---------- the climb ---------- */
 let twSel=0,twHeroSel=null,twNew=null;
-const twStarts=H=>{const cp=H.tw?H.tw.cp:0,o=[];for(let f=1;f<=cp+1;f+=10)o.push(f);return o};
+const twStarts=(H,s=twSeason(H))=>{const w=s===2?H.tw&&H.tw.s2:H.tw,cp=w&&w.cp||0,o=[];for(let f=1;f<=cp+1;f+=10)o.push(f);return o};
 const twFree=from=>Math.min(3,Math.floor((from-1)/10));
-function twStart(from){const H=hero();if(!twOpen(H))return false;const w=twHero(H);if(!w.base)w.base=twBaseFor(H);if(!twStarts(H).includes(from))from=1;save();
- campBeforeRun();$('hub').classList.add('hide');$('hud').classList.remove('hide');twNew={t:from,base:w.base,from,cp0:w.cp,free:twFree(from)};newRun('tower',twDepth(w.base,from));twNew=null;updHudStatic();return true}
-function twClimb(o){return{t:o.t,base:o.base,from:o.from,cp0:o.cp0,seed:rint(1,1e6),kind:'fight',goal:'',rules:[],hist:[],pw:[],offer:null,free:o.free,egg:0,recent:[],lt:'',up:0}}
+function twStart(from,s){const H=hero();if(!twOpen(H))return false;s=s===2&&twS2Open()?2:s===1?1:twSeason(H);const w=twTrack(H,s);if(!w.base)w.base=twBaseFor(H);if(!twStarts(H,s).includes(from))from=1;save();
+ campBeforeRun();$('hub').classList.add('hide');$('hud').classList.remove('hide');twNew={s,t:from,base:w.base,from,cp0:w.cp,free:twFree(from)};newRun('tower',twDepth(w.base,from));twNew=null;updHudStatic();return true}
+function twClimb(o){return{s:o.s===2?2:1,drank:0,harsh:0,t:o.t,base:o.base,from:o.from,cp0:o.cp0,seed:rint(1,1e6),kind:'fight',goal:'',rules:[],hist:[],pw:[],offer:null,free:o.free,egg:0,recent:[],lt:'',up:0}}
 // Which floors of a block of ten are not fights: one trap floor and one puzzle floor, the guardian last.
 function twPlan(tc,t){const pos=(t-1)%10+1,block=Math.floor((t-1)/10);if(pos===10)return'guard';
  let s=(tc.seed*7919+block*104729+17)%233280;const r=n=>{s=(s*9301+49297)%233280;return Math.floor(s/233280*n)};
  const a=(block?2:4)+r(block?4:2),b=7+r(3),swap=r(2);if(pos===a)return swap?'puzzle':'trap';if(pos===b)return swap?'trap':'puzzle';return'fight'}
 const TW_PUZ=['mirrors','plates','statues','blocks','skull','cart','stealth','idol','circle','crystal','ambush','prisoner'],TW_TRAPS=['tw_saws','tw_fall','tw_arrows'];
-function twPickGoal(tc,kind){let k;if(kind==='trap'){k=choice(TW_TRAPS.filter(x=>x!==tc.lt));tc.lt=k}else{k=choice(TW_PUZ.filter(x=>!(tc.recent||[]).includes(x)));tc.recent=(tc.recent||[]).concat(k).slice(-5)}return k}
+function twPickGoal(tc,kind){let k;if(kind==='trap'){k=choice((tc.s===2?TW_TRAPS2:TW_TRAPS).filter(x=>x!==tc.lt));tc.lt=k}else{k=choice(TW_PUZ.filter(x=>!(tc.recent||[]).includes(x)));tc.recent=(tc.recent||[]).concat(k).slice(-5)}return k}
 const TW_PATS=[[[4,3],[14,3],[4,9],[14,9]],[[6,4],[12,4],[6,8],[12,8]],[[4,6],[14,6],[9,3],[9,9]],[[3,3],[4,3],[14,9],[15,9]],[[6,6],[12,6]],[[3,4],[3,8],[15,4],[15,8]],[[7,3],[11,3],[7,9],[11,9]],[]];
 function twRoom(tc){const r={gx:0,gy:0,doors:{},type:'tower',cleared:false,seen:true,visited:true,canvas:null,tiles:null};
  const k=tc.goal;if(tc.kind==='fight'){r.tiles=makeTiles(r.doors,choice(TW_PATS))}
- else if(tc.kind==='guard'){r.tiles=makeTiles(r.doors,[[2,2],[16,2],[2,10],[16,10]]);r.pools=[]}
+ else if(tc.kind==='guard'){r.tiles=makeTiles(r.doors,twGid(tc.t,tc.s)==='goose'?[[5,4],[13,4],[5,8],[13,8]]:[[2,2],[16,2],[2,10],[16,10]]);r.pools=[]}
  else if(PZ_KINDS.includes(k)){r.tiles=makeTiles(r.doors,[]);pzPut(r,k,RUN.floor)}
  else{r.goal=k;r.tiles=makeTiles(r.doors,NG[k]?.pat||[[3,3],[15,3],[3,9],[15,9]]);if(NG[k])r.pools=[]}
  return r}
@@ -8753,9 +8754,9 @@ function twLoadFloor(){const R=RUN;if(!R.tc)R.tc=twClimb(twNew||{t:1,base:R.floo
  R.dvFeet=[];R.hunter=null;R.rival=0;R.ev=null;R.evAt=0;R.truce=null;truceWipe();R.allies=R.allies.filter(a=>a.perm&&a.k!=='friend'&&a.k!=='rival');R.slain=[];R.started=true;
  enterRoom(r,null);updHudStatic()}
 function twMods(){const R=RUN,m={};for(const k of R.tc.rules)Object.assign(m,TW_RULES[k].mods||{});R.mods=Object.keys(m).length?m:null}
-const twName=tc=>tc.kind==='guard'?twGuardName(tc.t):tc.kind==='fight'?tc.rules.map(k=>TW_RULES[k].n).join(' + '):GOALS[tc.goal].n;
+const twName=tc=>tc.kind==='guard'?twGuardName(tc.t,tc.s):tc.kind==='fight'?tc.rules.map(k=>TW_RULES[k].n).join(' + '):GOALS[tc.goal].n;
 // called at the end of enterRoom: set up what this floor needs, and show its card
-function twEnter(rm){const R=RUN,tc=R.tc;if(!tc||rm.type!=='tower')return;twCardOff();const f=R.twf={t:0,wave:0,waves:tc.t<15?2:3,hold:0,tg:[],later:[],n:{},acc:{},done:false,time:0,off:0,slow:[]};twTgFree=null;
+function twEnter(rm){const R=RUN,tc=R.tc;if(!tc||rm.type!=='tower')return;twCardOff();const f=R.twf={gf:{t:0,hit:0,roll:0,drink:0,opens:0},t:0,wave:0,waves:tc.t<15?2:3,hold:0,tg:[],later:[],n:{},acc:{},done:false,time:0,off:0,slow:[]};twTgFree=null;
  if(twPow('intern')&&!R.allies.some(a=>a.tw))twIntern();
  if(rm.cleared){f.done=true;twExits(rm);return}
  rm.stairs=null;rm.twHome=null;
@@ -8767,13 +8768,14 @@ function twIntern(){const R=RUN,n=R.allies.length;summon('skel',1,true,1.5);for(
 function twWave(){const R=RUN,f=R.twf,tc=R.tc,fl=R.floor;f.wave++;const pool=enemyPool(Math.max(fl,6)),t=tc.t,per=t<5?8:t<15?10:11,champs=twHas('guard')?2:t<8?(f.wave===f.waves?1:0):t<25?1:2;
  const before=new Set(R.ents),left=tc.re?tc.re.n:0;tc.re=null;for(let i=0;i<per;i++){if(R.ents.length>=34||left&&R.ents.length-before.size>=left)break;packUp(spawnEnemy(choice(pool),null,false,i<champs))}
  const fresh=R.ents.filter(e=>!before.has(e)&&!e.prop);for(const e of fresh)twScale(e);
+ twWave2(fresh);
  if(twHas('pairs'))for(const e of fresh){if(R.ents.length>=40)break;const m=spawnEnemy(e.type,[clamp(e.x+rnd(-12,12),TS+6,RPW-TS-6),clamp(e.y+rnd(-12,12),TS+6,RPH-TS-6)],false);twScale(m);m.hp=m.max=m.max*.55*zoneTune(R.floor).hp;e.hp=e.max=e.max*.55;m.dmg=e.dmg}
  if(twHas('gold'))for(const e of fresh)e.spd*=1.15;
  if(f.wave===1)tc.started=1}
 // the tower gets a little harder on every floor, on top of the deeper dungeon stats
 const twHpK=t=>TW_SC.hp0*Math.pow(TW_SC.hp,t-1),twDmK=t=>TW_SC.dm0*Math.pow(TW_SC.dm,t-1);
-function twScale(e){const h=twHpK(RUN.tc.t),d=twDmK(RUN.tc.t);e.hp*=h;e.max*=h;e.dmg*=d;if(e.shield)e.shield*=h;return e}
-const twDmg=k=>k*16*dmM(RUN.floor)*HARD*twDmK(RUN.tc.t);
+function twScale(e){const S2=TW_SEASONS[twS()],h=twHpK(RUN.tc.t)*S2.hp,d=twDmK(RUN.tc.t)*S2.dm;e.hp*=h;e.max*=h;e.dmg*=d;if(e.shield)e.shield*=h;if(S2.pay)e.pay=S2.pay;return e}
+const twDmg=k=>k*16*dmM(RUN.floor)*HARD*twDmK(RUN.tc.t)*TW_SEASONS[twS()].dm;
 // update(), every step
 function twTick(dt){const R=RUN,p=R.p,tc=R.tc;if(!ST)return;if(ST.uniq.size)twGearTick(dt);if(!tc||R.over)return;const f=R.twf,rm=R.room;if(!f||rm.type!=='tower')return;f.t+=dt;
  twTgTick(dt);twPowTick(dt);
@@ -8781,7 +8783,7 @@ function twTick(dt){const R=RUN,p=R.p,tc=R.tc;if(!ST)return;if(ST.uniq.size)twGe
  if(!f.done){
   // a climb that starts higher up picks its free powers before the first fight
   if(f.hold>0){if(tc.free>0&&tc.offer){if(!paused&&fading<=0&&$('modal').classList.contains('hide'))twOfferMenu();return}f.hold-=dt;if(f.hold<=0){f.hold=0;twCardOff();twWave()}return}
-  if(tc.kind==='fight'){f.time+=dt;twRuleTick(dt);if(!R.ents.some(e=>!e.prop&&!e.zo&&e.hp>0)&&!f.later.some(q=>q.foe)){if(f.wave<f.waves)twWave();else roomCleared()}}
+  if(tc.kind==='fight'){f.time+=dt;twRuleTick(dt);if(tc.s===2)twRule2Tick(dt);if(!R.ents.some(e=>!e.prop&&!e.zo&&e.hp>0)&&!f.later.some(q=>q.foe)&&!(f.keys&&f.keys.length)){if(f.wave<f.waves)twWave();else roomCleared()}}
   else if(tc.kind==='guard'){const g=R.ents.find(e=>e.twg&&e.hp>0&&!e.dead);if(g)twGuardTick(g,dt);else roomCleared()}}
  else{
   // the way home: a marked spot by the wall
@@ -8793,13 +8795,13 @@ function twTick(dt){const R=RUN,p=R.p,tc=R.tc;if(!ST)return;if(ST.uniq.size)twGe
 function twFree3(rm,list){const ok=([x,y])=>{for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(rm.tiles[(y+j)*RW+x+i])return false;return true},p=RUN.p,far=list.filter(ok),q=far.find(([x,y])=>Math.hypot((x+.5)*TS-p.x,(y+.5)*TS-p.y)>64)||far[0]||list[0];return{x:(q[0]+.5)*TS,y:(q[1]+.5)*TS}}
 function twExits(rm){const R=RUN,up=R.p.y>=RPH/2,a=[[9,2],[6,2],[12,2],[9,4]],b=[[9,10],[6,10],[12,10],[9,8]];rm.stairs=Object.assign(twFree3(rm,up?a.concat(b):b.concat(a)),{hold:!!(R.tc.offer||R.tc.up)});rm.twHome=Object.assign(twFree3(rm,[[3,6],[3,3],[3,9],[5,6]]),{away:0})}
 // the floor is won (called from roomCleared)
-function twCleared(rm){const R=RUN,tc=R.tc,f=R.twf,t=tc.t,H=hero(),w=twHero(H),x=RPW/2,y=RPH/2;if(!f||f.done)return;f.done=true;f.tg=[];f.later=[];twCardOff();
- R.eb=[];R.ezones=[];R.pw=[];rm.locked=false;sfx('lvl');twExits(rm);
+function twCleared(rm){const R=RUN,tc=R.tc,f=R.twf,t=tc.t,H=hero(),w=twTrack(H),x=RPW/2,y=RPH/2;if(!f||f.done)return;f.done=true;f.tg=[];f.later=[];twCardOff();
+ R.eb=[];R.ezones=[];R.pw=[];rm.locked=false;sfx('lvl');twExits(rm);f.keys=null;f.spot=null;f.lime=null;f.decoy=null;f.fire=null;f.drum=false;twStage0(f);
  const fresh=t>tc.cp0,pos=(t-1)%10+1;
- w.best=Math.max(w.best,t);campS().floors+=1;campTrips(1,R.floor);bountyProg('floors');weeklyProg('floors');
+ w.best=Math.max(w.best,t);twFeatFloor();campS().floors+=1;campTrips(1,R.floor);bountyProg('floors');weeklyProg('floors');
  if(tc.kind==='fight'){const harsh=tc.rules.some(k=>TW_RULES[k].harsh),won=twHas('clock')&&f.time<60;
   if(harsh||won){const g=25*rwM(R.floor)*torRw(0)*ST.goldM*(fresh?1:.4);dropGold(x,y,g,10);R.texts.push({x:p0().x,y:p0().y-40,s:won?'Beat the clock!':'Harsh floor bonus',t:0,col:'#ffd040'})}
-  if(fresh&&(won||harsh&&!twHas('clock')&&Math.random()<.5)&&!rm.chest)twChest(rm);
+  if(fresh&&(won||harsh&&!twHas('clock')&&Math.random()<(tc.s===2?.75:.5))&&!rm.chest)twChest(rm);
   if(twPow('luggage')&&!rm.chest)twChest(rm)}
  if(tc.kind==='guard')twGuardWon(rm,fresh);
  else{banner('Floor '+t+' cleared','',1.1)}
@@ -8811,17 +8813,17 @@ function twChest(rm){const top=rm.stairs&&rm.stairs.y<RPH/2,y=top?4:8;rm.chest=O
 function twNext(){const R=RUN,tc=R.tc,go=()=>{paused=false;tc.t++;R.floor=twDepth(tc.base,tc.t);fade(()=>{R.descending=false;loadFloor()})};
  if(tc.kind!=='guard'){go();return}
  paused=true;modal('Floor '+tc.t+' conquered','Checkpoint! Your next climb can start at floor '+(tc.t+1)+'. Keep climbing, or go home with your loot.',[['Keep climbing',go],['Return to camp',()=>{paused=false;endRun('recall')},'alt']]);collectAll();const l=lootList();if(l)$('mB').appendChild(l);$('mB').scrollTop=0}
-function twLeaveMenu(){paused=true;const cp=hero().tw?hero().tw.cp:0;modal('Leave the tower?','You keep everything you picked up. The climb ends: your powers fade, and the next one starts at floor '+(cp+1)+' or lower.',[['Leave',()=>{paused=false;endRun('recall')}],['Stay',()=>{paused=false},'alt']])}
+function twLeaveMenu(){paused=true;const cp=twTrack().cp;modal('Leave the tower?','You keep everything you picked up. The climb ends: your powers fade, and the next one starts at floor '+(cp+1)+' or lower.',[['Leave',()=>{paused=false;endRun('recall')}],['Stay',()=>{paused=false},'alt']])}
 // the text of the end screen
-function twEndText(why,lost){const t=RUN.tc.t,w=twHero(),how=why==='dead'?'You fell on tower floor '+t+'. You kept your loot but dropped '+fmt(lost)+' gold.':why==='flee'?'You fled from tower floor '+t+'. You kept your loot but dropped '+fmt(lost)+' gold.':'You left the tower at floor '+t+' with everything.';
+function twEndText(why,lost){const t=RUN.tc.t,w=twTrack(),how=why==='dead'?'You fell on tower floor '+t+'. You kept your loot but dropped '+fmt(lost)+' gold.':why==='flee'?'You fled from tower floor '+t+'. You kept your loot but dropped '+fmt(lost)+' gold.':'You left the tower at floor '+t+' with everything.';
  return how+' Best floor: '+w.best+'. Next climb can start at floor '+(w.cp+1)+' or lower.'}
 /* ---------- saving the climb with the run ---------- */
 // how far the fight is (wave, monsters left, seconds) goes with it, or closing the page would bring back monsters and time
 function twLeft(tc){const R=RUN,f=R.twf;if(tc.kind!=='fight'||!f)return null;if(f.done||!f.wave)return tc.re||null;const n=R.ents.filter(e=>!e.prop&&!e.zo&&!e.ghost&&e.hp>0&&!e.dead).length;return{w:f.wave,n:Math.max(1,tc.rules.includes('pairs')?Math.ceil(n/2):n),t:Math.round(f.time)}}
 const twPack=tc=>Object.assign({},tc,{re:twLeft(tc),offer:tc.offer&&tc.offer.slice(),pw:tc.pw.slice(),hist:tc.hist.slice(),rules:tc.rules.slice()});
 function twResume(x){const R=RUN,d=x.tc&&typeof x.tc==='object'?x.tc:{},ids=(a,T)=>Array.isArray(a)?a.filter(k=>Object.hasOwn(T,k)):[];
- const tc=R.tc=twClimb({t:twInt(d.t,1,99999)||1,base:twInt(d.base,1,9999)||31,from:twInt(d.from,1,99999)||1,cp0:twInt(d.cp0,0,99999),free:twInt(d.free,0,3)});
- Object.assign(tc,{seed:twInt(d.seed,1,1e6),kind:['fight','puzzle','trap','guard'].includes(d.kind)?d.kind:'fight',goal:GOALS[d.goal]?d.goal:'',rules:ids(d.rules,TW_RULES),hist:ids(d.hist,TW_RULES),pw:[...new Set(ids(d.pw,TW_POW))],offer:Array.isArray(d.offer)?ids(d.offer,TW_POW):null,egg:d.egg?1:0,recent:ids(d.recent,GOALS),lt:TW_TRAPS.includes(d.lt)?d.lt:'',up:d.up?1:0,re:d.re&&typeof d.re==='object'?{w:twInt(d.re.w,1,9),n:twInt(d.re.n,1,40),t:twInt(d.re.t,0,9999)}:null});
+ const tc=R.tc=twClimb({s:d.s===2?2:1,t:twInt(d.t,1,99999)||1,base:twInt(d.base,1,9999)||31,from:twInt(d.from,1,99999)||1,cp0:twInt(d.cp0,0,99999),free:twInt(d.free,0,3)});
+ Object.assign(tc,{drank:d.drank?1:0,harsh:twInt(d.harsh,0,999),seed:twInt(d.seed,1,1e6),kind:['fight','puzzle','trap','guard'].includes(d.kind)?d.kind:'fight',goal:GOALS[d.goal]?d.goal:'',rules:ids(d.rules,TW_RULES),hist:ids(d.hist,TW_RULES),pw:[...new Set(ids(d.pw,TW_POW))],offer:Array.isArray(d.offer)?ids(d.offer,TW_POW):null,egg:d.egg?1:0,recent:ids(d.recent,GOALS),lt:TW_TRAPS.includes(d.lt)||TW_TRAPS2.includes(d.lt)?d.lt:'',up:d.up?1:0,re:d.re&&typeof d.re==='object'?{w:twInt(d.re.w,1,9),n:twInt(d.re.n,1,40),t:twInt(d.re.t,0,9999)}:null});
  if(!tc.goal&&(tc.kind==='puzzle'||tc.kind==='trap'))tc.kind='fight';R.floor=twDepth(tc.base,tc.t);twMods();
  const rm=R.map.rooms[0];rm.type='tower';rm.doors={};if(tc.goal&&!rm.cleared){rm.goal=tc.goal;if(PZ_KINDS.includes(tc.goal)&&!pzOk(rm.pz,tc.goal))pzPut(rm,tc.goal,R.floor)}
  ST=calcStats();R.p.hp=Math.min(R.p.hp,ST.maxHp)}
@@ -8858,13 +8860,13 @@ function twInside(q,x,y,pad=0){const dx=x-q.x,dy=y-q.y;switch(q.k){
 // guardians 40% (8% more on every later lap), falling anvils, lightning and the like 30%.
 const twCap=(d,rule)=>Math.min(d,(rule?.3:.4+.08*twLap(RUN.tc.t))*ST.maxHp/((1-clamp(ST.arm/(ST.arm+40*dmM(RUN.floor)),0,.75))*(1-ST.dr)));
 function twHit(q){const p=RUN.p;if(!q.dmg||p.dashT>0||!twInside(q,p.x,p.y,p.r-2))return false;hurtP(ground(twCap(q.dmg,RUN.tc.kind!=='guard')),null,q.src);return true}
-function twTgTick(dt){const R=RUN,f=R.twf,a=f.tg;for(let i=0;i<a.length;i++){const q=a[i];
+function twTgTick(dt){const R=RUN,f=R.twf,a=f.tg;for(let i=0;i<a.length&&f.tg===a;i++){const q=a[i];
   if(q.t>0){q.t-=dt;if(q.t<=0){q.flash=.22;if(q.k!=='wave'){twHit(q);if(R.over)return;if(q.fn)q.fn(q)}else if(q.fn)q.fn(q)}}
   else if(q.k==='wave'){q.r+=q.v*dt;if(!q.done&&twHit(q))q.done=1;if(R.over)return;if(q.r>q.max)q.flash=0}else q.flash-=dt}
  f.tg=f.tg.filter(q=>q.t>0||(q.k==='wave'?q.r<=q.max:q.flash>0))}
 // for the test players: how dangerous it will be at (x,y) in t seconds
 function twDanger(x,y,t){const R=RUN;if(!R||!R.tc||!R.twf)return 0;let n=0;for(const q of R.twf.tg){if(q.k==='wave'){const t2=t-Math.max(0,q.t);if(t2>=0){const r=q.r;q.r=r+q.v*t2;if(twInside(q,x,y,6))n++;q.r=r}}else if(q.t>0&&q.t<t+.45&&twInside(q,x,y,6))n++}
- const g=R.gs;if(g&&!g.done&&g.k==='tw_saws')for(const s of g.saws){const[sx,sy]=twSawAt(s,g.t+t);if(Math.hypot(sx-x,sy-y)<18)n++}
+ const g=R.gs;if(g&&!g.done&&g.hubs||g&&!g.done&&g.rows)n+=twTrapDanger(g,x,y,t);if(g&&!g.done&&g.k==='tw_saws')for(const s of g.saws){const[sx,sy]=twSawAt(s,g.t+t);if(Math.hypot(sx-x,sy-y)<18)n++}
  if(g&&!g.done&&g.k==='tw_arrows')for(const q of g.lanes)if(q.t>0&&q.t<t+.45&&Math.abs((q.col?x:y)-q.at)<13)n++;return n}
 /* ---------- the three trap floors: built like the goal rooms, so banners, progress bar and rewards come with them ---------- */
 Object.assign(GOALS,{tw_saws:{n:'The sawmill',d:'Grab the 3 crystals. Mind the blades',col:'#ff9a5a',tw:1,pz:1},tw_fall:{n:'Bad floor',d:'Light 4 lanterns. It cracks where you stand',col:'#ffd060',tw:1,pz:1},tw_arrows:{n:'Arrow gallery',d:'Ring the bells. Red lanes are about to shoot',col:'#ff6a5a',tw:1,pz:1}});
@@ -8922,10 +8924,10 @@ const TW_GUARDS={
  goose:{n:'Sir Honksalot, Goose Knight',short:'Goose',col:'#f4f0e0',r:13,hp:1400,intro:'HONK. (He says: face me, crumb thief.)',p2:'HONK HONK. (He is very upset.)',bye:'honk... (He yields. He would also like bread.)',moves:['charge','feathers','eggs','honk']},
  lord:{n:'The Landlord',short:'Landlord',col:'#8ee060',r:14,hp:1900,intro:'Rent is due. All of it. Including the ghost deposit.',p2:'Renovations!',bye:'Keep the deposit... it was never real.',moves:['coins','evict','rent','bailiffs'],more:['boards']}};
 const TW_ORDER=Object.keys(TW_GUARDS),TW_TEMPO=1.3;
-const twGid=t=>TW_ORDER[(Math.max(1,Math.floor(t/10))-1)%TW_ORDER.length],twLap=t=>Math.floor((Math.max(1,t)-1)/50);
-const twGuardName=t=>(twLap(t)?'Returning ':'')+TW_GUARDS[twGid(t)].n;
-function twGuardSpawn(t){const R=RUN,g=twGid(t),G=TW_GUARDS[g],f=R.floor,lap=twLap(t),hp=G.hp*hpM(f)*(1+f*.07)*curseM(R)*TW_SC.hp0*1.4,name=twGuardName(t);
- const e={type:'twg_'+g,twg:g,d:{n:name,ai:'none',col:G.col,xp:15,gold:3,spd:24},boss:true,elite:false,x:RPW/2,y:TS*5.4,r:G.r,hp,max:hp,spd:24,dmg:14*dmM(f)*curseM(R)*TW_SC.dm0,t:0,st:0,cd:2.6,spawn:1.4,hitT:0,slow:0,frz:0,stun:0,weak:0,mark:0,face:Math.PI/2,phase:1,aff:null,lap,last:'',act:0,move:''};
+const twGid=(t,s=twS())=>twOrder(s)[(Math.max(1,Math.floor(t/10))-1)%5],twLap=t=>Math.floor((Math.max(1,t)-1)/50);
+const twGuardName=(t,s=twS())=>(twLap(t)?'Returning ':'')+TW_GUARDS[twGid(t,s)].n;
+function twGuardSpawn(t){const R=RUN,g=twGid(t),G=TW_GUARDS[g],f=R.floor,lap=twLap(t),SE=TW_SEASONS[twS()],hp=G.hp*hpM(f)*(1+f*.07)*curseM(R)*TW_SC.hp0*1.4*TW_TK.hp*SE.hp,name=twGuardName(t);
+ const e={type:'twg_'+g,twg:g,d:{n:name,ai:'none',col:G.col,xp:15,gold:3,spd:24},boss:true,elite:false,x:RPW/2,y:TS*5.4,r:G.r,hp,max:hp,spd:24,dmg:14*dmM(f)*curseM(R)*TW_SC.dm0*SE.dm*(G.dm||1),tk:{open:0,since:0,lock:1.5,n:0,say:0,dry:0},floorHp:hp*.3,t:0,st:0,cd:2.6,spawn:1.4,hitT:0,slow:0,frz:0,stun:0,weak:0,mark:0,face:Math.PI/2,phase:1,aff:null,lap,last:'',act:0,move:''};
  R.ents.push(e);R.boss=e;banner(name,'"'+G.intro+'"',2.6);sfx('warn');return e}
 function twAdds(n,champ){const R=RUN,pool=enemyPool(Math.max(R.floor,6));for(let i=0;i<n;i++){if(R.ents.filter(e=>!e.prop&&!e.twg).length>=9)break;const e=spawnEnemy(choice(pool),null,false,champ&&i===0);twScale(e);e.hp=e.max=e.max*.6;e.tw=e.noLoot=1}}
 const twShoot=(e,a,sp,dmg,kind,col,r=3,y=8)=>RUN.eb.push({x:e.x+Math.cos(a)*e.r,y:e.y-y+Math.sin(a)*e.r,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg:twCap(dmg),life:4,r,col,kind,src:e.d.n,tw:kind});
@@ -8936,36 +8938,41 @@ function twPool(x,y,kind,dur){const tx=Math.floor(x/TS),ty=Math.floor(y/TS);for(
 const TW_MOVES={
  slam(e){const d=e.dmg,go=()=>{const p=RUN.p;twCirc(p.x,p.y,30,.9,d,'#e8b04a',e.d.n).fx='slam'};go();if(e.phase===2){twLater(.55,go);twLater(1.1,go)}return 2.6},
  knock(e){const p=RUN.p,a=Math.atan2(p.y-e.y,p.x-e.x);for(const o of e.phase===2?[-.5,0,.5]:[0])twLine(e.x,e.y,a+o,330,12,.9,e.dmg*1.1,'#e8b04a',e.d.n).fx='knock';return 2.4},
- rope(e){const p=RUN.p,a=Math.atan2(p.y-e.y,p.x-e.x)+rnd(-1.4,1.4);twRing(e.x,e.y,36,92,{a,half:e.phase===2?.45:.62},1.35,e.dmg,'#ff5a5a',e.d.n).fx='rope';return 2.8},
+ rope(e){const p=RUN.p,a=Math.atan2(p.y-e.y,p.x-e.x)+rnd(-1.4,1.4),q=twRing(e.x,e.y,36,92,{a,half:e.phase===2?.45:.62},1.35,e.dmg,'#ff5a5a',e.d.n);q.fx='rope';q.fn=z=>{if(Math.hypot(RUN.p.x-z.x,RUN.p.y-z.y)<36)twOpenG(e,true,'My own rope!')};return 2.8},
  queue(e){RUN.texts.push({x:e.x,y:e.y-34,s:'Next, please!',t:0,col:'#ffe07a'});twAdds(e.phase===2?4:3);return 3},
  shelves(e){const p=RUN.p,d=e.dmg,rows=[p.y,p.y<RPH/2?p.y+58:p.y-58,p.y<RPH/2?p.y+112:p.y-112];for(const y of rows)if(y>TS&&y<RPH-TS)twLine(TS,y,0,RPW-TS*2,11,1.15,d,'#c890e8',e.d.n).fx='books';if(e.phase===2)twLater(.7,()=>{const x=RUN.p.x;for(const dx of[0,70,-70])if(x+dx>TS&&x+dx<RPW-TS)twLine(x+dx,TS,Math.PI/2,RPH-TS*2,11,1.05,d,'#c890e8',e.d.n).fx='books'});return 3},
  pages(e){const go=off=>{const p=RUN.p,gap=Math.atan2(p.y-e.y,p.x-e.x)+rnd(-1,1);for(let i=0;i<16;i++){const a=i*TAU/16+off;if(twAng(a,gap)>.45)twShoot(e,a,78,e.dmg*.7,'page','#f4ecd8')}};go(0);if(e.phase===2)twLater(.6,()=>go(.2));return 2.6},
- stamp(e){const p=RUN.p,q=twCirc(p.x,p.y,36,1.1,e.dmg*1.2,'#c43a8a',e.d.n);q.fx='stamp';q.fn=z=>twPool(z.x,z.y,'sludge',4);return 2.4},
+ stamp(e){const p=RUN.p,q=twCirc(p.x,p.y,36,1.1,e.dmg*1.2,'#c43a8a',e.d.n);q.fx='stamp';q.fn=z=>{twPool(z.x,z.y,'sludge',4);if(Math.hypot(z.x-e.x,z.y-e.y)<z.r+4)twOpenG(e,true,'OW! My own foot!')};return 2.4},
  shush(e){const p=RUN.p,a=Math.atan2(p.y-e.y,p.x-e.x);twCone(e.x,e.y,a,.55,135,1,e.dmg,'#c890e8',e.d.n).fx='shush';RUN.texts.push({x:e.x,y:e.y-34,s:'SHHH!',t:0,col:'#e8d8ff'});if(e.phase===2)twLater(.6,()=>{const p=RUN.p;twCone(e.x,e.y,Math.atan2(p.y-e.y,p.x-e.x),.55,135,.8,e.dmg,'#c890e8',e.d.n)});return 2.6},
- cleaver(e){const go=w=>{const p=RUN.p;twCone(e.x,e.y,Math.atan2(p.y-e.y,p.x-e.x),.8,80,w,e.dmg*1.2,'#ff7a4a',e.d.n).fx='cleaver'};go(.8);if(e.phase===2)twLater(.95,()=>go(.6));return 2.2},
+ cleaver(e){const go=w=>{const p=RUN.p,q=twCone(e.x,e.y,Math.atan2(p.y-e.y,p.x-e.x),.8,80,w,e.dmg*1.2,'#ff7a4a',e.d.n);q.fx='cleaver';q.fn=()=>{if(RUN.time-(RUN.twf.rollAt??-9)<.4&&Math.hypot(RUN.p.x-e.x,RUN.p.y-e.y)<62)twOpenG(e,true,'Whoa, dizzy!')}};go(.8);if(e.phase===2)twLater(.95,()=>go(.6));return 2.2},
  soup(e){const p=RUN.p,hot=e.phase===2;for(let i=0;i<(hot?4:3);i++){const q=twCirc(twRx(p.x+(i?rnd(-72,72):0)),twRy(p.y+(i?rnd(-52,52):0)),23,1.05+i*.12,e.dmg,hot?'#ff7a1a':'#8fd03a',e.d.n);q.fx='soup';q.fn=z=>twPool(z.x,z.y,hot?'fire':'sludge',4)}return 2.8},
  pans(e){const p=RUN.p,a=Math.atan2(p.y-e.y,p.x-e.x);for(const o of e.phase===2?[-.9,-.45,0,.45,.9]:[-.48,0,.48])twLine(e.x,e.y,a+o,320,9,1,e.dmg,'#ff9a5a',e.d.n).fx='pan';return 2.5},
  order(e){RUN.texts.push({x:e.x,y:e.y-34,s:'Order up!',t:0,col:'#ffe07a'});twAdds(e.phase===2?5:4);return 3.2},
- charge(e){const p=RUN.p,a=Math.atan2(p.y-e.y,p.x-e.x);let len=40;while(len<270){const x=e.x+Math.cos(a)*(len+14),y=e.y+Math.sin(a)*(len+14);if(x<TS*1.4||y<TS*1.4||x>RPW-TS*1.4||y>RPH-TS*1.4)break;len+=8}const q=twLine(e.x,e.y,a,len,15,.9,e.dmg*1.25,'#f4f0e0',e.d.n);q.fx='charge';e.act=1.1;q.fn=z=>{if(e.hp<=0)return;e.x=twRx(z.x+Math.cos(z.a)*z.len);e.y=twRy(z.y+Math.sin(z.a)*z.len);burst(e.x,e.y,'#f4f0e0',14,90);noise(.2,300,.12,1);RUN.shake=Math.max(RUN.shake,.3)};if(e.phase===2&&!e.again){e.again=1;twLater(1.25,()=>{TW_MOVES.charge(e);e.again=0})}return e.phase===2?3.2:2.4},
+ charge(e){const p=RUN.p,a=Math.atan2(p.y-e.y,p.x-e.x);let len=6;let bonk=0;const T=RUN.room.tiles;while(len<270){const x=e.x+Math.cos(a)*(len+14),y=e.y+Math.sin(a)*(len+14);if(x<TS*1.4||y<TS*1.4||x>RPW-TS*1.4||y>RPH-TS*1.4)break;if([-7,0,7].some(o=>T[Math.floor((y+Math.cos(a)*o)/TS)*RW+Math.floor((x-Math.sin(a)*o)/TS)]>0)){bonk=1;break}len+=8}const q=twLine(e.x,e.y,a,len,15,.9,e.dmg*1.25,'#f4f0e0',e.d.n);q.fx='charge';e.act=1.1;q.fn=z=>{if(e.hp<=0)return;e.x=twRx(z.x+Math.cos(z.a)*z.len);e.y=twRy(z.y+Math.sin(z.a)*z.len);burst(e.x,e.y,'#f4f0e0',14,90);noise(.2,300,.12,1);RUN.shake=Math.max(RUN.shake,.3);if(bonk)twOpenG(e,true,'Beak stuck!')};if(e.phase===2&&!e.again){e.again=1;twLater(1.25,()=>{if(e.tk.open>0||e.hp<=0)return;TW_MOVES.charge(e);e.again=0})}return e.phase===2?3.2:2.4},
  feathers(e){const go=off=>{const p=RUN.p,a=Math.atan2(p.y-e.y,p.x-e.x)+off;for(let i=-3;i<=3;i++)twShoot(e,a+i*.19,125,e.dmg*.7,'feather','#ffffff')};twLine(e.x,e.y,Math.atan2(RUN.p.y-e.y,RUN.p.x-e.x),60,3,.45,0,'#ffffff');twLater(.45,()=>go(0));twLater(.85,()=>go(.095));if(e.phase===2)twLater(1.25,()=>go(-.05));return 2.6},
  eggs(e){const p=RUN.p,n=e.phase===2?6:4;for(let i=0;i<n;i++){const a=i*TAU/(n-1)+e.t,q=twCirc(twRx(p.x+(i?Math.cos(a)*55:0)),twRy(p.y+(i?Math.sin(a)*48:0)),22,1.25+i*.06,e.dmg,'#ffd060',e.d.n);q.fx='egg'}return 2.7},
  honk(e){const go=()=>{const p=RUN.p,ga=Math.atan2(p.y-e.y,p.x-e.x)+rnd(-1.1,1.1);RUN.texts.push({x:e.x,y:e.y-34,s:'HONK!',t:0,col:'#ffffff'});twWaveRing(e.x,e.y,120,330,{a:ga,half:.5},.9,e.dmg,'#f4f0e0',e.d.n).fx='honk';noise(.3,700,.1,2)};go();if(e.phase===2)twLater(1.3,go);return 3.4},
- coins(e){const go=o=>{const p=RUN.p,a=Math.atan2(p.y-e.y,p.x-e.x)+o;for(let i=-4;i<=4;i++)twShoot(e,a+i*.17,108,e.dmg*.7,'coin','#ffd040')};twLine(e.x,e.y,Math.atan2(RUN.p.y-e.y,RUN.p.x-e.x),60,3,.45,0,'#ffd040');twLater(.45,()=>go(0));twLater(.95,()=>go(.085));if(e.phase===2)twLater(1.45,()=>go(-.04));return 2.6},
+ coins(e){e.win=1.7;const go=o=>{const p=RUN.p,a=Math.atan2(p.y-e.y,p.x-e.x)+o;for(let i=-4;i<=4;i++)twShoot(e,a+i*.17,108,e.dmg*.7,'coin','#ffd040')};twLine(e.x,e.y,Math.atan2(RUN.p.y-e.y,RUN.p.x-e.x),60,3,.45,0,'#ffd040');twLater(.45,()=>go(0));twLater(.95,()=>go(.085));if(e.phase===2)twLater(1.45,()=>go(-.04));return 2.6},
  evict(e){const p=RUN.p;let x=p.x,y=p.y;for(let k=0;k<30;k++){const a=rnd(0,TAU),d=rnd(48,84);x=p.x+Math.cos(a)*d;y=p.y+Math.sin(a)*d;if(x>TS*2.6&&y>TS*2.6&&x<RPW-TS*2.6&&y<RPH-TS*2.6)break}const q=twRing(twRx(x),twRy(y),31,460,null,1.75,e.dmg*1.5,'#ff3a3a',e.d.n);q.fx='evict';RUN.texts.push({x:e.x,y:e.y-34,s:'EVICTION NOTICE',t:0,col:'#ff6a5a'});return 3.4},
  rent(e){const go=()=>{const p=RUN.p;twWaveRing(e.x,e.y,102,330,{a:Math.atan2(p.y-e.y,p.x-e.x)+rnd(-1.3,1.3),half:.55},.9,e.dmg,'#8ee060',e.d.n).fx='rent'};go();twLater(.9,go);if(e.phase===2)twLater(1.8,go);return 3.3},
  bailiffs(e){RUN.texts.push({x:e.x,y:e.y-34,s:'Bailiffs!',t:0,col:'#ffe07a'});twAdds(3,true);return 3.4},
  boards(e){const ox=rint(0,1),go=(odd,w)=>{for(let j=0;j<4;j++)for(let i=0;i<6;i++)if((i+j+ox)%2===odd){const x=TS+i*46+23,y=TS+j*44+22;twRect(x,y,45,43,w,e.dmg,'#c8a06a',e.d.n).fx='boards'}};go(0,1.3);twLater(1.45,()=>go(1,1.1));return 3.9}};
 function twGuardTick(e,dt){const R=RUN,p=R.p,G=TW_GUARDS[e.twg];if(e.spawn>0||e.hp<=0)return;
- if(e.phase===1&&e.hp<e.max*.5){e.phase=2;e.cd=2;e.last='';banner(G.n,'"'+G.p2+'"',1.9);sfx('boom');R.shake=Math.max(R.shake,.5);R.eb=[];burst(e.x,e.y-14,G.col,30,130)}
+ const K=e.tk;if(R.twf.gf)R.twf.gf.t+=dt;
+ if(e.phase===1&&e.hp<e.max*.5){e.phase=2;e.floorHp=0;e.cd=2;e.last='';K.owe=Math.max(0,K.open);K.open=0;twStage0(R.twf);R.twf.later=R.twf.later.filter(q=>q.foe);banner(G.n,'"'+G.p2+'"',1.9);sfx('boom');R.shake=Math.max(R.shake,.5);R.eb=[];burst(e.x,e.y-14,G.col,30,130)}
+ if(K.lock>0)K.lock-=dt;
+ if(K.open>0){K.open-=dt;if(K.open<=0){K.open=0;K.lock=TW_TK.lock;e.cd=Math.max(e.cd,1)}return}
+ twTrickTick(e,dt);if(K.open>0)return;
+ if((K.since+=dt)>TW_TK.natural){twOpenG(e,false);if(++K.dry===2)K.did=K.dry=0;return}
  if(e.frz>0||e.stun>0)return;if(e.act>0)e.act-=dt;
  const d=Math.hypot(p.x-e.x,p.y-e.y);e.face=Math.atan2(p.y-e.y,p.x-e.x);
  if(e.act<=0&&d>64)moveCirc(e,Math.cos(e.face)*e.spd*(e.slow>0?.6:1)*(e.phase===2?1.3:1)*dt,Math.sin(e.face)*e.spd*(e.slow>0?.6:1)*(e.phase===2?1.3:1)*dt,'e');
  e.cd-=dt*(TW_TEMPO*(e.phase===2?1.15:1)*(e.lap?1.2:1)-1);if(e.cd>0)return;/* the foe loop has already taken dt off */
- const moves=e.phase===2&&G.more?G.moves.concat(G.more):G.moves,pool=moves.filter(m=>m!==e.last&&!((m==='queue'||m==='order'||m==='bailiffs')&&R.ents.filter(o=>o.tw&&o.hp>0).length>=4)),m=e.phase===2&&G.more&&!e.didMore?G.more[0]:choice(pool);if(G.more&&m===G.more[0])e.didMore=1;
+ const moves=e.phase===2&&G.more?G.moves.concat(G.more):G.moves,pool=moves.filter(m=>m!==e.last&&!((m==='queue'||m==='order'||m==='bailiffs'||m==='extras')&&R.ents.filter(o=>o.tw&&o.hp>0).length>=4)),m=e.phase===2&&G.more&&!e.didMore?G.more[0]:K.n>=2?G.tm:choice(pool);if(G.more&&m===G.more[0])e.didMore=1;K.n=m===G.tm?0:K.n+1;
  e.last=e.move=m;e.act=Math.max(e.act,.9);e.cd=TW_MOVES[m](e);
  // back for another lap: every move gets an encore
- if(e.lap&&!['queue','order','bailiffs','evict','boards','charge'].includes(m)){twLater(1.1,()=>{if(e.hp>0)TW_MOVES[m](e)});e.cd+=.8}}
-function twGuardWon(rm,fresh){const R=RUN,tc=R.tc,t=tc.t,g=twGid(t),w=twHero(),A=twAcct(),first=!A.g[g];A.g[g]=(A.g[g]||0)+1;w.cp=Math.max(w.cp,t);R.boss=null;R.eb=[];R.ezones=[];R.pw=[];
+ if(e.lap&&!['queue','order','bailiffs','evict','boards','charge','golden','spin','lunge','twin','bignote','lights','extras','mark'].includes(m)){twLater(1.1,()=>{if(e.hp>0&&!(e.tk.open>0))TW_MOVES[m](e)});e.cd+=.8}}
+function twGuardWon(rm,fresh){const R=RUN,tc=R.tc,t=tc.t,g=twGid(t),w=twTrack(),A=twAcct(),first=!A.g[g],two=twS2Open();twFeatGuard(g);twStage0(R.twf);A.g[g]=(A.g[g]||0)+1;if(!two&&twS2Open()){twHero().sel=2;toast('Season 2 is open at the tower entrance!','#ffd040')}w.cp=Math.max(w.cp,t);R.boss=null;R.eb=[];R.ezones=[];R.pw=[];
  for(const e of R.ents)if(!e.prop){if(e.hp>0){burst(e.x,e.y-e.r,'#b8b0c0',8,70);e.hp=0}e.dead=true}R.ents=R.ents.filter(e=>!e.dead);
  banner(twGuardName(t),'"'+TW_GUARDS[g].bye+'"',3.6);fanfare();
  if(first||Math.random()<(fresh?.35:.1))twDropGear(RPW/2,RPH/2);
@@ -8979,10 +8986,12 @@ const twLook=k=>!!(S&&S.tw&&S.tw.look&&S.tw.look[k]);
 /* ---------- titles: shown with the hero like every other ---------- */
 {const k=id=>S&&S.tw&&S.tw.g&&S.tw.g[id]>0;ACH.push(['tw10','Bouncer','Beat the Doorman in the Endless Tower',5,()=>k('door')],['tw20','Well Read','Beat Madame Overdue',8,()=>k('clock')],['tw30','Head Chef','Beat Chef Gorgonzola',10,()=>k('chef')],['tw40','Goose Whisperer','Beat Sir Honksalot',12,()=>k('goose')],['tw50','Rent Free','Beat the Landlord',20,()=>k('lord')])}
 /* ---------- powers ---------- */
-function twRollOffer(){const tc=RUN.tc;return shuf(Object.keys(TW_POW).filter(k=>!tc.pw.includes(k)&&!(k==='egg'&&tc.egg))).slice(0,3)}
+function twRollOffer(){const tc=RUN.tc,ok=k=>!tc.pw.includes(k)&&!(k==='egg'&&tc.egg),one=shuf(Object.keys(TW_POW).filter(k=>!TW_P2[k]&&ok(k)));if(tc.s!==2)return one.slice(0,3);
+ // the theatre offers two of its own powers and one of the old ones
+ const two=shuf(Object.keys(TW_P2).filter(ok)),a=two.slice(0,2).concat(one.slice(0,1),two.slice(2),one.slice(1)).slice(0,3);return shuf(a)}
 function twGain(k){const R=RUN,tc=R.tc,p=R.p,old=ST.maxHp;if(k&&!tc.pw.includes(k))tc.pw.push(k);ST=calcStats();if(ST.maxHp!==old)p.hp=clamp(p.hp/old*ST.maxHp,1,ST.maxHp);if(k==='intern'&&!R.allies.some(a=>a.tw))twIntern();updHudStatic()}
 function twOfferMenu(){const R=RUN,tc=R.tc;if(!tc||!tc.offer)return;paused=true;const free=tc.free>0,L0=tc.offer.filter(k=>TW_POW[k]&&!tc.pw.includes(k)),done=k=>{tc.offer=null;twGain(k);if(tc.free>0&&--tc.free>0)tc.offer=twRollOffer();paused=false;sfx('lvl');if(R.twf)R.twf.off=0;runSnap()};
- const btns=L0.map(k=>[TW_POW[k][0]+': '+TW_POW[k][1],()=>{toast(TW_POW[k][0],TW_POW[k][2]);done(k)},'bl']);if(!L0.length)btns.push(['A quiet breather: You know every tower power. Heal to full instead',()=>{R.p.hp=ST.maxHp;done(null)},'bl']);
+ const btns=L0.map(k=>[TW_POW[k][0]+': '+twPowText(k),()=>{toast(TW_POW[k][0],TW_POW[k][2]);done(k)},'bl']);if(!L0.length)btns.push(['A quiet breather: You know every tower power. Heal to full instead',()=>{R.p.hp=ST.maxHp;done(null)},'bl']);
  btns.push([L0.length?'Take none':'Continue',()=>done(null),'alt']);
  modal('Tower power',free?'You start higher up, so pick '+(tc.free>1?tc.free+' powers':'a power')+' first.':'It lasts until this climb ends.',btns);[...$('mBtns').children].forEach((b,i)=>{const c=TW_POW[L0[i]]&&TW_POW[L0[i]][2];if(c&&b.style){b.style.borderColor=c;const t=b.querySelector&&b.querySelector('b');if(t&&t.style)t.style.color=c}})}
 function twUpMenu(){const R=RUN,tc=R.tc,H=hero(),w=twHero(H),done=()=>{tc.up=0;paused=false;ST=calcStats();if(R.twf)R.twf.off=0;runSnap()};if(twPending(H)<1){tc.up=0;return}paused=true;
@@ -8992,7 +9001,7 @@ function twUpMenu(){const R=RUN,tc=R.tc,H=hero(),w=twHero(H),done=()=>{tc.up=0;p
 function twHit1(e,m,opt){if(e.hp>0&&!e.dead&&e.spawn<=0)hurt(e,ST.power*m,false,Object.assign({tw:1,dot:1},opt))}
 function twAt(x,y,r,m,col){for(const e of inR(x,y,r))if(!e.prop)twHit1(e,m);RUN.fx.push({k:'boom',x,y,r,t:0,dur:.35,col});burst(x,y,col,10,90);noise(.12,300,.08,1)}
 function twShot(a,dmg,spr,life=.5){const p=RUN.p;RUN.pb.push({x:p.x,y:p.y-7,vx:Math.cos(a)*230,vy:Math.sin(a)*230,dmg,life,r:2,pierce:0,hit:new Set(),spr,skill:1})}
-function twPowTick(dt){const R=RUN,tc=R.tc,p=R.p,f=R.twf,a=f.acc;if(!tc.pw.length)return;const has=k=>tc.pw.includes(k),moving=Math.hypot(p.mx||0,p.my||0)>.2;
+function twPowTick(dt){const R=RUN,tc=R.tc,p=R.p,f=R.twf,a=f.acc;if(!tc.pw.length)return;twPow2Tick(dt);const has=k=>tc.pw.includes(k),moving=Math.hypot(p.mx||0,p.my||0)>.2;
  if(has('boots')&&moving){a.boots=(a.boots||0)+dt;if(a.boots>=TWN.bootsT){const L0=R.ents.filter(e=>!e.prop&&e.hp>0&&e.spawn<=0&&Math.hypot(e.x-p.x,e.y-p.y)<140).sort((u,v)=>Math.hypot(u.x-p.x,u.y-p.y)-Math.hypot(v.x-p.x,v.y-p.y)).slice(0,TWN.bootsN);if(L0.length){a.boots=0;for(const e of L0){R.fx.push({k:'bolt',x:p.x,y:p.y-8,x2:e.x,y2:e.y-e.r,t:0,dur:.25});twHit1(e,TWN.boots)}sfx('pick')}}}
  if(has('plant')){a.still=moving||p.dashT>0?0:(a.still||0)+dt;f.planted=a.still>=TWN.plantT}
  if(has('blades'))for(let i=0;i<TWN.blades;i++){const q=f.t*3.6+i*TAU/TWN.blades,x=p.x+Math.cos(q)*30,y=p.y-4+Math.sin(q)*24;for(const e of R.ents)if(!e.prop&&e.hp>0&&e.spawn<=0&&!((e.bladeT||0)>f.t)&&Math.hypot(e.x-x,e.y-y)<e.r+7){e.bladeT=f.t+.6;twHit1(e,TWN.blade)}}
@@ -9007,9 +9016,9 @@ function twPowTick(dt){const R=RUN,tc=R.tc,p=R.p,f=R.twf,a=f.acc;if(!tc.pw.lengt
  if(f.orbs){for(const o of f.orbs){o.t+=dt;const d=Math.hypot(p.x-o.x,p.y-o.y);if(d<44&&p.hp<ST.maxHp){o.x+=(p.x-o.x)/(d||1)*120*dt;o.y+=(p.y-o.y)/(d||1)*120*dt}if(d<10&&o.t>.25&&p.hp<ST.maxHp){o.done=1;healP(ST.maxHp*TWN.orb);sfx('pick')}}f.orbs=f.orbs.filter(o=>!o.done&&o.t<14)}}
 // every attack that goes off
 function twAttack(){const R=RUN,f=R.twf;if(!f||!twPow('bombs'))return;f.n.atk=(f.n.atk||0)+1;if(f.n.atk%TWN.bombN)return;const e=nearestEnemy(R.p.x,R.p.y,170);if(!e)return;(f.bombs=f.bombs||[]).push({x:R.p.x,y:R.p.y,tx:e.x,ty:e.y,t:0,n:TWN.bounce})}
-function twCast(i){const R=RUN,f=R.twf,p=R.p;if(!f||!R.tc)return;if(twPow('encore')){f.n.cast=(f.n.cast||0)+1;if(f.n.cast%TWN.encoreN===0)f.encore=i}if(twPow('sparks'))for(let k=0;k<TWN.sparkN;k++)twShot(k*TAU/TWN.sparkN+p.face,ST.power*TWN.spark,'arcane',.55)}
+function twCast(i){const R=RUN,f=R.twf,p=R.p;if(!f||!R.tc)return;twCast2();if(twPow('encore')){f.n.cast=(f.n.cast||0)+1;if(f.n.cast%TWN.encoreN===0)f.encore=i}if(twPow('sparks'))for(let k=0;k<TWN.sparkN;k++)twShot(k*TAU/TWN.sparkN+p.face,ST.power*TWN.spark,'arcane',.55)}
 function twDash(p){const R=RUN,G=ST.uniq;if(G.has('tw_feather'))p.windT=Math.max(p.windT||0,TWN.featherT);if(G.has('tw_lift'))p.lifted=new Set();const f=R.twf;if(!R.tc||!f)return;
- if(twHas('lowg'))p.dashT=.4;if(twPow('echo'))f.echo={x:p.x,y:p.y,t:.55};if(twPow('rush'))p.rapidT=Math.max(p.rapidT||0,TWN.rush);f.roll=1}
+ twDash2(p);if(twHas('lowg'))p.dashT=.4;if(twPow('echo'))f.echo={x:p.x,y:p.y,t:.55};if(twPow('rush'))p.rapidT=Math.max(p.rapidT||0,TWN.rush);f.roll=1}
 function twGearTick(dt){const R=RUN,p=R.p,G=ST.uniq,a=R.twG=R.twG||{};
  if(G.has('tw_bell')){a.bell=(a.bell||0)+dt;if(a.bell>=TWN.bellT){const L0=R.ents.filter(e=>!e.prop&&e.hp>0&&e.spawn<=0&&Math.hypot(e.x-p.x,e.y-p.y)<90);if(L0.length){a.bell=0;for(const e of L0)e.stun=Math.max(e.stun,TWN.bellS*(e.boss?.3:1));R.fx.push({k:'ring',x:p.x,y:p.y-6,r:90,t:0,dur:.6,col:'#ffd860'});chime()}}}
  if(G.has('tw_mat')){a.mat=Math.max(0,(a.mat||0)-dt);a.still=Math.hypot(p.mx||0,p.my||0)>.2?0:(a.still||0)+dt;if(a.still>=1&&a.mat<=0&&R.room.locked){a.mat=TWN.matT;p.sh=Math.max(p.sh,ST.maxHp*TWN.matH);p.shT=8;R.fx.push({k:'ring',x:p.x,y:p.y-6,r:20,t:0,dur:.4,col:'#d9a066'})}}
@@ -9019,9 +9028,11 @@ function twGearTick(dt){const R=RUN,p=R.p,G=ST.uniq,a=R.twG=R.twG||{};
  const c=R.room.chest;if(c&&c.open&&!c.twk&&G.has('tw_key')){c.twk=1;dropItem(c.x,c.y+8,1)}}
 // on every hit the hero lands
 function twHurt(e,d,opts){const R=RUN,p=R.p,tc=R.tc,dot=opts&&(opts.dot||opts.tw);if(e.prop)return d;const G=ST.uniq;
+ if(e.twg&&e.tk){const K=e.tk;d*=K.open>0?TW_TK.open:TW_TK.guard;if(!(K.open>0)&&!dot&&!(K.say>R.time)){K.say=R.time+3;R.texts.push({x:e.x,y:e.y-e.r*2-10,s:'Guarded',t:0,col:'#8fb8ff'})}}
  if(G.size){if(G.has('tw_night')&&Math.hypot(e.x-p.x,e.y-p.y)<e.r+34)d*=1+TWN.night;if(G.has('tw_ladder')&&p.hp<ST.maxHp*TWN.ladderH)d*=1+TWN.ladder;
   if(G.has('tw_mark')&&!dot){p.marks=(p.marks||0)+1;if(p.marks%TWN.markN===0){e.stun=Math.max(e.stun,TWN.markS*(e.boss?.25:1));if(!e.boss){const a=Math.atan2(e.y-p.y,e.x-p.x);e.kx=Math.cos(a)*160;e.ky=Math.sin(a)*160}R.texts.push({x:e.x,y:e.y-e.r*2-8,s:'Overdue!',t:0,col:'#ffe07a'})}}}
  if(!tc)return d;if(tc.rules.includes('glass'))d*=2;
+ if(tc.s===2)d=twHurt2(e,d,opts);
  if(tc.rules.includes('guard')&&e.elite&&!e.boss&&R.ents.some(o=>o!==e&&!o.elite&&!o.prop&&o.hp>0)){d*=.2;if(!((e.gdT||0)>R.time)){e.gdT=R.time+1.1;R.texts.push({x:e.x,y:e.y-e.r*2-10,s:'Guarded',t:0,col:'#e8d04a'})}}
  const pw=tc.pw;if(!pw.length)return d;if(pw.includes('plant')&&R.twf&&R.twf.planted)d*=1+TWN.plant;if(pw.includes('coin')&&!dot)d*=Math.random()<.5?2:.5;
  if(pw.includes('burn')&&!dot)e.burn={dps:Math.max(e.burn?e.burn.dps:0,ST.power*TWN.burn/TWN.burnT),t:TWN.burnT};
@@ -9031,15 +9042,16 @@ function twTaken(d,floor){const R=RUN,p=R.p,f=R.twf,G=ST.uniq;
  if(!floor&&R.tc&&f&&f.mirror){f.mirror=false;p.inv=.6;R.texts.push({x:p.x,y:p.y-24,s:'Mirrored!',t:0,col:'#dff0ff'});sfx('block');return 0}
  if(!floor&&G.has('tw_guest')){const a=R.twG=R.twG||{};if(!(a.guest>0)){a.guest=TWN.guestT;d*=.5}}
  if(!floor&&R.tc&&f&&R.tc.pw.includes('porc')&&!((f.porcT||0)>f.t)){f.porcT=f.t+.6;for(let k=0;k<TWN.porcN;k++)twShot(k*TAU/TWN.porcN,ST.power*TWN.porc,'bone',.4)}
+ if(R.tc&&f&&d>0){if(f.gf)f.gf.hit++;if(f.drum)d*=2}
  return d}
 function twSave(p){const R=RUN,tc=R.tc;if(!tc||tc.egg||!tc.pw.includes('egg'))return false;tc.egg=1;p.hp=ST.maxHp*TWN.egg;p.inv=2;banner('Phoenix egg','It hatched just in time',1.6);burst(p.x,p.y-6,'#ffb347',40,140);return true}
 const twHeal=v=>RUN.tc.rules.includes('glass')?v*.5:v;
 function twNoFlask(){const R=RUN;if(!R||!R.tc||!R.tc.rules.includes('sealed')||R.twf&&R.twf.done)return false;if(!(R.dryT>R.time)){R.dryT=R.time+2;toast('Your flask is sealed on this floor','#ff5a5a')}return true}
-function twDrank(){const R=RUN,p=R.p;if(R.tc&&R.tc.pw.includes('wind')){p.skCD=[0,0,0,0];R.texts.push({x:p.x,y:p.y-32,s:'Second wind!',t:0,col:'#8ee060'})}if(ST.uniq.has('tw_ladle')){(R.twG=R.twG||{}).soup={x:p.x,y:p.y,t:TWN.soupT,room:R.room}}}
+function twDrank(){const R=RUN,p=R.p;if(R.tc){R.tc.drank=1;if(R.twf&&R.twf.gf)R.twf.gf.drink++}if(R.tc&&R.tc.pw.includes('wind')){p.skCD=[0,0,0,0];R.texts.push({x:p.x,y:p.y-32,s:'Second wind!',t:0,col:'#8ee060'})}if(ST.uniq.has('tw_ladle')){(R.twG=R.twG||{}).soup={x:p.x,y:p.y,t:TWN.soupT,room:R.room}}}
 // on every kill
 function twKill(e){const R=RUN,tc=R.tc,p=R.p;if(e.prop||e.type==='urn')return;
  if(ST.uniq.has('tw_deposit')){if(e.boss)dropGold(e.x,e.y,4*rwM(R.floor)*ST.goldM*25,10);else if(e.elite&&!e.noLoot&&Math.random()<TWN.depo)dropGem(e.x,e.y)}
- if(!tc)return;const f=R.twf,g=e.noLoot?0:e.d.gold*rwM(R.floor)*torRw(0)*ST.goldM*(e.elite?3:1)*(e.boss?25:TW_PAY);
+ if(!tc)return;twKill2(e);const f=R.twf,g=e.noLoot?0:e.d.gold*rwM(R.floor)*torRw(0)*ST.goldM*(e.elite?3:1)*(e.boss?25:TW_PAY);
  if(g>0&&tc.rules.includes('gold'))dropGold(e.x,e.y,g*2,2);if(g>0&&tc.pw.includes('midas'))dropGold(e.x,e.y,g,2);
  if(tc.rules.includes('sealed'))healP(ST.maxHp*.03);
  if(f&&tc.pw.includes('orbs')&&(f.orbs=f.orbs||[]).length<16)f.orbs.push({x:e.x,y:e.y,t:0});
@@ -9052,49 +9064,344 @@ function twKill(e){const R=RUN,tc=R.tc,p=R.p;if(e.prop||e.type==='urn')return;
 const twOdds=()=>RUN&&RUN.tc&&RUN.tc.t>RUN.tc.cp0?TW_ODDS:1;
 /* ---------- the floor card: the rule, in plain words, before anything starts ---------- */
 let twCardEl=null;
-function twCardBox(){if(twCardEl)return twCardEl;const s=document.createElement('style');s.textContent='#twCard{position:fixed;left:50%;top:calc(92px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:5;width:min(430px,62vw);box-sizing:border-box;background:rgba(36,29,26,.95);border:3px solid var(--c);border-radius:8px;padding:6px 14px 8px;text-align:center;cursor:pointer;pointer-events:auto;font:400 15px/1.3 "Pixelify Sans";color:var(--tx)}#twCard small{display:block;color:var(--mu);font-size:13px}#twCard b{display:block;font:700 22px "Pixelify Sans";color:var(--k);margin-top:2px}#twCard span{display:block}#twCard.hide{display:none}.twg{grid-template-columns:repeat(5,minmax(0,1fr))!important}.twg button{display:flex;flex-direction:column;align-items:center;padding:2px;line-height:1.1;font-size:12px}.twg canvas{width:32px;height:32px;image-rendering:pixelated}.twr{grid-template-columns:repeat(3,minmax(0,1fr))!important}.twl{grid-template-columns:repeat(5,minmax(0,1fr))!important}.twr button,.twl button{font-size:12px;line-height:1.15;padding:3px}.mgrid button.on{border-color:var(--gd);background:#3a2c14}.twst{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))!important}';(document.head||document.body).appendChild(s);
+function twCardBox(){if(twCardEl)return twCardEl;const s=document.createElement('style');s.textContent='#twCard{position:fixed;left:50%;top:calc(92px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:5;width:min(430px,62vw);box-sizing:border-box;background:rgba(36,29,26,.95);border:3px solid var(--c);border-radius:8px;padding:6px 14px 8px;text-align:center;cursor:pointer;pointer-events:auto;font:400 15px/1.3 "Pixelify Sans";color:var(--tx)}#twCard small{display:block;color:var(--mu);font-size:13px}#twCard b{display:block;font:700 22px "Pixelify Sans";color:var(--k);margin-top:2px}#twCard span{display:block}#twCard.hide{display:none}.twg{grid-template-columns:repeat(5,minmax(0,1fr))!important}.twg button{display:flex;flex-direction:column;align-items:center;padding:2px;line-height:1.1;font-size:12px}.twg canvas{width:32px;height:32px;image-rendering:pixelated}.twr{grid-template-columns:repeat(3,minmax(0,1fr))!important}.twl{grid-template-columns:repeat(4,minmax(0,1fr))!important}.twl button{min-height:44px}.twtab{grid-template-columns:repeat(5,minmax(0,1fr))!important}.twtab.one{grid-template-columns:repeat(3,minmax(0,1fr))!important}.twtab button{font-size:13px;padding:3px}.twtab .twv{background:#2a211c}.twtab .twv.on{background:#3a2c14}.twfg{margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr))!important}.twfg button{font-size:13px;line-height:1.15;padding:3px;min-height:40px}.twfg .done{color:#ffd040}.twr button,.twl button{font-size:12px;line-height:1.15;padding:3px}.mgrid button.on{border-color:var(--gd);background:#3a2c14}.twst{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))!important}';(document.head||document.body).appendChild(s);
  const e=document.createElement('div');e.id='twCard';e.className='hide';e.onpointerdown=()=>{const f=RUN&&RUN.twf;if(!f)return;sfx('pick');if(f.hold>0)f.hold=.01;else twCardOff()};document.body.appendChild(e);return twCardEl=e}
 function twCard(tc){const e=twCardBox(),rows=tc.rules.map(k=>[TW_RULES[k].n,TW_RULES[k].d,TW_RULES[k].col]),harsh=tc.rules.some(k=>TW_RULES[k].harsh);
  e.innerHTML='';e.style.setProperty('--c',rows[0][2]);const add=(tag,text,col)=>{const x=document.createElement(tag);x.textContent=text;if(col)x.style.setProperty('--k',col);e.appendChild(x)};
- add('small','Tower floor '+tc.t+(tc.rules.length>1?' · two rules':''));for(const[n,d,c]of rows){add('b',n,c);add('span',d)}
+ add('small',(tc.s===2?'Theatre floor ':'Tower floor ')+tc.t+(tc.rules.length>1?' · two rules':''));for(const[n,d,c]of rows){add('b',n,c);add('span',d)}
  add('small',(harsh?'Harsh floor: it pays a bonus. ':'')+'Tap here to start');e.classList.remove('hide')}
 function twCardOff(){if(twCardEl)twCardEl.classList.add('hide')}
 /* ---------- HUD and pause screen ---------- */
-const twFloorText=()=>'Tower '+RUN.tc.t+(RUN.tc.kind==='guard'?' · Guardian':RUN.tc.kind==='trap'?' · Trap':RUN.tc.kind==='puzzle'?' · Puzzle':'');
-function twBuffs(out){const R=RUN,tc=R.tc,f=R.twf;if(!f)return;if(!f.done){for(const k of tc.rules)out.push([TW_RULES[k].n+(k==='clock'&&f.hold<=0?' '+Math.max(0,Math.ceil(60-f.time)):''),TW_RULES[k].col])}if(tc.pw.length)out.push(['Powers x'+tc.pw.length,'#c8a0ff']);if(f.planted)out.push(['Standing firm','#e8b04a']);if(f.mirror)out.push(['Mirror ready','#dff0ff'])}
-function twProfile(add){const tc=RUN.tc;if(!tc)return;for(const k of tc.rules)add(TW_RULES[k].n,TW_RULES[k].d,TW_RULES[k].col);for(const k of tc.pw)add(TW_POW[k][0],TW_POW[k][1],TW_POW[k][2])}
+const twFloorText=()=>(RUN.tc.s===2?'Theatre ':'Tower ')+RUN.tc.t+(RUN.tc.kind==='guard'?' · Guardian':RUN.tc.kind==='trap'?' · Trap':RUN.tc.kind==='puzzle'?' · Puzzle':'');
+function twBuffs(out){const R=RUN,tc=R.tc,f=R.twf;if(!f)return;if(!f.done){for(const k of tc.rules)out.push([k==='tick'&&f.acc.fast!=null?(f.acc.fast?'Tick: fast':'Tock: slow'):TW_RULES[k].n+(k==='clock'&&f.hold<=0?' '+Math.max(0,Math.ceil(60-f.time)):''),TW_RULES[k].col])}if(f.drum)out.push(['DOUBLE DAMAGE','#ff9a5a']);if(f.acc.streakN&&tc.rules.includes('streak'))out.push(['Ovation +'+pc(Math.min(TW2.streakMax,f.acc.streakN*TW2.streak))+'%','#ffd040']);if(f.acc.clapN&&tc.pw.includes('applause'))out.push(['Applause +'+pc(Math.min(TWP.clapMax,f.acc.clapN*TWP.clap))+'%','#8ee060']);if(f.wound)out.push(['Wound up','#c89a48']);if(f.carry>0)out.push(['Golden ticket','#ffd040']);if(tc.pw.length)out.push(['Powers x'+tc.pw.length,'#c8a0ff']);if(f.planted)out.push(['Standing firm','#e8b04a']);if(f.mirror)out.push(['Mirror ready','#dff0ff'])}
+function twProfile(add){const tc=RUN.tc;if(!tc)return;for(const k of tc.rules)add(TW_RULES[k].n,TW_RULES[k].d,TW_RULES[k].col);for(const k of tc.pw)add(TW_POW[k][0],TW_POW[k][1],TW_POW[k][2]);const g=RUN.ents.find(e=>e.twg&&e.hp>0);if(g)add('The trick',TW_GUARDS[g.twg].trick,'#ffd040')}
+/* ===================== 4.2 TOWER SEASONS ===================== */
+// Season one is the tower as it was. Season two, the Clockwork Theatre, has its own rules, guardians, trap floors, powers, colours
+// and rewards. tc.s is the season of a climb; each hero keeps a best floor and a checkpoint per season (H.tw and H.tw.s2).
+// Season two opens for the whole save once the guardian on floor 20 of season one (or any later one) has been beaten.
+const TW_S2_AT=20; // the season-one guardian floor that opens season two
+const TW_SEASONS={1:{n:'Endless Tower',tab:'Season 1',col:'#c8a0ff',hp:1,dm:1},2:{n:'Clockwork Theatre',tab:'Season 2',col:'#ffd060',hp:.92,dm:1.12,pay:1.25}};
+const TW_STAGE=Object.assign({},BIOMES[8],{n:'Clockwork Theatre',fl:['#5c3a26','#66422b','#523321'],wall:'#8a2234',brick:'#6a1828',top:'#16070b',acc:'#e8b04a',light:'255,200,135',z:8});
+const twS2Open=()=>!!(S&&S.tw&&S.tw.g&&['clock','chef','goose','lord'].some(k=>S.tw.g[k]>0));
+const twSeason=H=>twS2Open()&&H&&H.tw&&H.tw.sel===2?2:1;
+const twS=()=>RUN&&RUN.tc&&RUN.tc.s===2?2:1;
+function twTrack(H=hero(),s=twS()){const w=twHero(H);if(s!==2)return w;return w.s2||(w.s2={base:0,best:0,cp:0})}
+/* ---------- season two: sixteen floor rules ---------- */
+const TW2={spotIn:.6,spotOut:.2,spotR:36,tick:3,fast:1.5,slow:.5,strings:.4,keyT:4,keyHp:.4,streak:.08,streakMax:.4,streakT:4,fall:.3,drumEvery:8,drumT:3,quick:.2,starStun:2.5,methodDm:.4,methodHp:.3,turn:26};
+Object.assign(TW_RULES,{
+ spot:{s:2,n:'Follow spot',d:`Stand in the moving light: +${pc(TW2.spotIn)}% damage. Outside: -${pc(TW2.spotOut)}%.`,col:'#ffe27a'},
+ tick:{s:2,n:'Tick, tock',d:`Monsters run fast for ${TW2.tick} s, then crawl for ${TW2.tick} s.`,col:'#d8a860'},
+ strings:{s:2,n:'Puppet strings',d:`Monsters are tied in pairs. A hit hurts the other for ${pc(TW2.strings)}%.`,col:'#e0d6c3'},
+ keys:{s:2,n:'Wind-up toys',d:`Toys wind back up after ${TW2.keyT} s. Grab their key first.`,col:'#c89a48',harsh:1},
+ rubber:{s:2,n:'Rubber walls',d:'Shots bounce off the walls. Yours too.',col:'#ff8ad0'},
+ tomato:{s:2,n:'Tough crowd',d:'The crowd throws tomatoes. The splats are sticky.',col:'#ff5a4a',harsh:1},
+ streak:{s:2,n:'Show-stopper',d:`Each quick kill: +${pc(TW2.streak)}% damage. A ${TW2.streakT} s lull ends it.`,col:'#ffd040'},
+ trap:{s:2,n:'Trapdoors',d:'Marked doors drop open. Monsters on one take a bad fall.',col:'#c8905a'},
+ turn:{s:2,n:'Revolving stage',d:'The stage turns. Everyone drifts round with it.',col:'#5fcde4'},
+ drum:{s:2,n:'Drumroll',d:`Every ${TW2.drumEvery} s, ${TW2.drumT} s of double damage. Yours and theirs.`,col:'#ff9a5a',harsh:1},
+ flames:{s:2,n:'Stage flames',d:'Flame jets cross the stage, one row after another.',col:'#ff7a1a',harsh:1},
+ quick:{s:2,n:'Quick change',d:`Your roll is back twice as fast. Monsters are ${pc(TW2.quick)}% faster.`,col:'#6aff8a'},
+ star:{s:2,n:'Leading role',d:'Beat the monster with the crown to stun all the others.',col:'#ffe07a'},
+ curtain:{s:2,n:'Curtain call',d:'The curtain sweeps the stage. Stand in the gap.',col:'#ff6a7a'},
+ method:{s:2,n:'Method acting',d:`Monsters hit ${pc(TW2.methodDm)}% harder but have ${pc(TW2.methodHp)}% less health.`,col:'#ff6a8a',harsh:1},
+ critics:{s:2,n:'The critics',d:'Critics throw pens from the boxes. Red lines warn you.',col:'#c8a0ff',harsh:1}});
+TW_CLASH.push('tick quick','tick method','curtain trap','curtain flames','flames trap','curtain tomato','curtain turn','curtain critics','flames critics','drum method','keys method','quick method','turn trap','keys strings');
+const twRuleKeys=s=>Object.keys(TW_RULES).filter(k=>(TW_RULES[k].s||1)===s);
+// each wave of a season-two fight
+function twWave2(fresh){if(!fresh.length)return;const R=RUN;
+ if(twHas('method'))for(const e of fresh){e.dmg*=1+TW2.methodDm;e.hp=e.max=e.max*(1-TW2.methodHp)}
+ if(twHas('quick'))for(const e of fresh)e.spd*=1+TW2.quick;
+ if(twHas('strings'))for(let i=0;i+1<fresh.length;i+=2){fresh[i].str=fresh[i+1];fresh[i+1].str=fresh[i]}
+ if(twHas('star')){const e=fresh.find(e=>e.elite)||fresh.reduce((a,b)=>b.max>a.max?b:a);e.star=1;e.hp=e.max=e.max*1.6}}
+function twRule2Tick(dt){const R=RUN,p=R.p,f=R.twf,a=f.acc,every=(k,s,first=0)=>{if(a[k]==null)a[k]=first;a[k]+=dt;if(a[k]<s)return false;a[k]=0;return true},say=(x,y,s,col)=>R.texts.push({x,y,s,t:0,col});
+ if(twHas('spot')){const q=f.spot||(f.spot={x:RPW/2,y:RPH/2,tx:RPW/2,ty:RPH/2}),d=Math.hypot(q.tx-q.x,q.ty-q.y);if(d<3){q.tx=rnd(TS*3,RPW-TS*3);q.ty=rnd(TS*3,RPH-TS*3)}else{q.x+=(q.tx-q.x)/d*24*dt;q.y+=(q.ty-q.y)/d*24*dt}}
+ if(twHas('tick')){const fast=Math.floor(f.time/TW2.tick)%2===0;if(a.fast!==fast){a.fast=fast;say(RPW/2,TS*2.6,fast?'TICK':'TOCK',fast?'#ff9a5a':'#8fe0ff');sfx('pick')}for(const e of R.ents)if(!e.prop){if(e.spd0==null)e.spd0=e.spd;e.spd=e.spd0*(fast?TW2.fast:TW2.slow)}}
+ if(f.keys&&f.keys.length){for(const k of f.keys){k.t-=dt;if(Math.hypot(p.x-k.x,p.y-k.y)<13){k.done=1;burst(k.x,k.y-4,'#ffd060',8,60);say(k.x,k.y-14,'Click!','#ffd060');sfx('pick')}else if(k.t<=0){k.done=1;const g=spawnEnemy(k.type,[k.x,k.y],false,k.elite);twScale(g);g.hp=g.max=g.max*TW2.keyHp*zoneTune(R.floor).hp;g.wound=g.noLoot=1;if(g.shield)g.shield=0;burst(k.x,k.y-6,'#c89a48',8,60)}}f.keys=f.keys.filter(k=>!k.done)}
+ if(twHas('rubber'))for(const L0 of[R.eb,R.pb])for(const b of L0){const m=Math.hypot(b.vx,b.vy)*.04+2,mine=L0===R.pb;if((b.bn||0)>=(mine?2:1))continue;let hit=0;if(b.x<TS+m&&b.vx<0||b.x>RPW-TS-m&&b.vx>0){b.vx=-b.vx;hit=1}if(b.y+4<TS+m&&b.vy<0||b.y+4>RPH-TS-m&&b.vy>0){b.vy=-b.vy;hit=1}if(hit){b.bn=(b.bn||0)+1;b.life+=.7;if(mine&&b.hit)b.hit.clear()}}
+ if(twHas('tomato')&&every('tom',1.7,.5)){const q=twCirc(twRx(p.x+rnd(-34,34)),twRy(p.y+rnd(-26,26)),17,1,twDmg(.7),'#ff5a4a','A rotten tomato');q.fx='tomato';q.fn=z=>{burst(z.x,z.y,'#ff5a4a',9,70);setTile(Math.floor(z.x/TS),Math.floor(z.y/TS),'sludge',3.5)}}
+ if(a.streakT>0&&(a.streakT-=dt)<=0){if(a.streakN>2)say(p.x,p.y-34,'Booo!','#ff6a5a');a.streakN=0}
+ if(twHas('trap')&&every('trap',2.3,.6)){const c=R.ents.filter(e=>!e.prop&&!e.boss&&e.hp>0&&e.spawn<=0),o=c.length&&Math.random()<.7?choice(c):p,q=twRect(twRx(o.x),twRy(o.y),44,40,1.1,twDmg(.9),'#a0703a','A trapdoor');q.fx='door';q.fn=z=>{noise(.15,220,.1,1);for(const e of R.ents)if(!e.prop&&e.hp>0&&e.spawn<=0&&!e.boss&&twInside(z,e.x,e.y)){e.stun=Math.max(e.stun,1);hurt(e,e.max*TW2.fall,false,{tw:1,dot:1});say(e.x,e.y-e.r*2-8,'Whoops!','#ffd060')}}}
+ if(twHas('turn')){const cx=RPW/2,cy=RPH/2,dir=Math.floor(f.time/11)%2?-1:1;if(a.dir&&a.dir!==dir)say(cx,TS*2.6,'Other way!','#5fcde4');a.dir=dir;const push=(o,who)=>{const dx=o.x-cx,dy=o.y-cy,d=Math.hypot(dx,dy);if(d>26)moveCirc(o,-dy/d*TW2.turn*dir*dt,dx/d*TW2.turn*dir*dt,who)};if(p.dashT<=0)push(p,'p');for(const e of R.ents)if(e.spawn<=0&&!e.prop&&!e.boss)push(e,'e')}
+ if(twHas('drum')){const on=f.time%TW2.drumEvery>=TW2.drumEvery-TW2.drumT;if(on&&!f.drum){say(RPW/2,TS*2.6,'DRUMROLL!','#ff9a5a');noise(.5,180,.12,1)}f.drum=on}
+ if(twHas('flames')&&every('jet',5,2.6)){const y0=clamp(p.y,TS*1.7,RPH-TS*1.7),rows=[y0,y0<RPH/2?y0+56:y0-56,y0<RPH/2?y0+112:y0-112];rows.forEach((y,i)=>{if(y>TS&&y<RPH-TS)twLine(TS,y,0,RPW-TS*2,10,1+i*.5,twDmg(.9),'#ff7a1a','Stage flames').fx='jet'})}
+ if(twHas('quick')&&p.dashCD>0)p.dashCD=Math.max(0,p.dashCD-dt);
+ if(twHas('curtain')&&every('curtain',6.5,3.4)){const left=rint(0,1),gy=choice([TS*3.4,RPH/2,RPH-TS*3.4].filter(y=>Math.abs(y-p.y)>24)),d=twDmg(.9);say(RPW/2,TS*2.6,'Curtain!','#ff6a7a');for(let i=0;i<9;i++){const x=TS+i*32+16,t=1.15+(left?i:8-i)*.15;for(const[y0,y1]of[[TS,gy-25],[gy+25,RPH-TS]])if(y1-y0>6)twRect(x,(y0+y1)/2,32,y1-y0,t,d,'#d0304a','The curtain').fx='curtain'}}
+ if(twHas('critics')&&every('pen',2.5,1.2)){const left=rint(0,1),q=twLine(left?TS:RPW-TS,twRy(p.y+rnd(-9,9)),left?0:Math.PI,RPW-TS*2,7,1,twDmg(.8),'#c8a0ff','A critic');q.fx='pen'}}
+// on every hit: the season-two rules and powers that change it
+function twHurt2(e,d,opts){const R=RUN,p=R.p,tc=R.tc,f=R.twf,dot=opts&&(opts.dot||opts.tw);if(!f)return d;
+ if(f.spot&&tc.rules.includes('spot'))d*=Math.hypot(p.x-f.spot.x,p.y-f.spot.y)<TW2.spotR?1+TW2.spotIn:1-TW2.spotOut;
+ if(tc.rules.includes('streak')&&f.acc.streakN)d*=1+Math.min(TW2.streakMax,f.acc.streakN*TW2.streak);
+ if(f.drum)d*=2;
+ const pw=tc.pw,N0=TWP;
+ if(f.lime&&Math.hypot(p.x-f.lime.x,p.y-f.lime.y)<N0.limeR)d*=1+N0.lime;
+ if(pw.includes('review')&&(e.stun>0||e.frz>0||e.tk&&e.tk.open>0))d*=1+N0.review;
+ if(pw.includes('applause')&&f.acc.clapN)d*=1+Math.min(N0.clapMax,f.acc.clapN*N0.clap);
+ if(!dot){if(pw.includes('mario')){const l=f.last;if(l&&l!==e&&l.hp>0&&!l.dead){R.fx.push({k:'bolt',x:e.x,y:e.y-e.r,x2:l.x,y2:l.y-l.r,t:0,dur:.12});twShare(l,d*N0.mario)}f.last=e}
+  if(f.wound){f.wound=0;f.windT=0;R.texts.push({x:e.x,y:e.y-e.r*2-14,s:'BANG!',t:0,col:'#ffd060'});twAt(e.x,e.y,38,N0.wind,'#ffd060')}}
+ const m=e.str;if(m&&!dot&&tc.rules.includes('strings'))twShare(m,d*TW2.strings);
+ return d}
+// a share of a hit, passed on exactly: the hero's bonuses are already in it
+function twShare(m,v){if(!(m.hp>0)||m.dead||m.spawn>0)return;if(m.tk)v*=m.tk.open>0?TW_TK.open:TW_TK.guard;if(m.floorHp)v=Math.min(v,Math.max(0,m.hp-m.floorHp));m.hp-=v;m.hitT=.08;if(RUN.texts.length<60&&v>=1)RUN.texts.push({x:m.x,y:m.y-m.r*2-4,v,t:0,col:'#e0d6c3'});if(m.hp<=0)killE(m)}
+/* ---------- season two: twelve powers that play off each other ---------- */
+const TWP={limeT:7,limeLife:4,limeR:30,lime:.4,mario:.25,decoy:1.2,confN:5,confS:1,review:.35,cymN:3,cymS:1,windT:3,wind:2.5,fire:.4,clap:.05,clapMax:.4,clapT:4,paperT:9,paper:.12,tear:.8,knifeN:6,knife:.5,change:.4};
+// name, what it does, colour, what it goes well with
+const TW_P2={
+ limelight:['Limelight',`Every ${TWP.limeT} s a spotlight appears. In it you deal +${pc(TWP.lime)}% damage`,'#ffe27a','Stand firm fits in it.'],
+ mario:['Marionette',`Your hits also deal ${pc(TWP.mario)}% to the monster you hit before`,'#e0d6c3','Loves Chain reaction.'],
+ decoy:['Cardboard you',`Rolling leaves a cardboard you. It lures, then pops: ${pc(TWP.decoy)}% damage`,'#d9a066','Echo step doubles the pop.'],
+ confetti:['Confetti cannon',`Every ${TWP.confN}th kill stuns monsters near you for ${TWP.confS} s`,'#ff8ad0','Feeds Cruel review.'],
+ review:['Cruel review',`+${pc(TWP.review)}% damage to stunned, frozen or dazed foes`,'#c8a0ff','Pairs with Cymbals and Frozen wake.'],
+ cymbals:['Cymbals',`Every ${TWP.cymN}rd spell stuns monsters next to you for ${TWP.cymS} s`,'#ffd060','Feeds Cruel review.'],
+ windup:['Wind-up',`Run for ${TWP.windT} s: your next hit bursts for ${pc(TWP.wind)}% damage`,'#c89a48','Static boots wind it twice as fast.'],
+ pyro:['Stage fire',`Your roll leaves fire that burns only monsters: ${pc(TWP.fire)}% a tick`,'#ff7a1a','Hot hands doubles it.'],
+ applause:['Applause',`Each kill: +${pc(TWP.clap)}% damage, up to +${pc(TWP.clapMax)}%. A ${TWP.clapT} s lull ends it`,'#8ee060','Chain reaction keeps it going.'],
+ paper:['Paper armour',`Every ${TWP.paperT} s a ${pc(TWP.paper)}% shield. When it tears, it bursts`,'#f4ecd8','The burst fires Porcupine too.'],
+ knives:['Knife act',`Rolling throws ${TWP.knifeN} knives for ${pc(TWP.knife)}% damage each`,'#cfe4ff','Knives carry Hot hands and Marionette.'],
+ nimble:['Nimble feet',`Your roll comes back ${pc(TWP.change)}% faster`,'#6aff8a','More knives, decoys and fire.']};
+for(const k in TW_P2)TW_POW[k]=TW_P2[k];
+const twPowText=k=>TW_POW[k][1]+(TW_P2[k]?'. '+TW_P2[k][3]:'');
+function twPow2Tick(dt){const R=RUN,tc=R.tc,p=R.p,f=R.twf,a=f.acc,has=k=>tc.pw.includes(k),moving=Math.hypot(p.mx||0,p.my||0)>.2,fight=!f.done&&R.ents.some(e=>!e.prop&&e.hp>0);
+ if(has('limelight')&&fight){if(f.lime&&(f.lime.t-=dt)<=0)f.lime=null;a.lime=(a.lime||0)+dt;if(!f.lime&&a.lime>=TWP.limeT-TWP.limeLife){a.lime=-TWP.limeLife;const q=rnd(0,TAU);f.lime={x:twRx(p.x+Math.cos(q)*44),y:twRy(p.y+Math.sin(q)*34),t:TWP.limeLife}}}
+ if(f.decoy){const D=f.decoy;D.t-=dt;for(const e of R.ents)if(!e.prop&&!e.boss&&e.hp>0&&e.spawn<=0){const d=Math.hypot(D.x-e.x,D.y-e.y);if(d<90&&d>14)moveCirc(e,(D.x-e.x)/d*46*dt,(D.y-e.y)/d*46*dt,'e')}if(D.t<=0){f.decoy=null;twAt(D.x,D.y,40,TWP.decoy*(has('echo')?2:1),'#d9a066')}}
+ if(has('windup')&&!f.wound&&fight){if(moving){f.windT=(f.windT||0)+dt*(has('boots')?2:1);if(f.windT>=TWP.windT){f.wound=1;R.texts.push({x:p.x,y:p.y-30,s:'Wound up!',t:0,col:'#ffd060'})}}else f.windT=Math.max(0,(f.windT||0)-dt)}
+ if(f.fire){for(const q of f.fire)q.t-=dt;f.fire=f.fire.filter(q=>q.t>0);a.fire=(a.fire||0)+dt;if(a.fire>=.5){a.fire=0;for(const e of R.ents)if(!e.prop&&e.hp>0&&e.spawn<=0&&f.fire.some(q=>Math.hypot(q.x-e.x,q.y-e.y)<e.r+9))twHit1(e,TWP.fire*(has('burn')?2:1))}}
+ if(a.clapT>0&&(a.clapT-=dt)<=0)a.clapN=0;
+ if(has('paper')){if(a.paperOn&&p.sh<=0){a.paperOn=0;twAt(p.x,p.y,40,TWP.tear,'#f4ecd8');if(has('porc'))for(let k=0;k<TWN.porcN;k++)twShot(k*TAU/TWN.porcN,ST.power*TWN.porc,'bone',.4)}if(a.paperOn&&p.shT<=0.1)a.paperOn=0;a.paper=(a.paper??TWP.paperT-1)+dt;if(a.paper>=TWP.paperT&&fight){a.paper=0;a.paperOn=1;p.sh=Math.max(p.sh,ST.maxHp*TWP.paper);p.shT=8;R.fx.push({k:'ring',x:p.x,y:p.y-6,r:20,t:0,dur:.4,col:'#f4ecd8'})}}
+ if(has('nimble')&&p.dashCD>0)p.dashCD=Math.max(0,p.dashCD-dt*(1/(1-TWP.change)-1));
+ if(f.roll&&p.dashT>0){if(has('pyro')){const q=f.fire||(f.fire=[]),l=q[q.length-1];if(q.length<40&&(!l||Math.hypot(l.x-p.x,l.y-p.y)>10))q.push({x:p.x,y:p.y,t:2.5})}}}
+function twDash2(p){const R=RUN,f=R.twf,has=k=>R.tc.pw.includes(k);f.rollAt=R.time;if(f.gf)f.gf.roll++;
+ if(has('decoy')&&!f.decoy)f.decoy={x:p.x,y:p.y,t:1.6};
+ if(has('knives')){const a=Math.atan2(p.dy,p.dx);for(let i=0;i<TWP.knifeN;i++)twShot(a+(i-(TWP.knifeN-1)/2)*.3,ST.power*TWP.knife,'bone',.45)}}
+function twCast2(){const R=RUN,f=R.twf,p=R.p;if(!R.tc.pw.includes('cymbals'))return;f.n.cym=(f.n.cym||0)+1;if(f.n.cym%TWP.cymN)return;for(const e of inR(p.x,p.y,46))if(!e.prop)e.stun=Math.max(e.stun,TWP.cymS*(e.boss?.25:1));R.fx.push({k:'ring',x:p.x,y:p.y-6,r:46,t:0,dur:.35,col:'#ffd060'});tones([[880,0,.08],[1180,.03,.1]],'square',.05)}
+function twKill2(e){const R=RUN,tc=R.tc,p=R.p,f=R.twf;if(!f)return;
+ if(tc.rules.includes('streak')){f.acc.streakN=(f.acc.streakN||0)+1;f.acc.streakT=TW2.streakT}
+ if(tc.pw.includes('applause')){f.acc.clapN=(f.acc.clapN||0)+1;f.acc.clapT=TWP.clapT}
+ if(tc.pw.includes('confetti')){f.n.kill=(f.n.kill||0)+1;if(f.n.kill%TWP.confN===0){for(const o of inR(p.x,p.y,70))if(!o.prop&&o!==e)o.stun=Math.max(o.stun,TWP.confS*(o.boss?.25:1));for(const c of['#ff8ad0','#5fcde4','#ffd060'])burst(p.x,p.y-10,c,7,100);chime()}}
+ if(tc.rules.includes('keys')&&!e.boss&&!e.wound&&!f.done)(f.keys||(f.keys=[])).push({x:e.x,y:e.y,t:TW2.keyT,type:e.type,elite:e.elite});
+ if(e.star&&tc.rules.includes('star')){for(const o of R.ents)if(o!==e&&!o.prop&&o.hp>0&&!o.boss)o.stun=Math.max(o.stun,TW2.starStun);R.texts.push({x:e.x,y:e.y-e.r*2-12,s:'The star is out!',t:0,col:'#ffe07a'})}}
+/* ---------- season two: three trap floors ---------- */
+const TW_TRAPS2=['tw_gears','tw_lights','tw_flats'];
+Object.assign(GOALS,{tw_gears:{n:'The gear pit',d:'Grab the 3 cogs. Mind the turning arms',col:'#ffb060',tw:1,pz:1},tw_lights:{n:'Red light',d:'Reach 4 marks. Freeze while the lamp is red',col:'#8ee060',tw:1,pz:1},tw_flats:{n:'Scene change',d:'Cross 3 times. Dodge the sliding scenery',col:'#ff8ad0',tw:1,pz:1}});
+const twArm=(h,t,i)=>{const a=h.a+h.w*t+i*TAU/h.arms;return[h.x+Math.cos(a)*h.len,h.y+Math.sin(a)*h.len]};
+const twSegD=(x,y,x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,u=clamp(((x-x1)*dx+(y-y1)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(x-x1-dx*u,y-y1-dy*u)};
+function twArmHit(h,x,y,t,pad){for(let i=0;i<h.arms;i++){const[x2,y2]=twArm(h,t,i);if(twSegD(x,y,h.x,h.y,x2,y2)<pad)return true}return false}
+NG.tw_gears={pat:[],
+ start(g,rm){twTrapStart(g,rm);const t=RUN.tc?RUN.tc.t:1,sp=Math.min(1.7,1+t*.012);g.hubs=[{x:TS*5.5,y:RPH/2,a:rnd(0,TAU),w:sp,len:62,arms:2},{x:RPW-TS*5.5,y:RPH/2,a:rnd(0,TAU),w:-sp*.9,len:62,arms:t<20?2:3}];
+  g.cr=shuf([[5,2],[5,10],[13,2],[13,10],[2,6],[16,6]]).slice(0,3).map(([x,y])=>({x:(x+.5)*TS,y:(y+.5)*TS,got:0}))},
+ tick(g,dt){const R=RUN,p=R.p;g.safe-=dt;if(p.dashT<=0&&p.inv<=0&&g.safe<=0)for(const h of g.hubs)if(twArmHit(h,p.x,p.y,g.t,3+p.r)){twTrapHit(g,.11);burst(p.x,p.y-6,'#c89a48',9,80);break}
+  let n=0;for(const c of g.cr){if(!c.got&&Math.hypot(p.x-c.x,p.y-c.y)<12){c.got=1;burst(c.x,c.y-4,'#ffd060',12,80);sfx('pick');chime()}n+=c.got}g.p=n;if(n>=g.cr.length)twTrapWin(g)},
+ hud:g=>[g.p/g.cr.length*100,'Cogs '+g.p+' / '+g.cr.length+' · hits '+g.hits],reward:twTrapReward,
+ spot(g){const q=g.cr.find(c=>!c.got);return q&&[q.x,q.y]},
+ d2(g,L2){for(const h of g.hubs){pcirc(h.x,h.y,h.len,'#3a2a1a');if(!g.done)for(let i=0;i<h.arms;i++){const[x,y]=twArm(h,g.t,i);pline(h.x,h.y-4,x,y-4,'#c89a48',5);pdisk(x,y-4,4,'#ff5a3a');L2.push([x,y,18,.5])}pdisk(h.x,h.y-4,8,'#8a6a34');pdisk(h.x,h.y-4,3,'#3a2a1a')}
+  for(const c of g.cr)if(!c.got&&!g.done){pdisk(c.x,c.y-6,6,'#ffd060');for(let i=0;i<6;i++){const a=time*2+i*TAU/6;P(c.x+Math.cos(a)*7-1,c.y-7+Math.sin(a)*7,3,3,'#ffd060')}pdisk(c.x,c.y-6,2,'#8a6426');L2.push([c.x,c.y-6,34,.8])}}};
+const TW_MARKS=[[3,3],[15,3],[3,9],[15,9],[9,2],[9,10]];
+NG.tw_lights={pat:[],
+ start(g,rm){twTrapStart(g,rm);g.st='go';g.left=2.6;const a=shuf(TW_MARKS.slice()).slice(0,4);g.marks=a.map(([x,y])=>({x:(x+.5)*TS,y:(y+.5)*TS}));g.i=0},
+ tick(g,dt){const R=RUN,p=R.p,t=R.tc?R.tc.t:1;g.safe-=dt;g.left-=dt;
+  if(g.left<=0){const cry=(s,col)=>R.texts.push({x:p.x,y:p.y-30,s,t:0,col});if(g.st==='go'){cry('Get ready...','#ffd040');g.st='warn';g.left=Math.max(.45,.7-t*.004);sfx('warn')}else if(g.st==='warn'){g.st='stop';g.left=rnd(1,1.5);cry('FREEZE!','#ff5a4a')}else{cry('Go!','#8ee060');g.st='go';g.left=rnd(1.8,2.8);chime()}}
+  if(g.st==='stop'&&g.safe<=0&&(p.dashT>0||Math.hypot(p.mx||0,p.my||0)>.2)){twTrapHit(g,.09);burst(p.x,p.y-6,'#ff5a4a',9,70);R.texts.push({x:p.x,y:p.y-24,s:'Saw you!',t:0,col:'#ff6a5a'})}
+  const m=g.marks[g.i];if(m&&Math.hypot(p.x-m.x,p.y-m.y)<13){g.i++;burst(m.x,m.y-6,'#8ee060',12,70);chime()}g.p=g.i;if(g.i>=g.marks.length)twTrapWin(g)},
+ hud:g=>[g.p/g.marks.length*100,(g.st==='go'?'GO':g.st==='warn'?'Get ready...':'FREEZE')+' · marks '+g.p+' / '+g.marks.length+' · hits '+g.hits],reward:twTrapReward,
+ spot(g){const m=g.marks[g.i];return g.st==='go'?m&&[m.x,m.y]:[RUN.p.x,RUN.p.y]},
+ d2(g,L2){const c=g.st==='go'?'#6aff8a':g.st==='warn'?'#ffd040':'#ff3a2a';P(RPW/2-9,TS-12,18,18,'#2a1a1a');pdisk(RPW/2,TS-3,7,c);L2.push([RPW/2,TS,g.st==='stop'?80:40,.8]);if(g.st==='stop'){L.globalAlpha=.12;P(TS,TS,RPW-TS*2,RPH-TS*2,'#ff2a20');L.globalAlpha=1}
+  const m=g.marks[g.i];if(m&&!g.done){pcirc(m.x,m.y,11,'#8ee060');pline(m.x-6,m.y-6,m.x+6,m.y+6,'#ffffff',2);pline(m.x+6,m.y-6,m.x-6,m.y+6,'#ffffff',2);L2.push([m.x,m.y,34,.8])}}};
+const TW_FLW=38,twFlatX=(q,i,t)=>{const span=RPW-TS*2+TW_FLW,u=((q.off+i*span/q.n+q.v*t)%span+span)%span;return TS-TW_FLW/2+u};
+NG.tw_flats={pat:[],
+ start(g,rm){twTrapStart(g,rm);const t=RUN.tc?RUN.tc.t:1,k=Math.min(1.45,1+t*.008);g.rows=[[3,38],[5,-52],[7,46],[9,-34]].map(([r,v],i)=>({y:(r+.5)*TS,v:v*k*(Math.random()<.5?-1:1),off:rnd(0,200),n:2,col:['#2c6a4a','#2c4a8a','#8a5a2a','#6a2a6a'][i]}));
+  g.marks=[{x:TS*9.5,y:TS*1.6},{x:TS*9.5,y:RPH-TS*1.6},{x:TS*9.5,y:TS*1.6}];g.i=0;const p=RUN.p;p.x=TS*9.5;p.y=RPH-TS*1.6;g.sx=p.x;g.sy=p.y},
+ tick(g,dt){const R=RUN,p=R.p;g.safe-=dt;if(p.dashT<=0&&p.inv<=0&&g.safe<=0)for(const q of g.rows)for(let i=0;i<q.n;i++)if(Math.abs(p.y-q.y)<5+p.r&&Math.abs(p.x-twFlatX(q,i,g.t))<TW_FLW/2+p.r-2){twTrapHit(g,.09);burst(p.x,p.y-6,q.col,9,70)}
+  const m=g.marks[g.i];if(m&&Math.hypot(p.x-m.x,p.y-m.y)<15){g.i++;burst(m.x,m.y-6,'#ff8ad0',12,70);chime()}g.p=g.i;if(g.i>=g.marks.length)twTrapWin(g)},
+ hud:g=>[g.p/g.marks.length*100,'Crossings '+g.p+' / '+g.marks.length+' · hits '+g.hits],reward:twTrapReward,
+ spot(g){const m=g.marks[g.i];return m&&[m.x,m.y]},
+ d2(g,L2){for(const q of g.rows){pline(TS,q.y,RPW-TS,q.y,'#2a1a14',1);if(g.done)continue;for(let i=0;i<q.n;i++){const x=twFlatX(q,i,g.t),a=Math.max(TS,x-TW_FLW/2),b=Math.min(RPW-TS,x+TW_FLW/2);if(b<=a)continue;P(a,q.y-13,b-a,16,q.col);P(a,q.y-13,b-a,2,'#e8b04a');P(a,q.y+1,b-a,2,'#1a0c0c');L2.push([x,q.y,26,.4])}}
+  const m=g.marks[g.i];if(m&&!g.done){pcirc(m.x,m.y,13,'#ff8ad0');pcirc(m.x,m.y,7,'#ffffff');L2.push([m.x,m.y,36,.8])}}};
+function twTrapDanger(g,x,y,t){let n=0;if(g.k==='tw_gears')for(const h of g.hubs)if(twArmHit(h,x,y,g.t+t,11))n++;if(g.k==='tw_flats')for(const q of g.rows)for(let i=0;i<q.n;i++)if(Math.abs(y-q.y)<12&&Math.abs(x-twFlatX(q,i,g.t+t))<TW_FLW/2+8)n++;return n}
+/* ---------- guardians: guarded until tricked ---------- */
+// Every guardian takes less damage while guarded. Its own trick opens it up; if nobody finds the trick it runs out of breath
+// now and then for a shorter opening, so a fight can never stall.
+const TW_TK={guard:.6,open:1.6,time:4,natural:18,natT:2.6,lock:4,hp:.82};
+const TW_ORDER2=['stubbs','pirou','gus','maestro','director'];
+Object.assign(TW_GUARDS,{
+ stubbs:{s:2,n:'Mr. Stubbs, the Ticket Taker',short:'Stubbs',col:'#ff8a5a',r:13,hp:1400,dm:.6,intro:'Tickets, please. No ticket, no legs. House rules.',p2:'This show is SOLD OUT. Of mercy.',bye:'Fine. Front row. Do not tell the manager.',moves:['golden','tickets','punch','reel'],more:['turnstile']},
+ pirou:{s:2,n:'Madame Pirouette',short:'Pirouette',col:'#ff8ad0',r:12,hp:850,dm:.45,intro:'Wind me up and watch me twirl. Or do not. I twirl anyway.',p2:'Faster! The key is turned all the way!',bye:'The music... stops... such a... lovely ending.',moves:['spin','leap','ribbons','notes'],more:['finale']},
+ gus:{s:2,n:'Gus and Splinters',short:'Gus',col:'#c8a06a',r:13,hp:1700,intro:'Say hello, Splinters." "SPLINTERS SAYS NO.',p2:'I did not say that!" "HE did. He is very upset.',bye:'"You win," said Splinters. Gus: "I did not move my lips!"',moves:['lunge','splinters','voices','strings'],more:['twin']},
+ maestro:{s:2,n:'Maestro Fortissimo',short:'Maestro',col:'#8fd0ff',r:13,hp:1800,intro:'Silence! You are flat. All of you. Even your sword.',p2:'FORTISSIMO! It means LOUD. I looked it up.',bye:'Bravo. No. Encore? ...No.',moves:['bignote','bars','cymbals','crescendo'],more:['solo']},
+ director:{s:2,n:'The Director',short:'Director',col:'#ffd040',r:14,hp:1950,intro:'Places! You are playing The Victim. It is a short part.',p2:'CUT! CUT! We are doing it MY way.',bye:'Print it. That was... actually good. Do not tell the Goose.',moves:['lights','megaphone','props','extras'],more:['mark']}});
+// the move that can be tricked, and how (shown when the guardian arrives)
+for(const[k,tm,trick]of[['door','rope','Slip inside his velvet rope'],['clock','stamp','Stand by her: she stamps her foot'],['chef','cleaver','Roll past him as his cleaver lands'],['goose','charge','Make him charge into a pillar'],['lord','coins','Roll into him as he throws coins'],
+ ['stubbs','golden','Grab his golden ticket, hand it over'],['pirou','spin','As she spins, roll into the music box'],['gus','lunge','Hide behind Gus when Splinters lunges'],['maestro','bignote','Roll into the big note to bat it back'],['director','lights','Step into all three of his spotlights']])Object.assign(TW_GUARDS[k],{tm,trick});
+const twOrder=s=>s===2?TW_ORDER2:TW_ORDER;
+// open the guard. baited: the player's trick did it
+function twOpenG(e,baited,say){const R=RUN,K=e.tk,f=R.twf;if(!K||!f||K.open>0||e.hp<=0||e.spawn>0||baited&&K.lock>0)return false;
+ K.open=(baited?TW_TK.time:TW_TK.natT)+(K.owe||0);K.owe=0;K.since=0;e.act=0;e.move='';e.again=0;e.win=0;e.cd=Math.max(e.cd,.6);f.tg=f.tg.filter(q=>q.t<=0);f.later=f.later.filter(q=>q.foe);R.eb=[];twStage0(f);
+ R.texts.push({x:e.x,y:e.y-e.r*2-10,s:say||(baited?'Wide open!':'Out of breath!'),t:0,col:'#ffd040'});R.shake=Math.max(R.shake,baited?.3:.15);burst(e.x,e.y-e.r*1.5,'#ffe060',baited?18:9,90);R.fx.push({k:'ring',x:e.x,y:e.y-4,r:e.r+18,t:0,dur:.45,col:'#ffd040'});
+ tones([[660,0,.09],[990,.08,.09],[1320,.16,.16]],'triangle',.11);if(baited){K.did=1;K.dry=0;twFeatOpen(e)}return true}
+// the things a guardian has left lying on the stage
+function twStage0(f){f.ticket=null;f.carry=0;f.box=null;f.note=null;f.lights=null;if(f.dummy)f.dummy.g=null}
+function twTrickTick(e,dt){const R=RUN,p=R.p,f=R.twf,d=Math.hypot(p.x-e.x,p.y-e.y);
+ if(e.win>0){e.win-=dt;if(p.dashT>0&&d<e.r+p.r+8)twOpenG(e,true,'My coins!')}
+ if(f.ticket){const q=f.ticket;q.t-=dt;if(Math.hypot(p.x-q.x,p.y-q.y)<13){f.ticket=null;f.carry=8;burst(q.x,q.y-6,'#ffd040',10,70);chime();R.texts.push({x:p.x,y:p.y-30,s:'Golden ticket!',t:0,col:'#ffd040'})}else if(q.t<=0)f.ticket=null}
+ if(f.carry>0){f.carry-=dt;if(d<e.r+20&&twOpenG(e,true,'Is this... real?!'))f.carry=0}
+ if(f.box){const q=f.box;q.t-=dt;if(p.dashT>0&&Math.hypot(p.x-q.x,p.y-q.y)<16&&twOpenG(e,true,'The music stops!'))burst(q.x,q.y-8,'#ff8ad0',12,80);else if(q.t<=0)f.box=null}
+ const N=f.note;if(N){N.t-=dt;const tx=N.back?e.x:p.x,ty=N.back?e.y-8:p.y-7,a=Math.atan2(ty-N.y,tx-N.x),c=Math.atan2(N.vy,N.vx),sp=N.back?230:68,n=c+clamp(bfAng(a-c),-(N.back?9:1.7)*dt,(N.back?9:1.7)*dt);N.vx=Math.cos(n)*sp;N.vy=Math.sin(n)*sp;N.x+=N.vx*dt;N.y+=N.vy*dt;
+  if(N.back){if(Math.hypot(e.x-N.x,e.y-8-N.y)<e.r+8){f.note=null;twOpenG(e,true,'MY EARS!')}}
+  else if(Math.hypot(p.x-N.x,p.y-7-N.y)<p.r+8){if(p.dashT>0||R.time-(f.rollAt??-9)<.32){N.back=1;const q=Math.atan2(e.y-8-N.y,e.x-N.x);N.vx=Math.cos(q)*230;N.vy=Math.sin(q)*230;N.t=3;R.texts.push({x:p.x,y:p.y-26,s:'Ping!',t:0,col:'#8fd0ff'});sfx('block')}else{f.note=null;hurtP(ground(twCap(e.dmg*1.1)),e,e.d.n);burst(N.x,N.y,'#8fd0ff',9,80)}}
+  if(f.note===N&&N.t<=0)f.note=null}
+ if(f.lights){const L0=f.lights;L0.t-=dt;let n=0;for(const q of L0.a){if(!q.got&&Math.hypot(p.x-q.x,p.y-q.y)<16){q.got=1;burst(q.x,q.y-6,'#ffe27a',9,70);chime()}n+=q.got}if(n===L0.a.length){f.lights=null;twOpenG(e,true,'You stole my scene!')}else if(L0.t<=0)f.lights=null}
+ if(e.twg==='gus'){const q=f.dummy||(f.dummy={x:twRx(RPW-e.x),y:twRy(RPH-e.y),t:0});if(q.g&&q.g.t>.45)twDummyAim(e,q.g);if(!(q.t>0)){let tx=twRx(RPW-e.x),ty=twRy(RPH-e.y);if(Math.hypot(tx-e.x,ty-e.y)<64){tx=e.x<RPW/2?e.x+64:e.x-64;ty=e.y}/* never on top of Gus: there has to be a far side to hide on */const m=Math.hypot(tx-q.x,ty-q.y);if(m>3){q.x+=(tx-q.x)/m*44*dt;q.y+=(ty-q.y)/m*44*dt}}else q.t-=dt}}
+// a spot on the stage away from both of them
+function twSpot(e,min,avoid=[]){const p=RUN.p;let x=RPW/2,y=RPH/2;for(let k=0;k<40;k++){x=rnd(TS*2.5,RPW-TS*2.5);y=rnd(TS*2.5,RPH-TS*2.5);if(Math.hypot(x-p.x,y-p.y)>min&&Math.hypot(x-e.x,y-e.y)>34&&!RUN.room.tiles[Math.floor(y/TS)*RW+Math.floor(x/TS)]&&avoid.every(q=>Math.hypot(x-q.x,y-q.y)>60))break}return{x,y}}
+let twTipS='';function twTip(e,op){const t=e.twg&&e.tk&&!op&&!e.tk.did?'Trick: '+TW_GUARDS[e.twg].trick:'';if(t===twTipS)return;twTipS=t;$('bossBar').setAttribute('data-tip',t)}
+const twSay=(e,s,col='#ffe07a')=>RUN.texts.push({x:e.x,y:e.y-34,s,t:0,col});
+const twAim=e=>Math.atan2(RUN.p.y-e.y,RUN.p.x-e.x);
+// how far a line can run from (x,y) before the walls
+const twReach=(x,y,a,max=330)=>{let l=30;while(l<max){const u=x+Math.cos(a)*(l+10),v=y+Math.sin(a)*(l+10);if(u<TS||v<TS||u>RPW-TS||v>RPH-TS)break;l+=8}return l};
+function twFan(e,from,kind,col,n,gap,sp,off){const a=Math.atan2(RUN.p.y-from.y,RUN.p.x-from.x)+off;for(let i=0;i<n;i++){const b=a+(i-(n-1)/2)*gap;RUN.eb.push({x:from.x+Math.cos(b)*10,y:from.y-8+Math.sin(b)*10,vx:Math.cos(b)*sp,vy:Math.sin(b)*sp,dmg:twCap(e.dmg*.7),life:4,r:3,col,kind,src:e.d.n,tw:kind})}}
+// a short aim line first, then the volleys
+function twVolley(e,from,kind,col,n,gap,sp,times){twLine(from.x,from.y,Math.atan2(RUN.p.y-from.y,RUN.p.x-from.x),60,3,.45,0,col);times.forEach((t,i)=>twLater(t,()=>{if(e.hp>0)twFan(e,from,kind,col,n,gap,sp,i%2?gap/2:0)}))}
+// Splinters follows the hero with his aim until .45 s before he goes, so there is time to step behind Gus once he is called
+function twDummyAim(e,g){const c0=Math.atan2(RUN.p.y-g.y,RUN.p.x-g.x),c=Math.cos(c0),s=Math.sin(c0),al=(e.x-g.x)*c+(e.y-g.y)*s;g.a=c0;g.len=twReach(g.x,g.y,c0);g.tan=al>12&&al<g.len&&Math.abs((e.x-g.x)*s-(e.y-g.y)*c)<e.r+5;if(g.tan)g.len=al}
+function twDummyLunge(e,w){const f=RUN.twf,q=f.dummy||(f.dummy={x:twRx(RPW-e.x),y:twRy(RPH-e.y),t:0});q.t=w+.35;const g=q.g=twLine(q.x,q.y,0,30,11,w,e.dmg*1.15,'#c8a06a',e.d.n);g.fx='lunge';twDummyAim(e,g);
+ g.fn=z=>{q.g=null;q.x=twRx(z.x+Math.cos(z.a)*z.len);q.y=twRy(z.y+Math.sin(z.a)*z.len);noise(.15,500,.1,1);if(z.tan&&e.hp>0)twOpenG(e,true,'We are tangled!')}}
+Object.assign(TW_MOVES,{
+ golden(e){const f=RUN.twf;if(!f.ticket&&!(f.carry>0)){f.ticket=Object.assign(twSpot(e,70),{t:9});twSay(e,'Oh no, my golden ticket!')}twVolley(e,e,'ticket','#ff8a5a',5,.24,105,[.5]);return 2.6},
+ tickets(e){twVolley(e,e,'ticket','#ff8a5a',7,.2,112,e.phase===2?[.45,.85,1.25]:[.45,.95]);return 2.6},
+ punch(e){const a=twAim(e);for(const o of e.phase===2?[-.45,0,.45]:[0])twLine(e.x,e.y,a+o,330,13,.9,e.dmg*1.15,'#ff8a5a',e.d.n).fx='knock';return 2.3},
+ reel(e){const go=()=>{twWaveRing(e.x,e.y,108,330,{a:twAim(e)+rnd(-1.2,1.2),half:.55},.9,e.dmg,'#ffd8a0',e.d.n).fx='reel'};go();if(e.phase===2)twLater(1.1,go);return 3.1},
+ turnstile(e){const a=twAim(e),go=(o,w)=>{for(const d of[0,Math.PI])twCone(e.x,e.y,a+o+d,.6,140,w,e.dmg,'#ff8a5a',e.d.n).fx='cleaver'};go(0,.95);twLater(.95,()=>go(Math.PI/2,.8));twSay(e,'Round you go!');return 2.9},
+ spin(e){const f=RUN.twf,a0=twAim(e)+.6,dir=Math.random()<.5?-1:1;f.box=Object.assign(twSpot(e,40),{t:3.6});for(let k=0;k<(e.phase===2?6:4);k++)twLater(k*.45,()=>{if(e.hp<=0)return;for(let i=0;i<3;i++){const a=a0+dir*k*.36+i*TAU/3;twLine(e.x,e.y,a,twReach(e.x,e.y,a,190),6,.75,e.dmg*.9,'#ff8ad0',e.d.n).fx='spin'}});e.act=2.6;return 4},
+ leap(e){const go=()=>{const p=RUN.p,q=twCirc(p.x,p.y,34,.95,e.dmg*1.2,'#ff8ad0',e.d.n);q.fx='leap';q.fn=z=>{if(e.hp<=0||e.tk.open>0)return;e.x=twRx(z.x);e.y=twRy(z.y);burst(e.x,e.y,'#ff8ad0',9,70);noise(.1,600,.08,1)}};go();if(e.phase===2)twLater(1.05,go);return e.phase===2?3:2.3},
+ ribbons(e){const a=twAim(e);for(const o of[-.85,.85])twCone(e.x,e.y,a+o,.34,135,.9,e.dmg,'#ff8ad0',e.d.n).fx='ribbon';twLater(.95,()=>{if(e.hp>0)twCone(e.x,e.y,a,.4,135,.7,e.dmg,'#ff8ad0',e.d.n).fx='ribbon'});return 2.6},
+ notes(e){const go=off=>{const gap=twAim(e)+rnd(-1,1);for(let i=0;i<14;i++){const a=i*TAU/14+off;if(twAng(a,gap)>.5)twShoot(e,a,70,e.dmg*.7,'note','#ffc8f0')}};go(0);if(e.phase===2)twLater(.7,()=>go(.22));return 2.6},
+ finale(e){let g=twAim(e)+1;const go=()=>{g+=rnd(.7,1.2);twWaveRing(e.x,e.y,90,330,{a:g,half:.75},.9,e.dmg,'#ff8ad0',e.d.n).fx='finale'};go();twLater(1.1,go);twLater(2.2,go);twSay(e,'Grand finale!','#ffc8f0');return 3.8},
+ lunge(e){twDummyLunge(e,1.15);if(e.phase===2)twLater(1.4,()=>{if(e.hp>0&&!(e.tk.open>0))twDummyLunge(e,.95)});twSay(e,'Splinters, heel!');return e.phase===2?3.4:2.4},
+ splinters(e){const f=RUN.twf,q=f.dummy||e;twVolley(e,{x:q.x,y:q.y},'splinter','#e8b878',6,.22,118,e.phase===2?[.45,.85,1.25]:[.45,.95]);return 2.6},
+ voices(e){const p=RUN.p;for(let i=0;i<(e.phase===2?5:3);i++){const x=twRx(p.x+(i?rnd(-70,70):0)),y=twRy(p.y+(i?rnd(-50,50):0)),q=twCirc(x,y,24,1+i*.18,e.dmg,'#ffd060',e.d.n);q.fx='voice';q.fn=z=>RUN.texts.push({x:z.x,y:z.y-12,s:'HA!',t:0,col:'#ffd060'})}return 2.7},
+ strings(e){const p=RUN.p,go=(x,y,w)=>{twLine(x,TS,Math.PI/2,RPH-TS*2,9,w,e.dmg,'#e0d6c3',e.d.n).fx='string';twLine(TS,y,0,RPW-TS*2,9,w,e.dmg,'#e0d6c3',e.d.n).fx='string'};go(p.x,p.y,1);if(e.phase===2)twLater(.8,()=>go(RUN.p.x,RUN.p.y,.85));return 2.6},
+ twin(e){twDummyLunge(e,1.15);const a=twAim(e);twLine(e.x,e.y,a,twReach(e.x,e.y,a),10,1.15,e.dmg,'#c8a06a',e.d.n);twSay(e,'Both together now!');return 3},
+ bignote(e){const f=RUN.twf,a=twAim(e);f.note={x:e.x,y:e.y-14,vx:Math.cos(a)*68,vy:Math.sin(a)*68,t:5,back:0};twSay(e,'Laaaaa!','#cfeaff');return 2.8},
+ bars(e){const p=RUN.p,y0=clamp(p.y,TS*1.7,RPH-TS*1.7),rows=[y0,y0<RPH/2?y0+52:y0-52,y0<RPH/2?y0+104:y0-104];rows.forEach((y,i)=>{if(y>TS&&y<RPH-TS)twLine(TS,y,0,RPW-TS*2,10,1+i*.3,e.dmg,'#8fd0ff',e.d.n).fx='bar'});if(e.phase===2)twLater(1.3,()=>{const x=RUN.p.x;for(const d of[0,64,-64])if(x+d>TS&&x+d<RPW-TS)twLine(x+d,TS,Math.PI/2,RPH-TS*2,10,.9,e.dmg,'#8fd0ff',e.d.n).fx='bar'});return 3},
+ cymbals(e){const x=RUN.p.x,side=(u,w)=>{const a=clamp(x+u,TS,RPW-TS),b=clamp(x+u+w,TS,RPW-TS);if(b-a>6)twRect((a+b)/2,RPH/2,b-a,RPH-TS*2,.95,e.dmg,'#ffd060',e.d.n).fx='cymbal'};side(-66,50);side(16,50);twLater(.95,()=>{if(e.hp>0)twRect(clamp(x,TS+18,RPW-TS-18),RPH/2,34,RPH-TS*2,.75,e.dmg,'#ffd060',e.d.n).fx='cymbal'});twSay(e,'And... CRASH!');return 2.8},
+ crescendo(e){const go=()=>{twWaveRing(e.x,e.y,104,330,{a:twAim(e)+rnd(-1.3,1.3),half:.52},.9,e.dmg,'#8fd0ff',e.d.n).fx='crescendo'};go();twLater(.9,go);if(e.phase===2)twLater(1.8,go);return 3.3},
+ solo(e){const a0=twAim(e);for(let i=0;i<12;i++){const a=a0+i*.62,r=26+i*9;twCirc(twRx(e.x+Math.cos(a)*r),twRy(e.y+Math.sin(a)*r),19,.9+i*.13,e.dmg,'#8fd0ff',e.d.n).fx='voice'}twSay(e,'MY SOLO!','#cfeaff');return 3.2},
+ lights(e){const f=RUN.twf,a=[];for(let i=0;i<3;i++)a.push(Object.assign(twSpot(e,40,a),{got:0}));f.lights={a,t:e.phase===2?6:7};twSay(e,'Lights! Camera!');twLater(1,()=>{if(e.hp>0)twLine(e.x,e.y,twAim(e),330,12,.9,e.dmg,'#ffd040',e.d.n).fx='knock'});return 3},
+ megaphone(e){const go=w=>{twCone(e.x,e.y,twAim(e),.62,150,w,e.dmg,'#ffd040',e.d.n).fx='shush'};go(1);twSay(e,'ACTION!');if(e.phase===2)twLater(1.1,()=>go(.8));return 2.6},
+ props(e){const p=RUN.p;for(let i=0;i<(e.phase===2?7:5);i++){const q=twCirc(twRx(p.x+(i?rnd(-80,80):0)),twRy(p.y+(i?rnd(-56,56):0)),19,1+i*.14,e.dmg,'#b0a8c0',e.d.n);q.fx='anvil';q.fn=z=>{burst(z.x,z.y,'#8a8692',7,60);noise(.08,200,.08,1)}}return 2.9},
+ extras(e){twSay(e,'Extras! On stage!');twAdds(e.phase===2?5:4);return 3.1},
+ mark(e){const p=RUN.p;let x=p.x,y=p.y;for(let k=0;k<30;k++){const a=rnd(0,TAU),d=rnd(48,84);x=p.x+Math.cos(a)*d;y=p.y+Math.sin(a)*d;if(x>TS*2.6&&y>TS*2.6&&x<RPW-TS*2.6&&y<RPH-TS*2.6)break}const q=twRing(twRx(x),twRy(y),31,460,null,1.75,e.dmg*1.4,'#ffd040',e.d.n);q.fx='evict';twSay(e,'HIT YOUR MARK!','#ff6a5a');return 3.4}});
+/* ---------- feats: twelve hard goals a season. They are account-wide; looks at 4, 8 and 12, titles at 6 and 12 ---------- */
+const TW_FEATS={
+ 1:[['a1','Clean entrance','Beat the Doorman without rolling.'],['a2','Three strikes','Trick one guardian open three times in one fight.'],['a3','One-trick climber','Climb from floor 1 and clear floor 10 holding one power at most.'],
+  ['a4','Dry run','Climb from floor 1 and clear floor 15 without your flask.'],['a5','Safety first','Finish all three trap floors without a single hit.'],['a6','Untouchable','Beat a guardian without being hit.'],
+  ['a7','Never overdue','Beat Madame Overdue in under 60 s.'],['a8','Kitchen closed','Beat the Chef without drinking.'],['a9','Glutton for it','Clear five harsh floors in one climb.'],
+  ['a10','Know their secrets','Trick all five guardians open at least once.'],['a11','Travelling light','Climb from floor 1 and clear floor 21 with no powers.'],['a12','Rent free','Beat the Landlord without drinking.']],
+ 2:[['b1','Gatecrasher','Beat Mr. Stubbs without rolling.'],['b2','Seeing stars','Trick Pirouette open twice in one fight.'],['b3','One-man show','Climb from floor 1 and clear floor 10 holding one power at most.'],
+  ['b4','Dry rehearsal','Climb from floor 1 and clear floor 15 without your flask.'],['b5','Stunt double','Finish all three trap floors without a single hit.'],['b6','Flawless show','Beat a guardian without being hit.'],
+  ['b7','Perfect pitch','Beat the Maestro in under 75 s.'],['b8','Tied in knots','Tangle Gus twice in one fight.'],['b9','Hard to please','Clear five harsh floors in one climb.'],
+  ['b10','Backstage pass','Trick all five guardians open at least once.'],['b11','No script','Climb from floor 1 and clear floor 21 with no powers.'],['b12','The final bow','Beat the Director without drinking.']]};
+const twFeatHas=id=>!!(S&&S.tw&&S.tw.feat&&S.tw.feat[id]);
+const twFeatN=s=>TW_FEATS[s].filter(q=>twFeatHas(q[0])).length;
+function twFeat(id){const s=id[0]==='b'?2:1,q=TW_FEATS[s].find(q=>q[0]===id);if(!q)return false;const A=twAcct();if(A.feat[id])return false;A.feat[id]=1;toast('Tower feat: '+q[1],'#ffd040');const n=twFeatN(s);
+ for(const k in TW_LOOKS){const L0=TW_LOOKS[k];if(L0.f===n&&L0.s===s){A.look[k]=1;toast('New look: '+L0.n,'#e8b04a')}}checkAch();save();return true}
+const twFid=n=>(twS()===2?'b':'a')+n;
+function twFeatOpen(e){const f=RUN.twf,A=twAcct(),s=twS();A.tr[e.twg]=1;const G=f.gf;if(G)G.opens++;
+ if(twOrder(s).every(k=>A.tr[k]))twFeat(twFid(10));if(!G)return;if(s===1&&G.opens>=3)twFeat('a2');if(e.twg==='pirou'&&G.opens>=2)twFeat('b2');if(e.twg==='gus'&&G.opens>=2)twFeat('b8')}
+function twFeatGuard(g){const G=RUN.twf.gf;if(!G)return;if(!G.hit)twFeat(twFid(6));
+ if(g==='door'&&!G.roll)twFeat('a1');if(g==='clock'&&G.t<60)twFeat('a7');if(g==='chef'&&!G.drink)twFeat('a8');if(g==='lord'&&!G.drink)twFeat('a12');
+ if(g==='stubbs'&&!G.roll)twFeat('b1');if(g==='maestro'&&G.t<75)twFeat('b7');if(g==='director'&&!G.drink)twFeat('b12')}
+function twFeatFloor(){const R=RUN,tc=R.tc,t=tc.t,one=tc.from===1;
+ if(one&&t===10&&tc.pw.length<=1)twFeat(twFid(3));if(one&&t===15&&!tc.drank)twFeat(twFid(4));if(one&&t===21&&!tc.pw.length)twFeat(twFid(11));
+ if(tc.kind==='fight'&&tc.rules.some(k=>TW_RULES[k].harsh)){tc.harsh=(tc.harsh||0)+1;if(tc.harsh>=5)twFeat(twFid(9))}
+ if(tc.kind==='trap'&&R.gs&&R.gs.hits===0){const A=twAcct();A.trap[tc.goal]=1;if((twS()===2?TW_TRAPS2:TW_TRAPS).every(k=>A.trap[k]))twFeat(twFid(5))}}
+/* ---------- season two looks and every feat look ---------- */
+for(const k in TW_LOOKS)TW_LOOKS[k].s=1;
+Object.assign(TW_LOOKS,{
+ lantern:{n:'Firefly lantern',s:1,f:4,col:'#ffd860'},crown:{n:'Penthouse crown',s:1,f:8,col:'#ffd040'},shade:{n:'Golden shadow',s:1,f:12,col:'#e8b04a'},
+ stubs:{n:'Ticket stubs',s:2,g:'stubbs',col:'#ff8a5a'},ribbon:{n:'Pink ribbons',s:2,g:'pirou',col:'#ff8ad0'},buddy:{n:'Shoulder dummy',s:2,g:'gus',col:'#c8a06a'},humming:{n:'Humming notes',s:2,g:'maestro',col:'#8fd0ff'},beret:{n:'Red beret',s:2,g:'director',col:'#d0304a'},
+ mask:{n:'Stage masks',s:2,f:4,col:'#f4ecd8'},footl:{n:'Footlights',s:2,f:8,col:'#ffe27a'},windkey:{n:'Wind-up key',s:2,f:12,col:'#ffd040'}});
+const twLookHas=k=>{const L0=TW_LOOKS[k];return L0.g?!!(S&&S.tw&&S.tw.g&&S.tw.g[L0.g]>0):twFeatN(L0.s)>=L0.f};
+{const k=id=>S&&S.tw&&S.tw.g&&S.tw.g[id]>0,n=(s,v)=>()=>twFeatN(s)>=v;ACH.push(['tws10','Ticket Holder','Beat Mr. Stubbs in the Clockwork Theatre',6,()=>k('stubbs')],['tws20','Prima','Beat Madame Pirouette',9,()=>k('pirou')],['tws30','Nobody\'s Dummy','Beat Gus and Splinters',11,()=>k('gus')],['tws40','Virtuoso','Beat Maestro Fortissimo',13,()=>k('maestro')],['tws50','Star of the Show','Beat the Director',22,()=>k('director')],
+ ['twf1a','Tower Regular','6 tower feats of season one',10,n(1,6)],['twf1b','Living Legend','All 12 tower feats of season one',25,n(1,12)],['twf2a','Understudy','6 tower feats of season two',10,n(2,6)],['twf2b','Standing Ovation','All 12 tower feats of season two',25,n(2,12)])}
 /* ---------- the tower page (under Raids) ---------- */
-let twInfo='';
+let twInfo='',twView='climb',twFsel='';
 function twSprIcon(g,seen){const cv=mkCanvas(32,32);const c=cv.getContext('2d');if(c){if(seen)withCtx(c,()=>twSprite(16,29,g,0,0));else{c.fillStyle='#6a6488';c.font='700 20px "Pixelify Sans",monospace';c.textAlign='center';c.textBaseline='middle';c.fillText('?',16,16)}}return cv}
-function twPage(b){const H=hero(),open=twOpen(H),w=H.tw||{best:0,cp:0,base:0,ups:{m:0,v:0,g:0}},A=S.tw||{g:{},look:{}},[map,det]=mapDet(b);twCardBox();det.classList.add('rbody');det.style.setProperty('--bc','#c8a0ff');det.appendChild(el('b',null,'Endless Tower'));
+function twPage(b){const H=hero(),open=twOpen(H),s=twSeason(H),SE=TW_SEASONS[s],w=(s===2?H.tw&&H.tw.s2:H.tw)||{best:0,cp:0,base:0},ups=H.tw&&H.tw.ups||{m:0,v:0,g:0},A=S.tw||{g:{},look:{}},[map,det]=mapDet(b);twCardBox();det.classList.add('rbody');det.style.setProperty('--bc',SE.col);det.appendChild(el('b',null,SE.n));
  if(!open){say(map,'A tower with no top. One fight per floor under a new rule, puzzles and traps between, and a guardian with opinions every 10 floors.');say(map,'Bring your own hero and gear. No key needed.');det.appendChild(el('p','rw','Locked'));say(det,'Reach dungeon floor '+TW_OPEN+' with this hero to open it. Deepest so far: floor '+(H.deepest||0)+'.');return}
- const starts=twStarts(H);if(twHeroSel!==H||!starts.includes(twSel)||starts.length>7&&twSel>1&&!starts.slice(-6).includes(twSel))twSel=starts[starts.length-1];twHeroSel=H;
- // left: where to start, the guardians, lasting upgrades and looks
- map.appendChild(el('h3','mh','Start at floor'));const sg=el('div','mgrid twst');for(const f of starts.length>7?[1,...starts.slice(-6)]:starts){const bt=el('button','btn alt'+(f===twSel?' on':''),''+f);bt.setAttribute('aria-pressed',f===twSel);bt.onclick=()=>{twSel=f;sfx('pick');renderHub()};sg.appendChild(bt)}map.appendChild(sg);
- map.appendChild(el('h3','mh','Guardians'));const gg=el('div','mgrid twg');TW_ORDER.forEach((g,i)=>{const n=A.g[g]||0,G=TW_GUARDS[g],bt=el('button','btn alt'+(twInfo===g?' on':''));bt.appendChild(twSprIcon(g,n));bt.appendChild(el('span',null,n?G.short+' x'+n:'Floor '+10*(i+1)));bt.onclick=()=>{twInfo=twInfo===g?'':g;sfx('pick');renderHub()};gg.appendChild(bt)});map.appendChild(gg);
- if(twInfo){const G=TW_GUARDS[twInfo],n=A.g[twInfo]||0;say(map,n?G.n+': "'+G.bye+'"':'Someone waits on floor '+10*(TW_ORDER.indexOf(twInfo)+1)+'. Nobody who met them will say more.','mu')}
- const pend=twPending(H);map.appendChild(el('h3','mh','Lasting upgrades'+(pend?' · '+pend+' to pick':' · one per new checkpoint, up to '+TW_UPS)));const ug=el('div','mgrid twr');for(const k in TW_UPN){const n=w.ups[k]||0,bt=el('button','btn'+(pend&&n<TW_UPMAX?'':' alt'),TW_UPN[k][0]+' '+n+'/'+TW_UPMAX+' · '+TW_UPN[k][1]);bt.disabled=!pend||n>=TW_UPMAX;bt.onclick=()=>{if(twUpgrade(k)){sfx('lvl');renderHub()}};ug.appendChild(bt)}map.appendChild(ug);
- const found=Object.keys(TW_GEAR).filter(k=>(S.codex||[]).includes(k)).length;map.appendChild(el('h3','mh','Looks (tap on or off) · tower gear found '+found+' of '+Object.keys(TW_GEAR).length));const lg=el('div','mgrid twl');for(const k in TW_LOOKS){const L0=TW_LOOKS[k],has=(A.g[L0.g]||0)>0,on=has&&A.look[k],bt=el('button','btn alt'+(on?' on':''),has?L0.n+(on?' ✓':''):'Beat the '+TW_GUARDS[L0.g].short);bt.disabled=!has;bt.setAttribute('aria-pressed',!!on);bt.onclick=()=>{const a=twAcct();if(a.look[k])delete a.look[k];else a.look[k]=1;sfx('pick');save();renderHub()};lg.appendChild(bt)}map.appendChild(lg);
- // right: the numbers and the button
- det.appendChild(el('p','rw',w.best?'Best floor: '+w.best+' · checkpoint: '+w.cp:'Not climbed yet'));
- const next=w.cp+10;det.appendChild(el('p',null,'Next: floor '+next+', '+TW_GUARDS[twGid(next)].short+': tower gear'+((A.g[twGid(next)]||0)?'':', a new look')+(Math.floor(next/10)<=TW_UPS?', an upgrade':'')+'.'));
- det.appendChild(el('p','mu',w.cp?'Double Mythic and Relic odds above floor '+w.cp+' only. Floors below pay normal odds.':'Double Mythic and Relic odds on every floor you have not yet banked.'));
- const d=el('p',S.hc?'dn':'mu',S.hc?'Hardcore: if you die in the tower, this hero is gone for good.':'Death keeps your loot. Restart at a checkpoint.');if(S.hc)d.style.color='#ff6a5a';det.appendChild(d);
- const free=twFree(twSel),base=w.base||twBaseFor(H);det.appendChild(el('p','mu','Floor '+twSel+' plays like dungeon floor '+twDepth(base,twSel)+'. Loot up to level '+twIlvlCap()+'.'+(free?' '+free+' free power'+(free>1?'s.':'.'):'')));
+ const starts=twStarts(H,s);if(twHeroSel!==H||!starts.includes(twSel)||starts.length>7&&twSel>1&&!starts.slice(-6).includes(twSel))twSel=starts[starts.length-1];twHeroSel=H;
+ const btn=(to,text,on,fn,cls)=>{const bt=el('button','btn alt'+(on?' on':'')+(cls||''),text);bt.setAttribute('aria-pressed',!!on);bt.onclick=()=>{fn();sfx('pick');renderHub()};to.appendChild(bt);return bt},line=(c,t,col)=>{const p=el('p',c,t);if(col&&p.style)p.style.color=col;det.appendChild(p)};
+ // one row on top: which season, and what to look at
+ const two=twS2Open(),top=el('div','mgrid twtab'+(two?'':' one'));if(two)for(const n of[1,2])btn(top,TW_SEASONS[n].tab,s===n,()=>{twHero(H).sel=n;twHeroSel=null;twInfo='';twFsel='';save()});
+ for(const[k,t]of[['climb','Climb'],['looks','Looks'],['feats','Feats '+twFeatN(s)+'/12']])btn(top,t,twView===k,()=>{twView=k},' twv');map.appendChild(top);
+ const order=twOrder(s),next=w.cp+10,free=twFree(twSel),base=w.base||twBaseFor(H);
+ if(twView==='climb'){
+  map.appendChild(el('h3','mh','Start at floor'));const sg=el('div','mgrid twst');for(const f of starts.length>7?[1,...starts.slice(-6)]:starts)btn(sg,''+f,f===twSel,()=>{twSel=f});map.appendChild(sg);
+  map.appendChild(el('h3','mh','Guardians'));const gg=el('div','mgrid twg');order.forEach((g,i)=>{const n=A.g&&A.g[g]||0,G=TW_GUARDS[g],bt=btn(gg,'',twInfo===g,()=>{twInfo=twInfo===g?'':g});bt.appendChild(twSprIcon(g,n));bt.appendChild(el('span',null,n?G.short+' x'+n:'Floor '+10*(i+1)))});map.appendChild(gg);
+  const pend=twPending(H);map.appendChild(el('h3','mh','Lasting upgrades'+(pend?' · '+pend+' to pick':' · one per new checkpoint, up to '+TW_UPS)));const ug=el('div','mgrid twr');for(const k in TW_UPN){const n=ups[k]||0,bt=el('button','btn'+(pend&&n<TW_UPMAX?'':' alt'),TW_UPN[k][0]+' '+n+'/'+TW_UPMAX+' · '+TW_UPN[k][1]);bt.disabled=!pend||n>=TW_UPMAX;bt.onclick=()=>{if(twUpgrade(k)){sfx('lvl');renderHub()}};ug.appendChild(bt)}map.appendChild(ug)}
+ else if(twView==='looks'){
+  const found=Object.keys(TW_GEAR).filter(k=>(S.codex||[]).includes(k)).length;map.appendChild(el('h3','mh','Looks (tap on or off) · tower gear found '+found+' of '+Object.keys(TW_GEAR).length));const lg=el('div','mgrid twl');
+  for(const k in TW_LOOKS){const L0=TW_LOOKS[k];if(L0.s!==s)continue;const has=twLookHas(k),on=has&&A.look&&A.look[k],bt=btn(lg,has?L0.n+(on?' ✓':''):L0.g?'Beat '+(['stubbs','pirou','gus'].includes(L0.g)?'':'the ')+TW_GUARDS[L0.g].short:L0.f+' feats',on,()=>{const a=twAcct();if(a.look[k])delete a.look[k];else a.look[k]=1;save()});bt.disabled=!has}map.appendChild(lg)}
+ else{const fg=el('div','mgrid twfg');for(const[id,n]of TW_FEATS[s]){const done=twFeatHas(id);btn(fg,(done?'✓ ':'')+n,twFsel===id,()=>{twFsel=twFsel===id?'':id},done?' done':'')}map.appendChild(fg)}
+ // right: what the choice means, and the button
+ const F=twView==='feats'&&TW_FEATS[s].find(q=>q[0]===twFsel),G=twView==='climb'&&twInfo&&order.includes(twInfo)&&TW_GUARDS[twInfo];
+ if(F){line('rw',F[1],'#ffd040');line(null,F[2]);line('mu',twFeatHas(F[0])?'Done.':'Not done yet.')}
+ else if(twView==='feats'){line('rw',twFeatN(s)+' of 12 done');line(null,'Tap a feat to see how it is done.');line('mu','A rare look at 4, 8 and 12 feats. A title at 6 and 12.')}
+ else if(twView==='looks'){line(null,'Looks show on your hero everywhere.');line('mu','Each guardian gives one. Feats give the rare three.')}
+ else if(G){const n=A.g&&A.g[twInfo]||0;line('rw',n?G.n:'Floor '+10*(order.indexOf(twInfo)+1));line(null,n?'Trick: '+G.trick+'.':'Someone waits here. Nobody who met them will say more.');if(n)line('mu','"'+G.bye+'"')}
+ else{line('rw',w.best?'Best floor: '+w.best+' · checkpoint: '+w.cp:'Not climbed yet');const g=twGid(next,s),up=Math.floor(next/10)<=TW_UPS&&Math.floor(next/10)+Math.floor(((s===2?H.tw&&H.tw.cp:H.tw&&H.tw.s2&&H.tw.s2.cp)||0)/10)<=TW_UPS;
+  line(null,'Next: floor '+next+', '+TW_GUARDS[g].short+': tower gear'+((A.g&&A.g[g]||0)?'':', a new look')+(up?', an upgrade':'')+'.');
+  line('mu',w.cp?'Double Mythic and Relic odds above floor '+w.cp+' only. Floors below pay normal odds.':'Double Mythic and Relic odds on every floor you have not yet banked.');
+  line(S.hc?'dn':'mu',S.hc?'Hardcore: if you die in the tower, this hero is gone for good.':two?'Death keeps your loot. Restart at a checkpoint.':'Death keeps your loot. Beat floor '+TW_S2_AT+' to open season 2.',S.hc?'#ff6a5a':null);
+  line('mu','Floor '+twSel+' plays like dungeon floor '+twDepth(base,twSel)+'. Loot up to level '+twIlvlCap()+'.'+(free?' '+free+' free power'+(free>1?'s.':'.'):''))}
  const bt=el('button','btn','Climb from floor '+twSel);bt.onclick=()=>campGuard(()=>twStart(twSel));det.appendChild(bt)}
-function twStat(st){const best=Math.max(0,...Object.values(S.heroes).map(h=>h.tw?h.tw.best:0)),n=Object.values((S.tw||{}).g||{}).reduce((a,b)=>a+b,0);if(!best&&!n)return;for(const[a,v]of[['Best tower floor',best],['Tower guardians beaten',n]]){const d=el('div');d.append(el('span','mu',a),el('b',null,''+v));st.appendChild(d)}}
+function twStat(st){let best=0,best2=0;for(const h of Object.values(S.heroes))if(h.tw){best=Math.max(best,h.tw.best||0);best2=Math.max(best2,h.tw.s2&&h.tw.s2.best||0)}const n=Object.values((S.tw||{}).g||{}).reduce((a,b)=>a+b,0);if(!best&&!best2&&!n)return;for(const[a,v]of[['Best tower floor',best],...(best2?[['Best theatre floor',best2]]:[]),['Tower guardians beaten',n]]){const d=el('div');d.append(el('span','mu',a),el('b',null,''+v));st.appendChild(d)}}
 // the trophy hall keeps the guardians too
-function twTrophies(b){const A=S.tw;if(!A||!Object.keys(A.g||{}).length)return;b.appendChild(el('h3',null,'Tower guardians · '+Object.keys(A.g).length+' of '+TW_ORDER.length));const g=el('div','chall foes');for(const k of TW_ORDER){const n=A.g[k]||0,c=el('button','card');c.type='button';if(n)c.style.borderColor=TW_GUARDS[k].col;const cv=twSprIcon(k,n);cv.className='tcv';c.appendChild(cv);c.append(el('b',null,n?TW_GUARDS[k].short:'???'),el('small',null,n?'Beaten '+(n>1?n+' times':'once'):'Endless Tower'));c.onclick=()=>{sfx('pick');if(n)toast('"'+TW_GUARDS[k].bye+'"',TW_GUARDS[k].col)};g.appendChild(c)}b.appendChild(g)}
+function twTrophies(b){const A=S.tw;if(!A||!Object.keys(A.g||{}).length)return;const all=twS2Open()?TW_ORDER.concat(TW_ORDER2):TW_ORDER;b.appendChild(el('h3',null,'Tower guardians · '+Object.keys(A.g).length+' of '+all.length));const g=el('div','chall foes');for(const k of all){const n=A.g[k]||0,c=el('button','card');c.type='button';if(n)c.style.borderColor=TW_GUARDS[k].col;const cv=twSprIcon(k,n);cv.className='tcv';c.appendChild(cv);c.append(el('b',null,n?TW_GUARDS[k].short:'???'),el('small',null,n?'Beaten '+(n>1?n+' times':'once'):TW_GUARDS[k].s===2?'Clockwork Theatre':'Endless Tower'));c.onclick=()=>{sfx('pick');if(n)toast('"'+TW_GUARDS[k].bye+'"',TW_GUARDS[k].col)};g.appendChild(c)}b.appendChild(g)}
+/* ---------- 2D drawing of what season two and the tricks put on the stage (the 3D view is 3d/tower3d.js) ---------- */
+function twSprite2(x,y,g,t){const b=Math.round(Math.sin(t*4));
+ if(g==='stubbs'){P(x-8,y-4,6,4,'#222034');P(x+2,y-4,6,4,'#222034');P(x-9,y-18+b,18,14,'#a02c3a');P(x-1,y-18+b,2,14,'#e8b04a');P(x-12,y-17+b,3,10,'#a02c3a');P(x+9,y-17+b,3,10,'#a02c3a');P(x-6,y-27+b,12,9,'#d9a066');P(x-7,y-32+b,14,6,'#a02c3a');P(x-9,y-27+b,18,2,'#2a1a1a');P(x-4,y-24+b,2,2,'#222034');P(x+2,y-24+b,2,2,'#222034');P(x-5,y-21+b,10,2,'#8a8692');P(x+10,y-9+b,8,6,'#ffd040')}
+ else if(g==='pirou'){P(x-2,y-9,2,9,'#f4d8c8');P(x+1,y-13,2,9,'#f4d8c8');P(x-12,y-17+b,24,5,'#ff8ad0');P(x-9,y-19+b,18,3,'#ffc8e8');P(x-4,y-26+b,8,9,'#e05aa0');P(x-4,y-34+b,8,8,'#f4d8c8');P(x-5,y-36+b,10,4,'#6a3a2a');P(x-2,y-40+b,4,4,'#6a3a2a');P(x-2,y-31+b,1,1,'#222034');P(x+2,y-31+b,1,1,'#222034');pline(x-4,y-24+b,x-13,y-32+b,'#f4d8c8',2);pline(x+4,y-24+b,x+13,y-32+b,'#f4d8c8',2)}
+ else if(g==='gus'){P(x-7,y-4,5,4,'#222034');P(x+2,y-4,5,4,'#222034');P(x-10,y-18+b,20,15,'#3a5a8a');P(x-2,y-18+b,4,8,'#f4ecd8');P(x-6,y-28+b,12,10,'#d9a066');P(x-7,y-30+b,14,3,'#6a4a3a');P(x-4,y-24+b,2,2,'#222034');P(x+2,y-24+b,2,2,'#222034');P(x-5,y-21+b,10,2,'#6a4a3a');P(x+9,y-16+b,5,5,'#d9a066')}
+ else if(g==='maestro'){P(x-7,y-4,5,4,'#222034');P(x+2,y-4,5,4,'#222034');P(x-10,y-19+b,20,15,'#1a1a2c');P(x-3,y-19+b,6,11,'#f4ecd8');P(x-2,y-18+b,4,2,'#d04a3a');P(x-8,y-8,4,8,'#1a1a2c');P(x+4,y-8,4,8,'#1a1a2c');P(x-6,y-28+b,12,9,'#e0b890');P(x-9,y-33+b,18,7,'#e8e8f0');P(x-11,y-29+b,4,7,'#e8e8f0');P(x+7,y-29+b,4,7,'#e8e8f0');P(x-4,y-25+b,2,2,'#222034');P(x+2,y-25+b,2,2,'#222034');pline(x+10,y-14+b,x+20,y-28+b,'#f4ecd8',2)}
+ else{P(x-7,y-4,5,4,'#222034');P(x+2,y-4,5,4,'#222034');P(x-10,y-19+b,20,15,'#3a3440');P(x-10,y-19+b,20,3,'#d0304a');P(x-6,y-28+b,12,9,'#d9a066');P(x-8,y-32+b,16,5,'#d0304a');P(x-1,y-34+b,3,3,'#d0304a');P(x-5,y-26+b,4,3,'#222034');P(x+1,y-26+b,4,3,'#222034');P(x-4,y-21+b,8,2,'#663931');P(x+10,y-18+b,9,7,'#ffd040');P(x+19,y-20+b,3,11,'#ffd040')}}
+function twMusicBox2D(x,y,lights){P(x-9,y-10,18,10,'#8a4a6a');P(x-9,y-12,18,3,'#ffc8e8');P(x-1,y-20,2,8,'#f4d8c8');P(x-4,y-17,8,3,'#ff8ad0');pcirc(x,y-4,13+(Math.floor(time*5)%3),'#ff8ad0');lights.push([x,y-8,40,.8])}
+function twDraw2D2(lights){const R=RUN,f=R.twf,p=R.p;
+ if(f.spot){L.globalAlpha=.22;pdisk(f.spot.x,f.spot.y,TW2.spotR,'#ffe27a');L.globalAlpha=1;pcirc(f.spot.x,f.spot.y,TW2.spotR,'#ffe27a');lights.push([f.spot.x,f.spot.y,TW2.spotR*2,.8])}
+ if(f.lime){L.globalAlpha=.2;pdisk(f.lime.x,f.lime.y,TWP.limeR,'#ffffff');L.globalAlpha=1;pcirc(f.lime.x,f.lime.y,TWP.limeR,'#ffe27a');lights.push([f.lime.x,f.lime.y,60,.8])}
+ if(f.fire)for(const q of f.fire){P(q.x-3,q.y-6,6,6,'#ff7a1a');P(q.x-1,q.y-9-(Math.floor(time*9+q.x)%3),3,4,'#ffd060');lights.push([q.x,q.y-4,18,.5])}
+ if(f.decoy){const q=f.decoy;P(q.x-6,q.y-18,12,16,'#c8a06a');P(q.x-4,q.y-23,8,6,'#c8a06a');P(q.x-3,q.y-21,2,2,'#222034');P(q.x+1,q.y-21,2,2,'#222034');P(q.x-1,q.y-2,2,3,'#8a6a3a');lights.push([q.x,q.y-10,26,.5])}
+ if(f.keys)for(const k of f.keys){pcirc(k.x,k.y-5,4,'#ffd040');P(k.x-1,k.y-3,2,8,'#ffd040');P(k.x+1,k.y+2,3,2,'#ffd040');pcirc(k.x,k.y,10*k.t/TW2.keyT+3,'#c89a48');lights.push([k.x,k.y,22,.7])}
+ for(const e of R.ents){if(e.prop||e.spawn>0||e.hp<=0)continue;if(e.str&&e.str.hp>0&&!e.str.dead&&e.id!==e.str.id&&e.x<e.str.x)pline(e.x,e.y-e.r,e.str.x,e.str.y-e.str.r,'#e0d6c3',1);
+  if(e.star){const y=e.y-e.r*2-10;P(e.x-5,y,10,3,'#ffd040');for(const d of[-5,-1,3])P(e.x+d,y-3,2,3,'#ffd040')}}
+ if(f.ticket){const q=f.ticket;P(q.x-7,q.y-8,14,8,'#ffd040');P(q.x-5,q.y-6,10,1,'#8a6426');P(q.x-5,q.y-3,10,1,'#8a6426');pcirc(q.x,q.y-4,11+(Math.floor(time*5)%3),'#ffd040');lights.push([q.x,q.y-4,36,.8])}
+ if(f.carry>0){P(p.x-6,p.y-34,12,7,'#ffd040');P(p.x-4,p.y-32,8,1,'#8a6426')}
+ if(f.box)twMusicBox2D(f.box.x,f.box.y,lights);
+ if(f.note){const q=f.note;pdisk(q.x,q.y,6,q.back?'#ffffff':'#8fd0ff');P(q.x+4,q.y-14,2,14,'#cfeaff');P(q.x+5,q.y-14,6,3,'#cfeaff');lights.push([q.x,q.y,30,.8])}
+ if(f.lights)for(const q of f.lights.a)if(!q.got){L.globalAlpha=.25;pdisk(q.x,q.y,14,'#ffe27a');L.globalAlpha=1;pcirc(q.x,q.y,14,'#ffd040');P(q.x-1,q.y-7,2,14,'#ffffff');P(q.x-7,q.y-1,14,2,'#ffffff');lights.push([q.x,q.y,36,.9])}
+ const g=R.ents.find(e=>e.twg==='gus'&&e.hp>0),q=f.dummy;if(g&&q){P(q.x-5,q.y-10,10,8,'#d0304a');P(q.x-5,q.y-18,10,9,'#e8b878');P(q.x-3,q.y-15,2,2,'#222034');P(q.x+1,q.y-15,2,2,'#222034');P(q.x-3,q.y-11,6,1,'#663931');P(q.x-4,q.y-3,3,3,'#3a2416');P(q.x+1,q.y-3,3,3,'#3a2416');lights.push([q.x,q.y-10,30,.6])}}
+function twLook2D2(p,lights){const x=p.x,y=p.y;
+ if(twLook('lantern')){const lx=x+Math.cos(time*1.5)*15,ly=y-16+Math.sin(time*2.3)*5;P(lx-2,ly-2,4,5,'#ffd860');lights.push([lx,ly,26,.7])}
+ if(twLook('crown')){P(x-5,y-25,10,3,'#ffd040');for(const d of[-5,-1,3])P(x+d,y-28,2,3,'#ffd040')}
+ if(twLook('shade')){L.globalAlpha=.4;pdisk(x,y+1,9,'#ffd040');L.globalAlpha=1}
+ if(twLook('stubs'))for(let i=0;i<3;i++){const a=time*1.4+i*TAU/3;P(x+Math.cos(a)*14-3,y-10+Math.sin(a)*5,6,3,'#ff8a5a')}
+ if(twLook('ribbon'))for(let i=0;i<8;i++){const a=time*3-i*.35;P(x+Math.cos(a)*12,y-6-i*1.6+Math.sin(a)*4,2,2,'#ff8ad0')}
+ if(twLook('buddy')){P(x+5,y-18,5,5,'#e8b878');P(x+5,y-13,5,4,'#d0304a')}
+ if(twLook('humming'))for(let i=0;i<3;i++){const u=(time*.6+i/3)%1,nx=x+Math.sin(i*2.4+time)*12,ny=y-12-u*18;P(nx,ny,3,3,'#8fd0ff');P(nx+2,ny-6,1,7,'#8fd0ff')}
+ if(twLook('beret')){P(x-6,y-25,12,4,'#d0304a');P(x-1,y-27,3,3,'#d0304a')}
+ if(twLook('mask'))for(let i=0;i<2;i++){const a=time*1.2+i*Math.PI,mx=x+Math.cos(a)*16,my=y-12+Math.sin(a)*5;P(mx-3,my-3,6,7,i?'#c8a0ff':'#f4ecd8');P(mx-2,my-1,1,1,'#222034');P(mx+1,my-1,1,1,'#222034')}
+ if(twLook('footl'))for(let i=0;i<6;i++){const a=i*TAU/6+time*.6;P(x+Math.cos(a)*14-1,y+Math.sin(a)*7-1,3,3,'#ffe27a')}
+ if(twLook('windkey')){const c=Math.abs(Math.cos(time*3))*5+1;P(x-c-8,y-14,c,6,'#ffd040');P(x-8,y-12,4,2,'#ffd040')}}
 /* ---------- 2D drawing (the 3D view is 3d/tower3d.js) ---------- */
 // guardians as small figures, feet at (x,y)
 function twSprite(x,y,g,t,hurtT){const b=Math.round(Math.sin(t*4));
+ if(TW_ORDER2.includes(g))return twSprite2(x,y,g,t);
  if(g==='door'){P(x-8,y-4,6,4,'#222034');P(x+2,y-4,6,4,'#222034');P(x-10,y-18+b,20,14,'#2c4a8a');P(x-1,y-17+b,2,12,'#e8b04a');for(let i=0;i<3;i++){P(x-5,y-15+b+i*4,2,2,'#ffd860');P(x+3,y-15+b+i*4,2,2,'#ffd860')}P(x-13,y-17+b,4,11,'#2c4a8a');P(x+9,y-17+b,4,11,'#2c4a8a');P(x-6,y-26+b,12,9,'#d9a066');P(x-7,y-30+b,14,5,'#2c4a8a');P(x-7,y-26+b,14,2,'#e8b04a');P(x-4,y-23+b,2,2,'#222034');P(x+2,y-23+b,2,2,'#222034');P(x-4,y-20+b,8,2,'#663931')}
  else if(g==='clock'){P(x-8,y-14,16,14,'#76428a');P(x-6,y-21+b,12,8,'#8a5aa8');P(x-5,y-28+b,10,8,'#d9a066');P(x-6,y-33+b,12,6,'#b8b0c0');P(x-3,y-36+b,6,4,'#b8b0c0');P(x-5,y-25+b,4,3,'#cbdbfc');P(x+1,y-25+b,4,3,'#cbdbfc');P(x-1,y-24+b,2,1,'#45283c');P(x-4,y-21+b,8,1,'#663931');P(x+6,y-18+b,8,10,'#8f563b');P(x+7,y-17+b,6,8,'#f4ecd8')}
  else if(g==='chef'){P(x-9,y-4,6,4,'#45283c');P(x+3,y-4,6,4,'#45283c');P(x-12,y-18+b,24,15,'#e8e4dc');P(x-2,y-18+b,4,15,'#cbc6bc');P(x-8,y-20+b,16,3,'#d04a3a');P(x-7,y-28+b,14,9,'#d9a066');P(x-8,y-33+b,16,6,'#ffffff');P(x-6,y-40+b,12,8,'#ffffff');P(x-5,y-25+b,2,2,'#222034');P(x+3,y-25+b,2,2,'#222034');P(x-6,y-22+b,12,2,'#663931');P(x+13,y-22+b,7,9,'#9badb7');P(x+13,y-13+b,2,6,'#8f563b')}
  else if(g==='goose'){P(x-5,y-4,3,4,'#df7126');P(x+2,y-4,3,4,'#df7126');P(x-11,y-15+b,20,11,'#f4f0e0');P(x-15,y-17+b,6,6,'#f4f0e0');P(x+4,y-28+b,5,15,'#f4f0e0');P(x+3,y-32+b,9,7,'#f4f0e0');P(x+11,y-29+b,7,3,'#df7126');P(x+7,y-30+b,2,2,'#222034');P(x+2,y-35+b,10,4,'#9badb7');P(x+5,y-39+b,3,5,'#d04a3a');P(x-8,y-13+b,10,6,'#d8d4c4');pline(x+10,y-6+b,x+22,y-26+b,'#d9a066',2);P(x+20,y-30+b,4,5,'#cbdbfc')}
  else{P(x-7,y-5,5,5,'#222034');P(x+2,y-5,5,5,'#222034');P(x-10,y-19+b,20,15,'#2e5a3a');P(x-2,y-19+b,4,10,'#f4ecd8');P(x-1,y-17+b,2,8,'#d04a3a');P(x-6,y-27+b,12,9,'#d9a066');P(x-9,y-29+b,18,3,'#222034');P(x-6,y-38+b,12,10,'#222034');P(x-6,y-31+b,12,2,'#d04a3a');P(x-4,y-24+b,2,2,'#222034');pcirc(x+3,y-23+b,2,'#ffd040');P(x-4,y-20+b,8,1,'#663931');P(x+9,y-14+b,8,8,'#d9a066');P(x+12,y-13+b,2,6,'#2e5a3a')}}
 function twGuard2D(e,lights){if(e.spawn>0){const r=Math.round(e.r*(1+e.spawn*2));pcirc(e.x,e.y-2,r,e.d.col);lights.push([e.x,e.y-2,r*2.5,.8]);return}shadow(e.x,e.y,e.r*2+6);const pf=FL;FL=e.hitT>0?1:0;twSprite(e.x,e.y,e.twg,e.t+(e.act>0?e.t*2:0),0);FL=pf;
- if(e.stun>0||e.frz>0)for(let i=0;i<3;i++){const a=time*6+i*2.1;P(e.x+Math.cos(a)*9,e.y-40+Math.sin(a)*2,2,2,e.frz>0?'#a8e8ff':'#fbf236')}if(e.phase===2){L.globalAlpha=.5;pcirc(e.x,e.y-2,e.r+4+(Math.floor(time*5)%2),'#ff3a3a');L.globalAlpha=1}lights.push([e.x,e.y-16,56,.8])}
+ const open=e.tk&&e.tk.open>0;if(e.tk){pcirc(e.x,e.y-2,e.r+7,open?'#ffd040':'#8fb8ff');if(!open)pcirc(e.x,e.y-2,e.r+8,'#5a7ac0')}
+ if(e.stun>0||e.frz>0||open)for(let i=0;i<3;i++){const a=time*6+i*2.1;P(e.x+Math.cos(a)*9,e.y-40+Math.sin(a)*2,2,2,e.frz>0?'#a8e8ff':'#fbf236')}if(e.phase===2){L.globalAlpha=.5;pcirc(e.x,e.y-2,e.r+4+(Math.floor(time*5)%2),'#ff3a3a');L.globalAlpha=1}lights.push([e.x,e.y-16,56,.8])}
 function twShape2D(q,lights){const u=1-clamp(q.t/q.w0,0,1),on=q.t>0;if(q.k==='wave'){if(on){if(Math.floor(time*10)%2)pcirc(q.x,q.y,10+u*14,q.col);if(q.gap){L.globalAlpha=.5;parc(q.x,q.y,30,q.gap.a-q.gap.half,q.gap.a+q.gap.half,'#6aff8a',3);L.globalAlpha=1}return}for(const o of[-3,0,3]){if(q.r+o<4)continue;if(q.gap)parc(q.x,q.y,q.r+o,q.gap.a+q.gap.half,q.gap.a+TAU-q.gap.half,o?q.col:'#ffffff',1);else pcirc(q.x,q.y,q.r+o,o?q.col:'#ffffff')}lights.push([q.x,q.y,q.r,.3]);return}
  if(!q.dmg&&q.k==='line')return;const path=(k)=>{L.beginPath();if(q.k==='circ')L.arc(q.x,q.y,Math.max(.5,q.r*k),0,TAU);else if(q.k==='rect')L.rect(q.x-q.w*k/2,q.y-q.h*k/2,q.w*k,q.h*k);
    else if(q.k==='line'){const c=Math.cos(q.a),s=Math.sin(q.a),l=q.len*k,h=q.hw;L.moveTo(q.x+s*h,q.y-c*h);L.lineTo(q.x+c*l+s*h,q.y+s*l-c*h);L.lineTo(q.x+c*l-s*h,q.y+s*l+c*h);L.lineTo(q.x-s*h,q.y+c*h);L.closePath()}
@@ -9106,12 +9413,14 @@ function twShape2D(q,lights){const u=1-clamp(q.t/q.w0,0,1),on=q.t>0;if(q.k==='wa
  else{L.globalAlpha=.75*clamp(q.flash/.22,0,1);L.fillStyle=q.col||'#ffffff';path(1);L.fill()}
  L.restore();L.globalAlpha=1;
  if(on&&q.fx==='anvil'){const h=(1-u)*(1-u)*80;P(q.x-7,q.y-10-h,14,5,'#8a8692');P(q.x-4,q.y-5-h,8,3,'#6a6670');P(q.x-6,q.y-2-h,12,3,'#8a8692')}
+ if(on&&q.fx==='tomato'){const h=Math.sin(u*Math.PI)*30+(1-u)*10;pdisk(q.x,q.y-4-h,4,'#e83a2a');P(q.x-1,q.y-9-h,3,2,'#6abe30')}
  if(on&&q.fx==='egg'){const h=Math.sin(u*Math.PI)*34+(1-u)*10;pdisk(q.x,q.y-5-h,5,'#f4f0e0');P(q.x-2,q.y-8-h,2,2,'#ffffff')}
  if(!on&&q.fx==='bolt'){let x=q.x,y=q.y-110;for(let i=1;i<=6;i++){const nx=i<6?q.x+((i*37)%11)-5:q.x,ny=q.y-110+i*18.3;pline(x,y,nx,ny,'#fff090',2);x=nx;y=ny}lights.push([q.x,q.y-10,70,1])}}
 function twDraw2D(lights){const R=RUN,f=R.twf,p=R.p;const soup=R.twG&&R.twG.soup;if(soup&&soup.room===R.room){pdisk(soup.x,soup.y,20,'rgba(232,160,70,.45)');pcirc(soup.x,soup.y,20,'#ffd080');lights.push([soup.x,soup.y,34,.6])}
  if(!R.tc||!f)return;const rm=R.room,h=rm.twHome;
  if(h){P(h.x-9,h.y-22,18,24,'#5a3a24');P(h.x-7,h.y-20,14,22,'#120d0b');P(h.x-7,h.y-20,14,2,'#d9a066');pcirc(h.x,h.y,11+(Math.floor(time*3)%2),'#8fe0ff');lights.push([h.x,h.y-8,40,.7])}
  for(const q of f.tg)twShape2D(q,lights);
+ twDraw2D2(lights);
  if(f.orbs)for(const o of f.orbs){pdisk(o.x,o.y-4-Math.sin(o.t*5),3,'#ff4a5a');P(o.x-1,o.y-6-Math.sin(o.t*5),1,1,'#ffffff');lights.push([o.x,o.y-4,16,.5])}
  if(f.bombs)for(const b of f.bombs){const u=clamp(b.t/.36,0,1),x=lerp(b.x,b.tx,u),y=lerp(b.y,b.ty,u)-Math.sin(u*Math.PI)*22;pdisk(x,y-4,4,'#35343a');P(x-1,y-10,2,3,'#ff8a3a');lights.push([x,y,20,.6])}
  if(f.echo){L.globalAlpha=.55;pdisk(f.echo.x,f.echo.y-8,6,'#8a7aff');pcirc(f.echo.x,f.echo.y,36*(1-clamp(f.echo.t/.55,0,1)),'#8a7aff');L.globalAlpha=1}
@@ -9122,6 +9431,7 @@ function twDraw2D(lights){const R=RUN,f=R.twf,p=R.p;const soup=R.twG&&R.twG.soup
  if(twHas('well')){const cx=RPW/2,cy=RPH/2;for(let i=0;i<4;i++){const r=44-((time*22+i*11)%44);if(r>3)pcirc(cx,cy,r,'#5fcde4')}pdisk(cx,cy,6,'#05030c')}}
 // looks the player has switched on: under the hero and on him
 function twLook2D(p,y,lights){if(!S||!S.tw||!S.tw.look)return;const x=p.x;
+ twLook2D2(p,lights);
  if(twLook('brass')){pcirc(x,p.y,11,'#e8b04a');pcirc(x,p.y,12,'#ffd860')}if(twLook('coins')){L.globalAlpha=.45;pdisk(x,p.y-7,11,'#8ee060');L.globalAlpha=1;lights.push([x,p.y-7,30,.5])}
  if(twLook('cape')){P(x-7,y-13,3,12,'#f4f0e0');P(x-8,y-6,3,7,'#d8d4c4')}if(twLook('hat')){P(x-5,y-23,10,3,'#ffffff');P(x-4,y-28,8,6,'#ffffff')}
  if(twLook('pages'))for(let i=0;i<3;i++){const a=time*1.7+i*TAU/3;P(x+Math.cos(a)*13-2,y-12+Math.sin(a)*5,4,5,'#f4ecd8')}}
@@ -9162,7 +9472,7 @@ lbStart,lbTick,lbEnd,lbSkip,lbFull,lbBurst,LB_LINE,RVMAX,
 DB,DB_MAX,DB_LESS,dbClear,debrisTick,smash,smashStyle,smashMode,chunk,PB,SET,settingsMenu,
 KEEPERS,KP_HP,KP_DMG,kpNew,kpMem,kpLine,kpBeaten,kpDanger,kpIn,kpReap,kpChain,kpToll,kpVanish,kpWell,kpPhase,kpKey,keeperMenu,keeperDone,ZSOPT,ZSUR,zsMark,zsPlace,zsHurt:zsEnv,zoneTune,enemyPool,spawnWave,packUp,bountyDesc,EN,HOMEZ,VISIT,BIOMES,spawnEnemy,update,hurt,killE});
 Object.assign(window.__GD,{GVA,GV_BASE,GV_2D,gvKey,gvIcon,gvCompare,gvNext,gvSpec,gearDraw2D,withCtx,JT,OFF,BASEN,SLOTS});// 4.1 armor looks
-Object.assign(window.__GD,{twHub:()=>{subT.raids='tower';showHub('raids')},TW_SC,TW_OPEN,twClash,twLeaveMenu,TW_RULES,TW_POW,TW_GEAR,TW_GUARDS,TW_ORDER,TW_MOVES,TW_LOOKS,TW_UPN,TWN,TW_PUZ,TW_TRAPS,twOpen,twStart,twStarts,twPlan,twRollRules,twClash,twHero,twAcct,twPending,twUpgrade,twDepth,twBaseFor,twDanger,twNext,twPage,twGain,twRollOffer,twOfferMenu,twUpMenu,twLeaveMenu,twCardOff,twWave,twGuardSpawn,twGid,twGuardName,twEnter,twDropGear,twLoadFloor,twTrophies,twSawAt,twInside,twOdds,twCleanSave,twCleanHero,twSave,twTaken,twHurt,twClimb,twPack,dropItem,dropRelic,campTrophy,killE,hurt,hurtP,healP,drink,dash});
+Object.assign(window.__GD,{TW2,TWP,TW_P2,TW_TK,TW_ORDER2,TW_TRAPS2,TW_FEATS,TW_SEASONS,TW_STAGE,TW_S2_AT,twS2Open,twSeason,twTrack,twFeat,twFeatN,twFeatHas,twFeatFloor,twFeatGuard,twLookHas,twOpenG,twRuleKeys,twPowText,twTrapDanger,twArm,twFlatX,biome,zoneIdx,twHub:()=>{subT.raids='tower';showHub('raids')},TW_SC,TW_OPEN,twClash,twLeaveMenu,TW_RULES,TW_POW,TW_GEAR,TW_GUARDS,TW_ORDER,TW_MOVES,TW_LOOKS,TW_UPN,TWN,TW_PUZ,TW_TRAPS,twOpen,twStart,twStarts,twPlan,twRollRules,twClash,twHero,twAcct,twPending,twUpgrade,twDepth,twBaseFor,twDanger,twNext,twPage,twGain,twRollOffer,twOfferMenu,twUpMenu,twLeaveMenu,twCardOff,twWave,twGuardSpawn,twGid,twGuardName,twEnter,twDropGear,twLoadFloor,twTrophies,twSawAt,twInside,twOdds,twCleanSave,twCleanHero,twSave,twTaken,twHurt,twClimb,twPack,dropItem,dropRelic,campTrophy,killE,hurt,hurtP,healP,drink,dash});
 }
 </script>
 </body></html>
