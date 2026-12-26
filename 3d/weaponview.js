@@ -86,18 +86,26 @@ export function makeView(C){
  let main=null,next=null,show=null,t=0,drawn=0,errs=0;
  // a weapon on the stage: the model, leaning, inside a turntable that the star look hangs on
  function slot(key,spec){const s={key,spec,g:new THREE.Group(),w:null,v:null,dead:false,shot:false,spin:0};const lean=new THREE.Group();lean.position.y=H0;s.g.add(lean);s.g.position.set(SX,0,0);
-  buildWeapon(spec,ld).then(w=>{if(s.dead){freeWeapon(w);return}s.w=w;lean.rotation.z=w.shape.tilt;lean.add(w.g);
+  if(spec.gear)pieceSlot(s,lean);else buildWeapon(spec,ld).then(w=>{if(s.dead){freeWeapon(w);return}s.w=w;lean.rotation.z=w.shape.tilt;lean.add(w.g);
    const n=spec.stars|0;dressRarity(w,{rar:spec.rar,col:spec.col,set:spec.set});
    // the same star look the hero wears (looks3d.js). A "bow" has no swing ribbons, which a turning model never needs.
    const v={g:s.g,own:[],ms:[],glows:[],cur:null,busy:0,free(){}};s.g.visible=false;world.add(s.g);looks.dress(v,{eq:{weapon:{id:'wv'+n,stars:n,rar:spec.rar,kind:'bow'}}},w.meshes.filter(m=>!m.userData.fx),()=>null);
    if(v.sx){const f=spec.kind==='wraps'||spec.kind==='fistb'?.8:.62;for(const q of v.sx.glows)q.scale.multiplyScalar(f);for(const q of v.sx.orbit){q.s.scale.multiplyScalar(.72);q.tail.scale.multiplyScalar(.7)}}s.v=v}).catch(e=>{console.warn('weapon view',e);errs++});return s}
- function drop(s){if(!s)return;s.dead=true;if(s.v){s.v.free();for(const m of s.v.own)m.dispose()}freeWeapon(s.w);s.g.removeFromParent();return null}
+ // armor, offhand, ring or amulet: the model the game builds for it, sized to the stage (stars show as studs on armor)
+ function pieceSlot(s,lean){const spec=s.spec,q=C.gearSpec(spec.it,spec.cls);q.look.stars=spec.stars|0;
+  C.gearModel(q).then(m=>{if(s.dead){for(const g of[...m.geos,...m.mats])g.dispose();return}
+   // the piece itself sets the size; with wings it shrinks only as far as they need to stay in the picture
+   m.g.updateMatrixWorld(true);const own=new THREE.Box3(),all=new THREE.Box3().setFromObject(m.g);for(const o of m.g.children)if(!o.userData.wing)own.expandByObject(o);
+   const z=own.getSize(new THREE.Vector3()),c=own.getCenter(new THREE.Vector3()),za=all.getSize(new THREE.Vector3()),hold=new THREE.Group(),w=new THREE.Group();let k=1.85/Math.max(.05,z.x,z.y,z.z);
+   if(m.wing){k=Math.min(k,2.1/Math.max(za.x,za.y,za.z));c.y=(all.min.y+all.max.y)/2}
+   m.g.position.sub(c);hold.add(m.g);hold.scale.setScalar(k);w.add(hold);w.traverse(o=>{o.frustumCulled=false});lean.add(w);s.g.visible=false;world.add(s.g);s.w={g:w,geos:m.geos,mats:m.mats,n:m.n};s.v={piece:1,wing:m.wing,own:[],free(){}}}).catch(e=>{console.warn('piece view',e);errs++})}
+ function drop(s){if(!s)return;s.dead=true;if(s.v){s.v.free();for(const m of s.v.own)m.dispose()}if(s.w&&s.w.geos){for(const g of[...s.w.geos,...s.w.mats])g.dispose();s.w.g.removeFromParent()}else freeWeapon(s.w);s.g.removeFromParent();return null}
  /* ----- the special power, acted out against a straw dummy ----- */
  const dummy=()=>{const g=new THREE.Group(),wood=lam('#7a5232'),straw=lam('#d8b060'),red=lam('#c0392b'),rope=lam('#4a2f22'),top=new THREE.Group();
   part(g,boxG,wood,.9,.1,.9,0,.05,0);part(g,boxG,wood,.16,1,.16,0,.55,0);part(top,boxG,wood,1.1,.12,.12,0,.62,0);part(top,cylG,straw,.34,.76,.3,0,.42,0);for(const y of[.14,.7])part(top,cylG,rope,.355,.05,.315,0,y,0);
   part(top,boxG,straw,.4,.4,.38,0,1.1,0);part(top,cylG,red,.2,.03,.2,0,.45,.29,Math.PI/2);part(top,cylG,straw,.09,.04,.09,0,.45,.31,Math.PI/2);top.position.y=.6;g.add(top);
   const mats=[wood,straw,red,rope];return{g,top,mats,white(on){straw.emissive.set(on?'#806050':'#000')}}};
- function newShow(key,spec){const s={key,spec,g:new THREE.Group(),hero:null,d:dummy(),dead:false,t:0,acted:-1,foe:null};s.g.add(s.d.g);s.d.g.position.set(SX+1.45,0,0);s.d.g.rotation.y=-.35;
+ function newShow(key,spec){const s={key,spec,g:new THREE.Group(),hero:null,d:dummy(),dead:false,t:0,acted:-1,foe:null,spin:0};s.g.add(s.d.g);s.d.g.position.set(SX+1.45,0,0);s.d.g.rotation.y=-.35;if(spec.gear)s.d.g.visible=false;
   makeHero(spec.hero).then(v=>{if(s.dead){v.free();return}s.hero=v;v.g.position.set(SX-1.55,0,0);v.g.rotation.y=Math.PI/2;world.add(v.g);v.g.visible=false}).catch(e=>{console.warn('weapon show',e);errs++});
   s.g.visible=false;world.add(s.g);return s}
  function dropShow(s){if(!s)return;s.dead=true;if(s.hero){s.hero.g.removeFromParent();s.hero.free()}if(s.foe)for(const m of s.foe.mats)m.dispose();s.g.removeFromParent();for(const m of s.d.mats)m.dispose();return null}
@@ -118,14 +126,21 @@ export function makeView(C){
   if(want.show){if(main&&main.g.parent)main.g.visible=false;
    if(!show||show.key!==key){show=dropShow(show);show=newShow(key,spec)}
    const s=show;if(!s.hero)return;s.t=(s.t+dt)%CYCLE;
-   lit(()=>{s.g.visible=true;s.hero.g.visible=true;const quat=cam.quaternion.clone();see(0,3.3,8.4,.85,34);begin();cam.quaternion.copy(eye.quaternion);
+   if(spec.gear)tryOn(s,want,dt);else lit(()=>{s.g.visible=true;s.hero.g.visible=true;const quat=cam.quaternion.clone();see(0,3.3,8.4,.85,34);begin();cam.quaternion.copy(eye.quaternion);
     act(s,dt);flush();snap(canvas,spec.col,0);cam.quaternion.copy(quat);begin();flush();s.g.visible=false;s.hero.g.visible=false})}
   else{show=dropShow(show);if(!main||main.key!==key){main=drop(main);main=slot(key,spec)}
-   const s=main;if(s.v){lit(()=>{s.g.visible=true;if(!want.held)s.spin+=dt*.8;const a=s.spin+(want.drag||0);s.w.g.rotation.y=a-.38*Math.sin(2*a);// rolls about its own long axis, slowest face on
-      see(0,H0+.35,4.7,H0,30);looks.stars(s.v,t,false);snap(canvas,spec.col);s.g.visible=false})}}
+   const s=main;if(s.v){lit(()=>{s.g.visible=true;if(!want.held)s.spin+=dt*.8;const a=s.spin+(want.drag||0)+(s.v.piece?.45:0);s.w.g.rotation.y=s.v.wing?Math.sin(s.spin*.8)*.45+(want.drag||0):a-.38*Math.sin(2*a);// with wings it only sways, so they stay behind
+     // rolls about its own long axis, slowest face on
+      see(0,H0+.35,4.7,H0,30);if(!s.v.piece)looks.stars(s.v,t,false);snap(canvas,spec.col);s.g.visible=false})}}
   // the small picture of the next star, drawn once
   const nx=want.next;if(!nx){next=drop(next);return}const nk=key+'+';if(!next||next.key!==nk){next=drop(next);next=slot(nk,{...spec,stars:(spec.stars|0)+1})}
-  if(next.v&&(next.shot!==nx||nx.wvFresh)){lit(()=>{next.g.visible=true;next.w.g.rotation.y=-.35;see(0,H0+.2,4.2,H0,30);looks.stars(next.v,.4,false);if(snap(nx,spec.col)){next.shot=nx;nx.wvFresh=false}next.g.visible=false})}}
+  if(next.v&&(next.shot!==nx||nx.wvFresh)){lit(()=>{next.g.visible=true;next.w.g.rotation.y=next.v.wing?.2:next.v.piece?.45:-.35;see(0,H0+.2,4.2,H0,30);if(!next.v.piece)looks.stars(next.v,.4,false);if(snap(nx,spec.col)){next.shot=nx;nx.wvFresh=false;if(next.v.piece)pips(nx,next.spec.stars)}next.g.visible=false})}}
+ // the stars it would have, along the foot of the small picture: gold for 1 to 5, then blood red
+ function pips(c,n){const x=c.getContext('2d'),r=c.width/15;for(let i=0;i<Math.min(5,n);i++){const px=c.width/2+(i-(Math.min(5,n)-1)/2)*r*2.5,py=c.height-r*1.4;x.fillStyle=i<n-5?'#ff3448':'#ffc82a';x.strokeStyle='#120d0b';x.lineWidth=Math.max(1,r/3);x.beginPath();x.moveTo(px,py-r);x.lineTo(px+r,py);x.lineTo(px,py+r);x.lineTo(px-r,py);x.closePath();x.stroke();x.fill()}}
+ // "Try it on": your hero wearing the piece, turning (totems and quivers ride on the back, so those start turned round;
+ // rings and amulets are small and sit in front, so there the hero only sways)
+ function tryOn(s,want,dt){const{spec,canvas}=want,h=s.hero,it=spec.it,back=it.slot==='offhand'&&(it.kind==='totem'||it.kind==='quiver'),small=it.slot==='ring'||it.slot==='amulet';if(!want.held)s.spin+=dt*.7;
+  lit(()=>{h.g.visible=true;h.loop(h.idleC);h.step(dt);h.g.position.set(SX,0,0);h.g.rotation.y=(back?2.6:.3)+(small?Math.sin(s.spin)*.7:s.spin)+(want.drag||0);if(it.slot==='amulet')see(0,2.1,5,1.2,30);else see(0,2.5,7.4,1.1,28);looks.stars(h,t,false);snap(canvas,spec.col);h.g.visible=false})}
 
  /* ----- the shows. Time u runs 0..CYCLE; the blow lands at HIT. ----- */
  const gx=x=>x/U+PW/2,gy=z=>z/U+PH/2,ring=(x,z,r,c,a,h)=>fx.ring(gx(x),gy(z),r/U,c,a,h),disk=(x,z,r,c,a,h)=>fx.disk(gx(x),gy(z),r/U,c,a,h),glow=(x,z,r,c,a)=>fx.glow(gx(x),gy(z),r/U,c,a);

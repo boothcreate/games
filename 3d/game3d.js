@@ -14,6 +14,7 @@ import {makeSparks} from './sparks3d.js?v=1';
 import {makeTalk} from './talk3d.js?v=1';
 import {makeTower3} from './tower3d.js?v=1';
 import {makeLooks} from './looks3d.js?v=5';
+import {makeArmorKit,armorParts,offhandParts,standParts,jewelParts,BODY,BASES,SET_AT,JEWEL} from './armor3d.js?v=1';
 import {makeCombat} from './combat3d.js?v=1';
 import {makeBosses} from './bosses3d.js?v=1';
 import {makeEvents3} from './events3d.js?v=1';
@@ -25,7 +26,6 @@ const H1=['1H_Melee_Attack_Slice_Diagonal','1H_Melee_Attack_Chop','1H_Melee_Atta
 // weapon kind -> attack clips (none = the class's own), idle clip
 const KIND={scythe:{c:HH.slice(0,2)},sickle:{c:H1},qstaff:{c:HH,i:'2H_Melee_Idle'},whip:{c:H1},taxe:{c:DU.slice(0,1)},xbow:{c:['1H_Ranged_Shoot']},wand:{c:CS},orb:{c:CS}};
 const BASE={berserker:['axe','hide'],paladin:['sword','plate'],assassin:['daggers','garb'],archer:['bow','jerk'],mage:['staff','silk'],necro:['skstaff','shroud'],monk:['wraps','gi'],druid:['wstaff','leafm']};
-const OFFP={totem:1,vial:1,tome:1,phyl:1,idol:1};
 // Zones: g = what grows in the cracks, x = what lies around
 const ZONE=[{x:'bones'},{x:'puddle',pc:'#33491f'},{g:['#d8c8a4','#b8a47c','#8a7650','#e8dcc0'],mt:[.6,.52,.38],x:'bones',m:3},{g:['#5a2a18','#ff7a20','#3a1a12','#c84a14'],mt:[.42,.18,.10],x:'lava'},{g:['#e8f8ff','#b8e4f8','#8ac8e8','#ffffff'],mt:[.7,.85,.95],x:'ice'},{g:['#3f9a78','#2a6a54','#6ac89a','#1f5a48'],mt:[.2,.45,.36],x:'puddle',pc:'#1f5a5e'},{g:['#a84a90','#d77bba','#5fcde4','#6a3a7a'],mt:[.45,.25,.45],x:'shroom'},{g:['#5a3ab0','#a26cff','#3a2a7a','#2a1f5a'],mt:[.3,.2,.6],x:'void'},{g:['#8a6a2a','#c89a40','#5a4418','#e8b84a'],mt:[.55,.42,.2],x:'gear'},{g:['#6a1a24','#9a2a30','#3a1016','#c84a3a'],mt:[.5,.12,.14],x:'altar'}];
 const col=new THREE.Color(),tmpO=new THREE.Object3D(),V=new THREE.Vector3(),V2=new THREE.Vector3();
@@ -46,7 +46,7 @@ let fN=0,fS=0;function tune(dt){if(dt>.1)return;fN++;fS+=dt}function settle(){if
 
 /* ---------- models ---------- */
 const L=new GLTFLoader(),load=u=>L.loadAsync(new URL('./models/'+u+(u.startsWith('foes/')?FV:u.startsWith('gear/')?GV:MV),import.meta.url).href),TX=new THREE.TextureLoader(),named=a=>Object.fromEntries(a.map(c=>[c.name,c])),J=u=>fetch(new URL('./models/'+u+(u.startsWith('gear/')?GV:MV),import.meta.url)).then(r=>r.json());
-const [dg,cr,an,hj,gj,ti,sk]=await Promise.all([load('dungeon.glb'),load('foes/creatures.glb'),load('heroes/anims.glb'),J('heroes/heroes.json'),J('gear/gear.json'),load('gear/tiers.glb'),load('foes/skel.glb')]);
+const [dg,cr,an,hj,gj,sk]=await Promise.all([load('dungeon.glb'),load('foes/creatures.glb'),load('heroes/anims.glb'),J('heroes/heroes.json'),J('gear/gear.json'),load('foes/skel.glb')]);
 // Pixel texture for monsters: each little square of the model gets its own slightly lighter or darker shade, like the walls.
 const pix=(m,k=8.5)=>{m.onBeforeCompile=s=>{s.vertexShader='varying vec3 vPx;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPx=(position-normal*.012)*'+k.toFixed(1)+';');s.fragmentShader='varying vec3 vPx;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{vec3 q=floor(vPx);float h=fract(sin(dot(q,vec3(12.99,78.23,37.72)))*43758.55),g=fract(h*57.3);diffuseColor.rgb*=.90+.20*h+(g>.90?.13:g<.09?-.15:0.);}')};m.customProgramCacheKey=()=>'pix'+k;return m};
 const pixAll=r=>(r.traverse(o=>{if(o.isMesh&&!o.userData.px){o.userData.px=1;pix(o.material)}}),r);pixAll(sk.scene);
@@ -131,32 +131,86 @@ const petFx={halo:(...a)=>halo(...a),cube:(...a)=>cube(...a),line:(...a)=>line(.
 /* ---------- the hero, wearing what they own ---------- */
 const RC=api.RAR.map(r=>r.c),TINT=['','#5bb0f5','#f0d840','#9a7cff','#ff8a2a','#f04aa8','#3ef0d0'];
 const shellM=(c,o,w)=>{const m=addM({color:c,opacity:o,side:THREE.BackSide});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normalize(normal)*'+w.toFixed(3)+';')};m.customProgramCacheKey=()=>'shell'+w;return m};
-// The real model of one item, for the moment over a rare drop: its own pieces from the gear files, or the hero's own weapon, or for armor a hero wearing it.
-async function itemModel(it){const cls=it.relic&&api.RELICS[it.relic]?api.RELICS[it.relic].cls:api.hero().cls,g=new THREE.Group(),mats=[],have=gj.pieces[cls]||[],rel=it.relic&&have.includes('r_'+it.relic)?'r_'+it.relic:null,col=new THREE.Color(it.relic&&api.RELICS[it.relic]?api.RELICS[it.relic].col:TINT[it.rar]||'#fff');let n=0;
- if(it.slot==='weapon'||it.slot==='offhand'){const src=await loadGear(cls),name=rel||(have.includes(it.kind)?it.kind:null);
+// The real model of one item, for the moment over a rare drop: the hero's own weapon, or the stand model of anything else (4.1).
+async function itemModel(it){const cls=it.relic&&api.RELICS[it.relic]&&api.RELICS[it.relic].cls?api.RELICS[it.relic].cls:it.cls||api.hero().cls,g=new THREE.Group(),mats=[],have=gj.pieces[cls]||[],rel=it.relic&&have.includes('r_'+it.relic)?'r_'+it.relic:null,col=new THREE.Color(it.relic&&api.RELICS[it.relic]?api.RELICS[it.relic].col:TINT[it.rar]||'#fff');let n=0;
+ if(it.slot==='weapon'){const src=await loadGear(cls),name=rel||(have.includes(it.kind)?it.kind:null);
   if(name)for(const o of src.children){if((o.userData.name||'').split('|')[0]!==name)continue;g.add(o.clone());n++}
-  if(!n){const root=await loadHero(cls);root.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&(it.slot==='weapon'?o.name.startsWith('Weapon_R')&&it.kind===BASE[cls][0]:o.name.startsWith('Weapon_L')&&cls==='paladin')){const m=o.clone();m.visible=true;g.add(m);n++}})}}
- else if(it.slot==='armor'){const src=await loadGear(cls),root=cloneSkin(await loadHero(cls)),bones={};root.traverse(o=>{if(o.isBone||!o.isMesh)bones[o.name]=o;else if(o.name.startsWith('Weapon'))o.visible=false});const bone=k=>bones[THREE.PropertyBinding.sanitizeNodeName(k)]||bones[k],arm=it.jt||BASE[cls][1],name=rel||(arm!==BASE[cls][1]&&have.includes(arm)?arm:null);
-  if(name)for(const o of src.children){const[a,b]=(o.userData.name||'').split('|');if(a===name)bone(b)?.add(o.clone())}
-  if(arm!==BASE[cls][1]&&gj.palettes.includes(cls+'_'+arm)){const t=await loadPal(cls+'_'+arm);root.traverse(o=>{if(o.isSkinnedMesh){o.material=o.material.clone();o.material.map=t}})}
-  g.add(root);n=1}
- else if(jw){const k=[it.relic&&'r_'+it.relic,it.uniq&&'u_'+it.uniq,it.jt].find(k=>k&&jw[k]);if(k)for(const[,o]of jw[k]){g.add(o.clone());n++}}
+  if(!n){const root=await loadHero(cls);root.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.name.startsWith('Weapon_R')&&it.kind===BASE[cls][0]){const m=o.clone();m.visible=true;g.add(m);n++}})}}
+ else{const q=gearSpec(it,cls);q.look.wings=false;const st=await gearModel(q);g.add(st.g);mats.push(...st.geos);n=st.n}
  if(!n)return null;
  g.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;o.castShadow=false;o.userData.fx=1;o.material=o.material.clone();mats.push(o.material);o.material.toneMapped=false;if(o.material.emissive&&!o.material.emissiveMap){o.material.emissive.copy(col);o.material.emissiveIntensity=.3}});
  // centred, and every item the same height on screen
  g.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(g),s=box.getSize(new THREE.Vector3()),m=box.getCenter(new THREE.Vector3()),k=(it.slot==='ring'?2.2:it.slot==='amulet'?2.6:3.4)/Math.max(.05,s.x,s.y,s.z),in1=new THREE.Group(),out=new THREE.Group();g.position.sub(m);in1.add(g);in1.scale.setScalar(k);in1.rotation.z=it.slot==='weapon'?.42:0;out.add(in1);return{g:out,mats}}
-const sigOf=H=>{const e=H.eq||{},f=i=>i?[i.kind||i.jt||'',i.jt||'',i.rar,i.relic||''].join():'-';const j=i=>i?(i.relic||i.uniq||i.jt||'')+i.rar:'-';return[H.cls,e.weapon?e.weapon.stars|0:0,e.armor&&e.armor.stars>=10?1:0,f(e.weapon),f(e.offhand),f(e.armor),j(e.ring),j(e.amulet),api.setFull(e)||''].join('|')};
-async function makeHero(H){const id=H.cls,e=H.eq||{},wk=e.weapon&&api.WK[e.weapon.kind]?e.weapon.kind:BASE[id][0],arm=e.armor&&e.armor.jt||BASE[id][1],wr=e.weapon?e.weapon.rar|0:0,ar=e.armor?e.armor.rar|0:0,rc=i=>i&&i.relic&&api.RELICS[i.relic]?api.RELICS[i.relic].col:TINT[i?i.rar:0]||'#fff',wc=rc(e.weapon),ac=rc(e.armor),oc=e.offhand?e.offhand.rar|0:0;
+const sigOf=H=>{const e=H.eq||{},f=i=>i?[i.kind||i.jt||'',i.jt||'',i.rar,i.relic||''].join():'-';const j=i=>i?(i.relic||i.uniq||i.jt||'')+i.rar:'-',o=e.offhand;return[H.cls,e.weapon?e.weapon.stars|0:0,e.armor?e.armor.stars|0:0,f(e.weapon),o?f(o)+api.itemVar(o):'-',f(e.armor),j(e.ring),j(e.amulet),api.setFull(e)||'',e.armor&&e.armor.rar>=4&&wingsOn()?'w':''].join('|')};
+
+/* ---------- 4.1 ARMOR LOOKS: every worn piece shows on the hero (the shapes are in armor3d.js) ---------- */
+const AK=makeArmorKit(THREE),boneName=n=>THREE.PropertyBinding.sanitizeNodeName(n);
+// shared by every hero and stand, so changing gear only makes and frees geometry
+const armLit=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.68,metalness:.12}),armGlow=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.05});
+// what glows is still shaded, so it keeps its shape: it only gives off some of its own colour
+armGlow.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*.5;')};armGlow.customProgramCacheKey=()=>'arm41glow';
+const ringGlows={},ringGlow=c=>ringGlows[c]||(ringGlows[c]=new THREE.SpriteMaterial({map:glowT,color:c,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+const relCol=it=>it&&it.relic&&api.RELICS[it.relic]?api.RELICS[it.relic].col:null;
+const armorLook=(it,cls,set)=>({wings:wingsOn(),cls,base:(BASES[cls]||[]).includes(it.jt)?it.jt:BASE[cls][1],rar:it.rar|0,stars:api.starsOf(it),relic:it.relic||null,col:relCol(it),set:!!set});
+const offLook=(it,cls)=>({kind:it.kind,v:Math.max(0,api.itemVar(it)),rar:it.rar|0,col:relCol(it),cls});
+const jewKey=it=>it.relic?'r_'+it.relic:it.uniq&&['soulreaper','phoenixband','crown'].includes(it.uniq)?'u_'+it.uniq:it.jt;
+/* The rarity wings, blades and halos (gear/tiers.glb), a switch in Settings ("Gear wings"). Loaded only when a hero or a card needs them.
+   80% of their first size and set a little further back, so the chest and shoulders stay clear. */
+const wingsOn=()=>api.wingsOn?.()!==false;
+let tierP=null;const loadTiers=()=>tierP||(tierP=load('gear/tiers.glb').catch(e=>{tierP=null;throw e}));
+// where each sits in its bone's own space: it shrinks about that point, then moves back
+const WING={k:.8,back:.1,chest:[0,.25,-.72],head:[0,.71,-.62]};
+// Legendary: blades. Mythic: more blades and a halo. Relic: wider ones and a spiked halo. -> [{o: holder, m: mesh, bone}]
+async function wings(ar,mat){const out=[];if(ar<4||!wingsOn())return out;let ti;try{ti=await loadTiers()}catch(e){console.warn('wings',e);return out}
+ for(const q of ti.scene.children){const[t,b]=(q.userData.name||'').split('|'),n=+t[1];if(n<4||n>ar||(n===5&&ar===6&&b==='head'))continue;const o=new THREE.Group(),m=new THREE.Mesh(q.geometry,mat),a=WING[b]||WING.chest,k=WING.k;
+  o.position.set(a[0]*(1-k),a[1]*(1-k),a[2]*(1-k)-WING.back);o.scale.setScalar(k);m.frustumCulled=false;m.userData.fx=1;o.add(m);out.push({o,m,bone:b})}return out}
+const wingM=c=>bas({color:c,transparent:true,opacity:.8,side:THREE.DoubleSide});
+// a gear file's pieces, ready to be joined: {geo, bone, matrix, mat}
+function gearPieces(src,name,out){for(const o of src.children){const[a,b]=(o.userData.name||'').split('|');if(a!==name)continue;o.updateMatrixWorld(true);o.traverse(m=>{if(m.isMesh)out.push({geo:m.geometry,bone:b,matrix:m.matrixWorld,mat:m.material})})}return out}
+// the set pieces of a full set (written around the chest and head bones)
+function setParts(e,out){setWear(e,out);return out}
+// all the added pieces of one hero: a mesh for the painted models of each texture, one for our own shapes and one for what glows
+function dress41(body,pieces,parts,own){const bind=AK.bindOf(body.skeleton,boneName),inv=body.bindMatrix.clone().invert(),add=(geo,mat,glow)=>{if(!geo)return;geo.applyMatrix4(inv);const m=new THREE.SkinnedMesh(geo,mat);m.name=glow?'armor41glow':'armor41';m.frustumCulled=false;m.castShadow=!glow;body.parent.add(m);m.position.copy(body.position);m.quaternion.copy(body.quaternion);m.scale.copy(body.scale);m.bind(body.skeleton,body.bindMatrix);own.push(geo)};
+ const by=new Map();for(const q of pieces){const k=q.mat.map?q.mat.map.uuid:q.mat.uuid;(by.get(k)||by.set(k,[]).get(k)).push(q)}for(const list of by.values())add(AK.joinModels(list,bind),list[0].mat);
+ add(AK.join(parts.filter(p=>!p.g),bind),armLit);add(AK.join(parts.filter(p=>p.g),bind),armGlow,1)}
+// ring and amulet: the small fitted model, plus a glint in the rarity colour
+function jewelsOn(id,e,pieces,parts,bone){const D=BODY[id];for(const it of[e.ring,e.amulet]){if(!it)continue;const am=it.slot==='amulet',key=jw&&[it.relic&&'r_'+it.relic,it.uniq&&'u_'+it.uniq,it.jt].find(k=>k&&jw[k]),ft=am&&jfit[id]||{},z=(ft.z||0)+(am?D.amz:0),y=ft.y||0,k=ft.s||1,c=relCol(it)||TINT[it.rar]||'';
+  if(key)for(const[b,src0]of jw[key]){src0.updateMatrix();const m=new THREE.Matrix4().compose(new THREE.Vector3(src0.position.x,src0.position.y+y,src0.position.z+z),src0.quaternion,src0.scale.clone().multiplyScalar(k));if(src0.isMesh)pieces.push({geo:src0.geometry,bone:b,matrix:m,mat:src0.material});else{const q=src0.clone();q.position.y+=y;q.position.z+=z;q.scale.multiplyScalar(k);bone(b)?.add(q)}}
+  const stone=JSTONE(jewKey(it),it.slot);
+  if(am){if(it.rar>=2||it.relic)parts.push({k:'gem',b:'chest',s:[.09,.11,.06],p:[0,.97+y-.13*k,z+.585*k],c:c||stone,g:1})}
+  else{parts.push({k:'gem',b:'hand.l',s:[.09,.09,.09],p:[.87,1.29,.02],c:c||stone,g:1});const h=bone('hand.l');if(h){const sp=new THREE.Sprite(ringGlow(c||stone));sp.scale.setScalar(it.rar>=4?.5:.36);sp.position.set(0,.09,0);sp.userData.fx=1;h.add(sp)}}}}
+const JSTONE=(key,slot)=>(JEWEL[key]||JEWEL[slot==='ring'?'garnet':'bone'])[0];
+/* ---------- the same pieces on their own: the item card, the icons and the drop preview ---------- */
+function gearSpec(it,cls){return{slot:it.slot,cls,it,look:it.slot==='armor'?armorLook(it,cls):it.slot==='offhand'?offLook(it,cls):{slot:it.slot,key:jewKey(it),rar:it.rar|0}}}
+const I4=new THREE.Matrix4(),flatBind=()=>({i:0,m:I4});
+// {g: a group, geos: what has to be freed, n: how many meshes}
+async function gearModel(q){const g=new THREE.Group(),geos=[],mats=[],cls=q.cls,L=q.look,have=gj.pieces[cls]||[],rel=q.it&&q.it.relic&&have.includes('r_'+q.it.relic)?'r_'+q.it.relic:null;
+ const add=(geo,mat)=>{if(!geo)return;const m=new THREE.Mesh(geo,mat);g.add(m);geos.push(geo)},both=(parts,join)=>{add(join(parts.filter(p=>!p.g)),armLit);add(join(parts.filter(p=>p.g)),armGlow)};
+ const put=(p,m)=>{const o=new THREE.Mesh(p.geo,p.mat);o.matrixAutoUpdate=false;o.matrix.copy(m);g.add(o)};
+ if(q.slot==='armor'){const src=await loadHero(cls);let body;src.traverse(o=>{if(o.isSkinnedMesh&&!body)body=o});const bind=AK.standBind(AK.bindOf(body.skeleton,boneName));both(standParts(L),list=>AK.joinStand(list,bind));
+  const name=rel||(L.base!==BASE[cls][1]&&have.includes(L.base)?L.base:null);if(name)for(const p of gearPieces(await loadGear(cls),name,[])){const b=bind(p.bone);if(!b||p.bone==='head')continue;const m=new THREE.Matrix4().multiplyMatrices(b.m,p.matrix);if(b.turn)m.premultiply(b.turn);put(p,m)}}
+ else if(q.slot==='offhand'){if(rel)for(const p of gearPieces(await loadGear(cls),rel,[]))put(p,p.matrix);else{both(offhandParts(L).filter(p=>p.b!=='lowerarm.r'),list=>AK.join(list,flatBind));// (beads: the wrist string is left out)
+  if(L.kind==='tome'&&L.v<2)for(const geo of geos)geo.rotateX(1.1)}}// a closed book shows its cover
+ else both(jewelParts(L),list=>AK.join(list,flatBind));
+ // the joined shapes carry bone numbers that a plain model does not use
+ for(const geo of geos){geo.deleteAttribute('skinIndex');geo.deleteAttribute('skinWeight')}
+ // the wings, where the stand's chest and head are (the icons are baked without them: q.look.wings=false)
+ let wing=0;if(q.slot==='armor'&&L.wings&&L.rar>=4){const src=await loadHero(cls);let body;src.traverse(o=>{if(o.isSkinnedMesh&&!body)body=o});const bind=AK.bindOf(body.skeleton,boneName),mat=wingM(L.col||TINT[L.rar]);mats.push(mat);
+  for(const w of await wings(L.rar,mat)){const b=bind(w.bone);if(!b)continue;const at=new THREE.Group();at.matrixAutoUpdate=false;at.matrix.copy(b.m);at.add(w.o);g.add(at);wing++;at.userData.wing=1}}
+ return{g,geos,mats,wing,n:g.children.length}}
+
+async function makeHero(H){const id=H.cls,e=H.eq||{},wk=e.weapon&&api.WK[e.weapon.kind]?e.weapon.kind:BASE[id][0],arm=e.armor&&e.armor.jt||BASE[id][1],wr=e.weapon?e.weapon.rar|0:0,ar=e.armor?e.armor.rar|0:0,rc=i=>i&&i.relic&&api.RELICS[i.relic]?api.RELICS[i.relic].col:TINT[i?i.rar:0]||'#fff',wc=rc(e.weapon),ac=rc(e.armor);
  const root=cloneSkin(await loadHero(id)),src=await loadGear(id),bones={},own=[],glows=[],spin=[],K=hj[id],have=gj.pieces[id]||[];root.traverse(o=>{if(o.isBone||!o.isMesh)bones[o.name]=o});const bone=n=>bones[THREE.PropertyBinding.sanitizeNodeName(n)]||bones[n];
- const rel=k=>e[k]&&e[k].relic&&have.includes('r_'+e[k].relic)?'r_'+e[k].relic:null,rW=rel('weapon'),rO=rel('offhand'),rA=rel('armor');const body=[],wep=[],offm=[];root.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.frustumCulled=false;if(o.isSkinnedMesh){o.material=o.material.clone();body.push(o);own.push(o.material);return}const left=o.name.startsWith('Weapon_L'),sh=left&&id==='paladin';o.visible=sh?!!e.offhand&&!rO:wk===BASE[id][0]&&!rW;if(o.visible)(sh?offm:wep).push(o)});
+ const rel=k=>e[k]&&e[k].relic&&have.includes('r_'+e[k].relic)?'r_'+e[k].relic:null,rW=rel('weapon'),rO=rel('offhand'),rA=rel('armor');const body=[],wep=[];root.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.frustumCulled=false;if(o.isSkinnedMesh){o.material=o.material.clone();body.push(o);own.push(o.material);return}const left=o.name.startsWith('Weapon_L'),sh=left&&id==='paladin';o.visible=!sh&&wk===BASE[id][0]&&!rW;if(o.visible)wep.push(o)});
  const putP=(it,list)=>{for(const o of[...src.children]){const[a,b]=(o.userData.name||'').split('|');if(a!==it)continue;const m=o.clone();m.castShadow=true;m.frustumCulled=false;bone(b)?.add(m);list?.push(m)}};
- if(rW)putP(rW,wep);else if(wk!==BASE[id][0]&&have.includes(wk))putP(wk,wep);if(rO)putP(rO,offm);else if(e.offhand&&OFFP[e.offhand.kind]&&have.includes(e.offhand.kind)&&!(wk==='scythe'&&e.offhand.kind==='tome'))putP(e.offhand.kind,offm);const alt=arm!==BASE[id][1]&&have.includes(arm);if(rA)putP(rA);else if(alt)putP(arm);
+ if(rW)putP(rW,wep);else if(wk!==BASE[id][0]&&have.includes(wk))putP(wk,wep);const alt=arm!==BASE[id][1]&&have.includes(arm),pieces=[];if(rO)gearPieces(src,rO,pieces);if(rA)gearPieces(src,rA,pieces);else if(alt)gearPieces(src,arm,pieces);
  if(alt&&gj.palettes.includes(id+'_'+arm)){const t=await loadPal(id+'_'+arm),em=gj.glow.includes(id+'_'+arm)?await loadPal(id+'_'+arm+'_g'):null;for(const b of body){b.material.map=t;if(em)b.material.emissiveMap=em}}
- if(jw)for(const it of[e.ring,e.amulet]){if(!it)continue;const key=[it.relic&&'r_'+it.relic,it.uniq&&'u_'+it.uniq,it.jt].find(k=>k&&jw[k]);if(!key)continue;const ft=it.slot==='amulet'&&jfit[id]||{};for(const[b,src0]of jw[key]){const m=src0.clone();m.frustumCulled=false;m.position.y+=ft.y||0;m.position.z+=ft.z||0;m.scale.multiplyScalar(ft.s||1);bone(b)?.add(m)}}
- const shell=(list,r,c)=>{if(r)for(const m of list){const s=new THREE.Mesh(m.geometry,shellM(c,[0,.26,.36,.46,.58,.7,.8][r],[0,.028,.036,.046,.06,.07,.08][r]));s.userData.fx=1;s.frustumCulled=false;m.add(s);own.push(s.material);glows.push([s.material,s.material.opacity]);if(r>=4&&/handslot/.test(m.parent.name)&&list===wep)m.scale.multiplyScalar(r===4?1.08:r===5?1.14:1.2)}};shell(wep,wr,wc);shell(offm,oc,rc(e.offhand));
- if(ar){const sol=new THREE.MeshStandardMaterial({color:ac,emissive:ac,emissiveIntensity:.75,roughness:.35,flatShading:true}),lit=bas({color:ac,transparent:true,opacity:.8,side:THREE.DoubleSide});own.push(sol,lit);for(const o of ti.scene.children){const[t,b]=o.userData.name.split('|'),n=+t[1];if(n>ar||(n===2&&ar>2)||(n===5&&ar===6&&b==='head'))continue;const m=new THREE.Mesh(o.geometry,n>=4?lit:sol);m.frustumCulled=false;if(t==='t1'&&/^(mage|necro)$/.test(id))m.scale.set(1,1.38,1.38);if(n>=4)m.userData.fx=1;bone(b)?.add(m);if(n>=4)spin.push(m)}
-  const rim=new THREE.Color(ac),kk=(.03+.03*ar)*1.5;for(const b of body){b.material.onBeforeCompile=s=>{s.uniforms.rimC={value:rim};s.uniforms.rimK={value:kk};s.fragmentShader='uniform vec3 rimC;uniform float rimK;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=rimC*rimK*pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),2.2);\n#include <opaque_fragment>')};b.material.customProgramCacheKey=()=>'rim'}}
- const v=new Rig(root,.86),kd=KIND[wk]||{};Object.assign(v,{id,K,wk,wr,ar,wc,ac,own,glows,spin,atkC:kd.c||K.anims.attack,idleC:kd.i||K.anims.idle,ai:0,hand:bone('handslot.r')});const f0=v.free;v.free=function(){f0.call(v);own.forEach(m=>m.dispose());root.traverse(o=>{if(o.skeleton)o.skeleton.dispose()})};looks.dress(v,H,wep,bone);setWear(v,e,bone);return v}
+ const set=api.setFull(e),parts=[];if(e.armor)parts.push(...armorParts(armorLook(e.armor,id,set)));if(e.offhand&&!rO&&!(wk==='scythe'&&e.offhand.kind==='tome'))parts.push(...offhandParts(offLook(e.offhand,id)));jewelsOn(id,e,pieces,parts,bone);setParts(e,parts);if(body[0])dress41(body[0],pieces,parts,own);
+ const shell=(list,r,c)=>{if(r)for(const m of list){const s=new THREE.Mesh(m.geometry,shellM(c,[0,.26,.36,.46,.58,.7,.8][r],[0,.028,.036,.046,.06,.07,.08][r]));s.userData.fx=1;s.frustumCulled=false;m.add(s);own.push(s.material);glows.push([s.material,s.material.opacity]);if(r>=4&&/handslot/.test(m.parent.name)&&list===wep)m.scale.multiplyScalar(r===4?1.08:r===5?1.14:1.2)}};shell(wep,wr,wc);
+ // Epic armor and better: a soft rim of light on the body
+ if(ar>=3){const rim=new THREE.Color(ac),kk=[.07,.1,.13,.15][ar-3];for(const b of body){b.material.onBeforeCompile=s=>{s.uniforms.rimC={value:rim};s.uniforms.rimK={value:kk};s.fragmentShader='uniform vec3 rimC;uniform float rimK;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=rimC*rimK*pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),2.2);\n#include <opaque_fragment>')};b.material.customProgramCacheKey=()=>'rim'}}
+ if(ar>=4&&wingsOn()){const mat=wingM(ac);own.push(mat);for(const w of await wings(ar,mat)){bone(w.bone)?.add(w.o);spin.push(w.m)}}
+ const v=new Rig(root,.86),kd=KIND[wk]||{};Object.assign(v,{id,K,wk,wr,ar,wc,ac,wg:wingsOn(),own,glows,spin,atkC:kd.c||K.anims.attack,idleC:kd.i||K.anims.idle,ai:0,hand:bone('handslot.r')});const f0=v.free;v.free=function(){f0.call(v);own.forEach(m=>m.dispose());root.traverse(o=>{if(o.skeleton)o.skeleton.dispose()})};looks.dress(v,H,wep,bone);return v}
 function wantHero(H,into){const s=sigOf(H);if(s!==hvSig&&s!==hvJob){hvJob=s;makeHero(H).then(v=>{if(hvJob!==s){v.free();return}if(hv)hv.free();hv=v;hvSig=s;hvJob='';hv.g.rotation.y=0}).catch(e=>{console.warn('hero',e);setTimeout(()=>{if(hvJob===s)hvJob=''},3000)})}if(hv&&hv.g.parent!==into)into.add(hv.g);if(hv&&hv.id!==H.cls){hv.g.visible=false;return null}return hv}
 const HP=new THREE.Vector3();function gearGlow(v,t){const k=1+Math.sin(t*4)*.16;for(const[m,o]of v.glows)m.opacity=o*k;v.spin.forEach((m,i)=>{m.position.y=Math.sin(t*2.4+i*.8)*.045});if(v.sx)looks.stars(v,t,!!api.spinOn?.());talk.hero(v,t)}
 const turn=(o,a,k)=>{let d=a-o.rotation.y;d=((d+Math.PI)%TAU+TAU)%TAU-Math.PI;o.rotation.y+=d*Math.min(1,k)},yaw=a=>Math.PI/2-a;
@@ -464,15 +518,15 @@ let nowRedo,tileV=-1;const PD={};function player(Rn,t,dt){const p=Rn.p,H=api.her
   if(Rn.over||p.hp<=0){if(!v.dead){v.busy=0;v.once(p.hp<=0?A.death:A.cheer,p.hp<=0?1.1:1.8,1);v.dead=1}}else{if(v.dead){v.dead=0;v.busy=0;v.cur=null}
    if(p.dashT>0&&!(prev.dash>0)){v.busy=0;v.once(A.dodge,.34)}else if(prev.sk&&p.skCD.some((c,i)=>c>prev.sk[i]+.4)){v.busy=0;v.once(A.cast,.5)}else if(combat.swing(v,p)){}else if(p.atkCD>prev.atk+.09&&p.atkCD>.12&&!(v.busy>.2)){v.once(v.atkC[v.ai++%v.atkC.length],clamp(p.atkCD*.95,.2,.72))}
    if(Rn.spin)v.loop(v.idleC);else v.loop(p.walk>0?v.K.anims.run:v.idleC,p.walk>0?1.25*clamp((ST?.move||80)/88,.7,1.7):1)}
-  if(Rn.lb&&Rn.lb.burst&&Rn.lb.full&&v.lbC!==Rn.lb){v.lbC=Rn.lb;v.busy=0;v.once(A.cheer,1.5)}v.step(dt);aimTwist(v,Rn,p,dt);gearGlow(v,t);if(v.wr>=4&&Math.random()<dt*9){v.hand.getWorldPosition(HP);sparks.push({x:HP.x+rnd(-.2,.2),y:HP.y+rnd(-.2,.5),z:HP.z+rnd(-.2,.2),t:0,c:v.wc})}if(v.ar>=4&&Math.random()<dt*9)sparks.push({x:x+rnd(-.6,.6),y:rnd(.3,1.7),z:z+rnd(-.5,.5),t:0,c:v.ac});if(v.ar>=5){ring(p.x,p.y,v.ar===6?14:12,v.ac,.4,.075,1);for(let i=0;i<6;i++){const a=t*.8+i*TAU/6;cube(x+Math.cos(a)*(v.ar===6?1.54:1.32),.12,z+Math.sin(a)*(v.ar===6?1.54:1.32),.11,v.ac)}}
+  if(Rn.lb&&Rn.lb.burst&&Rn.lb.full&&v.lbC!==Rn.lb){v.lbC=Rn.lb;v.busy=0;v.once(A.cheer,1.5)}v.step(dt);aimTwist(v,Rn,p,dt);gearGlow(v,t);if(v.wr>=4&&Math.random()<dt*9){v.hand.getWorldPosition(HP);sparks.push({x:HP.x+rnd(-.2,.2),y:HP.y+rnd(-.2,.5),z:HP.z+rnd(-.2,.2),t:0,c:v.wc})}if(v.ar>=4&&Math.random()<dt*(v.wg?9:3.5))sparks.push({x:x+rnd(-.6,.6),y:rnd(.3,1.7),z:z+rnd(-.5,.5),t:0,c:v.ac});if(v.ar>=5){const R6=v.ar===6,n=v.wg?6:R6?3:0;ring(p.x,p.y,R6?(v.wg?14:13):12,v.ac,v.wg?.4:.24,.075,1);for(let i=0;i<n;i++){const a=t*.8+i*TAU/n,r=v.wg?(R6?1.54:1.32):1.45;cube(x+Math.cos(a)*r,.12,z+Math.sin(a)*r,v.wg?.11:.1,v.ac)}}
   const ghost=p.invis>0;v.g.visible=!(!Rn.lb&&p.inv>0&&p.dashT<=0&&!(p.zh>0)&&!ghost&&Math.floor(t*20)%2);if(v.gh!==ghost){v.gh=ghost;v.mat(ghost?ghostS:null)}}
  prev={dash:p.dashT,sk:p.skCD.slice(),atk:p.atkCD};shade(p.x,p.y,6.5);setFx(Rn,p,t);
  if(p.dashT>0)for(let i=1;i<4;i++)halo(x-p.dx*.35*i,.9,z-p.dy*.35*i,1.7-i*.25,'#ffd890',.35);
  if(H.asc){const A=Math.min(5,H.asc),c=ASC[A-1];ring(p.x,p.y,10,c,.5+.2*Math.sin(t*4),.1);if(A>=3)ring(p.x,p.y,12,c,.35,.1,1)}
  if(p.sh>0){halo(x,1.1,z,4.4,'#ffd850',.42);ring(p.x,p.y,10,'#ffd850',.8,.5)}if(p.deflT>0){arc(p.x,p.y,13,t*7,'#dce8ff',.9,1);arc(p.x,p.y,13,t*7+Math.PI,'#dce8ff',.9,1);ring(p.x,p.y,13,'#ffffff',.5,1)}if(p.rageT>0)halo(x,1,z,4,'#ff3a2a',.35+.1*Math.sin(t*9));if(p.rapidT>0)ring(p.x,p.y,9,'#e0c060',.6,.2);if(p.healT>0)glow(p.x,p.y,16,'#6aff60',.5);if(p.slowT>0)glow(p.x,p.y,12,'#5fcde4',.5)}
 /* ---------- full sets: pieces on the hero, and the signs around them in a fight ---------- */
-function setWear(v,e,bone){const k=api.setFull(e);if(!k)return;const c=api.SETS[k].col,dark='#2a2430',chest=bone('chest'),head=bone('head'),
- put=(to,x,y,z,w,h,d,col,glow=1,rx=0,ry=0,rz=0)=>{if(!to)return;const m=new THREE.Mesh(wearG,wm(col,glow?.5:0));m.position.set(x,y,z);m.scale.set(w,h,d);m.rotation.set(rx,ry,rz);m.castShadow=true;m.frustumCulled=false;m.userData.fx=1;to.add(m)},
+function setWear(e,out){const k=api.setFull(e);if(!k)return;const c=api.SETS[k].col,dark='#2a2430',chest='chest',head='head',
+ put=(to,x,y,z,w,h,d,col,glow=1,rx=0,ry=0,rz=0)=>out.push({k:'box',b:to,s:[w,h,d],p:[x,SET_AT[to][1]+y,z],r:[rx,ry,rz],c:col,g:glow?1:0}),
  pair=f=>{f(-1);f(1)},pads=(w,h,d,col,glow)=>pair(s=>put(chest,s*.66,.24,0,w,h,d,col,glow,0,0,-s*.3));
  if(k==='stone'){pads(.46,.34,.56,'#9a7a5a',0);pair(s=>{put(chest,s*.82,.55,0,.2,.46,.2,c,1,0,0,-s*.5);put(chest,s*.6,.5,-.16,.15,.32,.15,c,1,.25,0,-s*.2);put(chest,s*.74,.3,.29,.14,.14,.06,c)});put(chest,0,.1,-.36,.7,.6,.22,'#9a7a5a',0)}
  else if(k==='dawn'){pads(.42,.18,.5,'#f2c14e');pair(s=>{put(chest,s*.86,.42,0,.12,.34,.36,c,1,0,0,-s*.45);put(chest,s*1,.6,0,.08,.22,.2,'#fff8d0',1,0,0,-s*.7)});for(let i=0;i<14;i++){const a=i*TAU/14;put(head,Math.cos(a)*.86,.62+Math.sin(a)*.86,-.3,.4,.09,.07,c,1,0,0,a+Math.PI/2);if(i%2)put(head,Math.cos(a)*1.12,.62+Math.sin(a)*1.12,-.3,.26,.07,.06,'#fff8d0',1,0,0,a)}}
@@ -642,7 +696,7 @@ const api3={ready:true,get busy(){return open.busy},size,tune,play,hub,camp,duel
  pick(sx,sy){ndc.set(sx/vw*2-1,1-sy/vh*2);ray.setFromCamera(ndc,cam);if(!ray.ray.intersectPlane(plane,V))return[PW/2,PH/2];return[V.x/U+PW/2,V.z/U+PH/2-LIFT]},
  warm(f,types){for(const n of types)if(RIGS[n])rig(RIGS[n][0])},reset(){nowRoom=null},
  // what weaponview.js borrows to draw the item card's weapon with this renderer
- wvCtx:()=>({R,world,cam,loadHero,loadGear,makeHero,looks,U,PW,PH,relicCls:id=>api.RELICS[id]&&api.RELICS[id].cls,fx:{ring,disk,glow,halo,cube,line,shade,pBar,pStick},
+ wvCtx:()=>({R,world,cam,loadHero,loadGear,makeHero,looks,gearModel,gearSpec,U,PW,PH,relicCls:id=>api.RELICS[id]&&api.RELICS[id].cls,fx:{ring,disk,glow,halo,cube,line,shade,pBar,pStick},
   begin:()=>{for(const p of pools)p.n=0},flush:()=>{for(const p of pools){p.m.count=p.n;p.m.visible=p.n>0;if(p.n){const a=p.m.instanceMatrix,b=p.m.instanceColor;a.clearUpdateRanges();a.addUpdateRange(0,p.n*16);a.needsUpdate=true;b.clearUpdateRanges();b.addUpdateRange(0,p.n*3);b.needsUpdate=true}}}})};
 // the pet page's pictures
 api3.petStage=()=>pets3.stage(Object.assign(api3.wvCtx(),{evoMat}));
